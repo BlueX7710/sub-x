@@ -55,7 +55,7 @@ KEEP GOING
 
 SUB-X PRO
 • Full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and smart-cube splits
-• $2.99 a month or $29.99 a year, and the first week is free. Cancel any time in Google Play.
+• $2.99 a month or $31.99 a year, and the first week is free. Cancel any time in Google Play.
 
 Your times stay on your device unless you sign in to sync them.
 ```
@@ -69,7 +69,7 @@ Don't use "Rubik's" in the name or as a main keyword: it's a trademark.
 **Release notes (1.8):**
 ```
 • Sub-X Pro: full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and smart-cube splits.
-  $2.99 a month or $29.99 a year, and the first week is free
+  $2.99 a month or $31.99 a year, and the first week is free
 • The timer, every event, ao5/ao12, the beginner method and 2-look OLL and PLL stay free
 ```
 

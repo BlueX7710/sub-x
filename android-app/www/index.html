@@ -833,6 +833,26 @@ body.running .streak-pop { display: none; }
 .streak b { font-weight: 700; font-size: 14px; color: var(--ink); }
 .streak .s-long { margin-left: -3px; }
 .streak-cube { flex: none; display: block; }
+.s-today { flex: none; display: block; margin: -2px -3px 0 -1px; overflow: visible; }
+.s-today .fl-out { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2.2 1.8; stroke-linejoin: round; }
+.s-today .fl-in { fill: none; }
+.s-today.on .fl-out { fill: url(#flG); stroke: none; }
+.s-today.on .fl-in { fill: #FFF3B0; }
+.s-today.on { filter: drop-shadow(0 0 3px rgb(255 140 0 / .7)); transform-origin: 50% 90%; }
+.streak.due { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #FF8A00 60%, transparent); }
+.streak-pop-today { display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 600; margin: 0 0 10px !important; color: var(--muted); }
+.streak-pop-today.on { color: var(--ink); }
+.streak-pop-today .s-today { width: 20px; height: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  .s-today.on { animation: flFlicker 1.6s ease-in-out infinite alternate; }
+  .s-today.on .fl-in { animation: flCore 1.1s ease-in-out infinite alternate; transform-origin: 50% 85%; }
+  @keyframes flFlicker { 0% { transform: scale(1, 1) rotate(-2deg); } 50% { transform: scale(.96, 1.06) rotate(1.5deg); } 100% { transform: scale(1.03, .97) rotate(-1deg); } }
+  @keyframes flCore { to { transform: scale(.82, 1.12); opacity: .85; } }
+  .streak.ignite .s-today { animation: flIgnite .9s cubic-bezier(.2, 1.6, .4, 1) both; }
+  @keyframes flIgnite { 0% { transform: scale(.2); filter: drop-shadow(0 0 0 transparent); } 55% { transform: scale(1.7); filter: drop-shadow(0 0 10px rgb(255 140 0)); } 100% { transform: scale(1); } }
+  .streak.ignite { animation: flPill .9s ease-out; }
+  @keyframes flPill { 30% { box-shadow: 0 0 0 4px rgb(255 140 0 / .35); } 100% { box-shadow: 0 0 0 14px rgb(255 140 0 / 0); } }
+}
 .streak-cube.done { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 80%, transparent)); }
 .streak-big { float: left; margin: 0 12px 4px 0; }
 .streak-big .streak-cube.done { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 80%, transparent)); }
@@ -1078,9 +1098,6 @@ body.running .hw-pop { display: none; }
 .pw-head h2 { margin: 0; font-family: var(--font-display); font-size: 32px; font-weight: 700; }
 .pw-head p { margin: 0; opacity: .9; }
 .pw-kicker { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
-.pw-toggle { display: flex; gap: 4px; padding: 4px; margin-top: 6px; border-radius: 999px; background: rgb(0 0 0 / .18); }
-.pw-toggle button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--accent-ink); font: 700 14px var(--font-body); }
-.pw-toggle button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
 .pw-cards { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 18px 20px 0; }
 @media (max-width: 620px) { .pw-cards { grid-template-columns: minmax(0, 1fr); } }
 .pw-card { position: relative; background: var(--surface); border-radius: 24px; border-top: 5px solid var(--ready); box-shadow: 0 12px 32px rgb(0 0 0 / .18); padding: 22px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
@@ -1103,6 +1120,17 @@ body.running .hw-pop { display: none; }
 .pw-badge { position: absolute; top: 12px; right: 12px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, #E8B923 24%, transparent); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
 .pw-small { position: relative; margin: 16px 20px 0; font-size: 12px; color: var(--muted); text-align: center; }
 .pw-small.err { color: var(--warn); }
+.pw-toggle { display: flex; gap: 4px; padding: 4px; margin-top: 6px; border-radius: 999px; background: rgb(0 0 0 / .18); }
+.pw-toggle button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--accent-ink); font: 700 14px var(--font-body); }
+.pw-toggle button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+.pw-code { position: relative; margin: 10px 20px 0; text-align: center; }
+.pw-code-link { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--accent); font: 700 14px var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pw-code-form { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.pw-code-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.pw-code-form input { min-height: 44px; width: min(220px, 60vw); padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: 700 16px var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
+.pw-code-form .btn { min-height: 44px; }
+.pw-code-msg { margin: 8px 0 0; font-size: 12px; color: var(--muted); min-height: 0; }
+.pw-code-msg.err { color: var(--warn); }
 .pw-sheet-wrap { align-items: flex-end; padding: 0; }
 .pw-sheet { width: min(520px, 100%); background: var(--surface); color: var(--ink); border-radius: 28px 28px 0 0; padding: 12px 24px max(24px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 @media (min-width: 620px) { .pw-sheet-wrap { align-items: center; } .pw-sheet { border-radius: 28px; } }
@@ -1464,7 +1492,7 @@ body.running .hw-pop { display: none; }
 <div class="wrap">
   <header class="top">
     <h1 class="brand">Sub-<span>X</span></h1>
-    <button type="button" class="streak" id="streak" aria-haspopup="dialog" aria-expanded="false" hidden></button><div class="streak-pop" id="streakPop" role="dialog" aria-label="Your streak" hidden></div>
+    <button type="button" class="streak" id="streak" aria-haspopup="dialog" aria-expanded="false" hidden></button><div class="streak-pop" id="streakPop" role="dialog" aria-label="Your streak" hidden></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="flG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF4D1A"/><stop offset=".55" stop-color="#FF9A1A"/><stop offset="1" stop-color="#FFD23F"/></linearGradient></defs></svg>
     <nav class="tabs" aria-label="Sections">
       <a href="#timer" data-view="timer">Timer</a>
       <a href="#learn" data-view="learn">Learn</a>
@@ -1888,6 +1916,15 @@ body.running .hw-pop { display: none; }
       </section>
     </div>
     <p class="pw-small" id="pwSmall"></p>
+    <div class="pw-code" id="pwCodeBox" hidden>
+      <button type="button" class="pw-code-link" id="pwCodeOpen" aria-expanded="false">Have a code?</button>
+      <form class="pw-code-form" id="pwCodeForm" hidden>
+        <label for="pwCodeIn" class="pw-code-lbl">Promo code</label>
+        <input id="pwCodeIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Your code">
+        <button type="submit" class="btn">Redeem</button>
+      </form>
+      <p class="pw-code-msg" id="pwCodeMsg"></p>
+    </div>
   </div>
 </div>
 <div class="pw-overlay pw-sheet-wrap" id="proSheet" hidden role="dialog" aria-modal="true" aria-labelledby="psTitle">
@@ -2133,11 +2170,12 @@ body.running .hw-pop { display: none; }
   // Payments go through RevenueCat (see "Pro payments" further down): Google Play Billing in the Play app, a Paddle
   // checkout on the website (card, PayPal, Apple Pay). The locks come on (PRO_LIVE) once a store key is filled in; until then everything is free.
   // Before that, ?protest=1 gives a testing switch on the Account page, and Go Pro turns on a pretend Pro on that device.
-  // Prices: $2.99 a month or $29.99 a year, with a free week, set in Google Play Console and RevenueCat; the store's own
+  // Prices: $2.99 a month or $31.99 a year (10% off 12 months, rounded down to .99), with a free week, set in Google
+  // Play Console and RevenueCat. Discount codes for the monthly plan are in PROMO ("Have a code?"). The store's own
   // prices (in the buyer's currency) are shown once they load, these are only the fallback.
   // Live, Pro comes from the store and is never read from saved data, so a backup, a restore or a sync can't turn it on.
   let PRO_LIVE = false;
-  const PRICE_M = 2.99, PRICE_Y = 29.99, PRO_SAVE = Math.round((1 - PRICE_Y / (PRICE_M * 12)) * 100);
+  const PRICE_M = 2.99, PRICE_Y = 31.99, PRO_SAVE = Math.floor((1 - PRICE_Y / (PRICE_M * 12)) * 100);
   // A thank-you for people who used Sub-X before Pro: until this moment every Pro feature stays open for everyone,
   // even with payments live. Set it when the website key goes in, e.g. Date.parse('2027-01-14T00:00:00Z') for two weeks
   // after a launch on 31 December. 0 = no free period. It's a fixed date in the code, not saved data, so it can't be faked.
@@ -2159,12 +2197,16 @@ body.running .hw-pop { display: none; }
     $('pwProList').innerHTML = PRO_ROWS.map(([l]) => `<li>${PW_CHECK}${l}</li>`).join('');
     document.querySelectorAll('[data-pw]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.pw === 'y') === pwYearly)));
     const P = PRO_LIVE && PRO.plans, sp = P && (pwYearly ? P.annual : P.monthly), M = P && P.monthly, Y = P && P.annual;
-    const save = M && Y && M.micros ? Math.round((1 - Y.micros / (M.micros * 12)) * 100) : PRO_SAVE;
+    const save = M && Y && M.micros ? Math.floor((1 - Y.micros / (M.micros * 12)) * 100) : PRO_SAVE;
     $('pwYearLabel').textContent = save > 0 ? `Yearly · save ${save}%` : 'Yearly';
-    $('pwProPrice').previousElementSibling.hidden = !!sp;   // the store's price comes with its own currency sign
-    $('pwProPrice').textContent = sp ? sp.price : (pwYearly ? PRICE_Y : PRICE_M).toFixed(2);
+    // a discount code is for the monthly plan; on yearly it waits until you switch back
+    const promo = !pwYearly && pwPromo && PROMO[pwPromo], base = sp && sp.micros ? sp.micros / 1e6 : pwYearly ? PRICE_Y : PRICE_M, cur = sp && sp.cur;
+    $('pwProPrice').previousElementSibling.hidden = !!sp || !!promo;   // the store's price comes with its own currency sign
+    $('pwProPrice').textContent = promo ? pwMoney(base * (1 - promo.off / 100), cur) : sp ? sp.price : base.toFixed(2);
     $('pwProPer').textContent = pwYearly ? '/year' : '/month';
-    $('pwProNote').textContent = pwYearly ? `About ${sp && sp.cur ? money(sp.micros / 12, sp.cur) : '$' + (PRICE_Y / 12).toFixed(2)} a month, billed once a year` : 'Billed every month';
+    $('pwProNote').textContent = promo ? `For your first ${promo.months === 1 ? 'month' : promo.months + ' months'} (${promo.off}% off), then ${sp ? sp.price : pwMoney(base, cur)} a month`
+      : pwYearly ? `About ${pwMoney(base / 12, cur)} a month, billed once a year${pwPromo ? '. Your code is for the monthly plan' : ''}` : 'Billed every month';
+    pwCodeDraw();
     $('pwFreeBtn').textContent = isPro() ? 'Free plan' : 'Your plan';
     if (!PRO_LIVE) {
       $('pwGo').textContent = isPro() ? 'You have Pro' : 'Go Pro'; $('pwGo').disabled = isPro();
@@ -2176,6 +2218,31 @@ body.running .hw-pop { display: none; }
     $('pwSmall').textContent = (proOpenNow() && !isPro() ? `Every Pro feature is free for everyone until ${proDate(PRO_OPEN_UNTIL)}. ` : '') + small;
     $('pwSmall').classList.toggle('err', !!PRO.err || (!P && !!PRO.plansErr));
   }
+  // "Have a code?": discount codes that lower the monthly price. Each code is a discounted offer on the Play
+  // subscription (pro / monthly) with the same offer id, set up in Play Console (android-app/store/payments.md), so the
+  // store charges the lower price and Pro still comes only from the store. Codes here are public, like any promo code.
+  // off: percent off, months: how many months at that price (then the normal price), offer: the Play offer id.
+  const PROMO = { CUBE20: { off: 20, months: 3, offer: 'cube20' } };
+  let pwPromo = null;   // the code that's applied: its key in PROMO
+  const pwMoney = (v, cur) => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur || 'USD' }).format(v); } catch (e) { return '$' + v.toFixed(2); } };
+  function pwCodeDraw() {
+    const on = !isPro();
+    $('pwCodeBox').hidden = !on;
+    if (!on || pwPromo) { $('pwCodeForm').hidden = true; $('pwCodeOpen').hidden = !!pwPromo; }
+  }
+  const pwCodeMsg = (t, err) => { $('pwCodeMsg').textContent = t; $('pwCodeMsg').classList.toggle('err', !!err); };
+  $('pwCodeOpen').addEventListener('click', () => {
+    $('pwCodeOpen').hidden = true; $('pwCodeOpen').setAttribute('aria-expanded', 'true');
+    $('pwCodeForm').hidden = false; pwCodeMsg(''); $('pwCodeIn').focus();
+  });
+  $('pwCodeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const code = $('pwCodeIn').value.replace(/[\s-]/g, '').toUpperCase(), c = PROMO[code];
+    if (!c) { pwCodeMsg(code ? "That code doesn't work. Check it and try again." : 'Type your code first.', true); $('pwCodeIn').focus(); return; }
+    pwPromo = code;
+    pwCodeMsg(`${code} applied: ${c.off}% off your first ${c.months === 1 ? 'month' : c.months + ' months'}.`);
+    pwDraw();
+  });
   function openPaywall() {
     closeSheet(); if (PRO_LIVE) PRO.err = '';
     pwDraw(); $('paywall').hidden = false; dlgOpen($('paywall'), $('pwGo').disabled ? $('pwClose') : $('pwGo'));
@@ -8688,6 +8755,7 @@ body.running .hw-pop { display: none; }
   };
   PRO_LIVE = PRO.on;
   if (PRO_LIVE) { db.proTest = false; db.pro = false; }   // the testing switch and pretend Pro end when payments are live
+
   // say once per device that the free period is on (only a convenience, so it lives in localStorage, not the backup)
   if (PRO_LIVE && proOpenNow()) {
     let seen = false; try { seen = localStorage.getItem(PRO_KEY + '-open') === String(PRO_OPEN_UNTIL); } catch (e) {}
@@ -8758,8 +8826,17 @@ body.running .hw-pop { display: none; }
       if (!c || !(c.monthly || c.annual)) throw new Error('the plans are not set up yet');
       return { monthly: planFrom(c.monthly), annual: planFrom(c.annual) };
     },
-    async buy(p) {
-      if (inApp()) return proFrom((await (await proApp()).purchasePackage({ aPackage: p.pkg })).customerInfo);
+    async buy(p, offer) {
+      if (inApp()) {
+        const P = await proApp();
+        if (offer) {   // a discount code: buy the matching discounted offer on the Play subscription
+          const o = ((p.pkg.product && p.pkg.product.subscriptionOptions) || []).find(x => String(x.id).endsWith(':' + offer) || (x.tags || []).includes(offer));
+          if (!o) throw new Error("this code isn't set up in Google Play yet");
+          return proFrom((await P.purchaseSubscriptionOption({ subscriptionOption: o })).customerInfo);
+        }
+        return proFrom((await P.purchasePackage({ aPackage: p.pkg })).customerInfo);
+      }
+      if (offer) throw new Error('codes work in the Android app for now');
       const u = SY.user;
       return proFrom((await (await proWebFor()).purchase({ rcPackage: p.pkg, customerEmail: (u && u.email) || undefined })).customerInfo);
     },
@@ -8811,8 +8888,12 @@ body.running .hw-pop { display: none; }
     if (proGH) return ['Subscribe on the website', 'This copy of Sub-X comes from GitHub, so you subscribe on the Sub-X website, signed in with the same Google account. Pro then turns on here too.', false];
     if (!PRO.plans) return PRO.plansErr ? ['Try again', PRO.plansErr, false] : ['Loading prices…', PRO.err || '', true];
     if (!sp) return ['Not offered', 'This plan isn\'t offered yet: pick the other one.', true];
-    const days = isoDays(sp.trial), per = pwYearly ? 'year' : 'month';
+    const days = isoDays(sp.trial), per = pwYearly ? 'year' : 'month', promo = !pwYearly && pwPromo && PROMO[pwPromo];
     if (PRO.err) return [days ? `Try ${days} days free` : 'Go Pro', PRO.err, false];
+    if (promo) {   // the code's price for its months, then the normal price (Play offers replace the free week)
+      const low = pwMoney(sp.micros / 1e6 * (1 - promo.off / 100), sp.cur), m = promo.months === 1 ? 'the first month' : `the first ${promo.months} months`;
+      return ['Go Pro', `${low} a month for ${m}, then ${sp.price} a month until you cancel. Cancel any time ${where}.`, false];
+    }
     return days ? [`Try ${days} days free`, `Free for ${days} days, then ${sp.price} a ${per} until you cancel. Cancel before then and you pay nothing. Cancel any time ${where}.`, false]
       : ['Go Pro', `${sp.price} a ${per} until you cancel. Cancel any time ${where}.`, false];
   }
@@ -8899,7 +8980,7 @@ body.running .hw-pop { display: none; }
     const p = PRO.plans[pwYearly ? 'annual' : 'monthly']; if (!p) return;
     PRO.busy = true; PRO.err = ''; pwDraw();
     try {
-      PRO.st = await STORE.buy(p); PRO.uid = u.uid; PRO.checked = Date.now(); proSave();
+      PRO.st = await STORE.buy(p, !pwYearly && pwPromo && PROMO[pwPromo] ? PROMO[pwPromo].offer : ''); PRO.uid = u.uid; PRO.checked = Date.now(); proSave();
       if (proStoreActive()) { closePaywall(); toast(PRO.st.trial ? 'Your free week of Pro has started. Everything is open.' : 'Pro is on. Everything is open.'); }
       else PRO.err = "The payment went through, but Pro hasn't switched on yet. Try Restore purchase in a minute.";
     } catch (e) { if (!proCancelled(e)) PRO.err = "Couldn't finish (" + proErrText(e) + '). You have not been charged.'; }
@@ -9318,7 +9399,7 @@ body.running .hw-pop { display: none; }
       bgn: Object.values(db.bgn || {}).filter(Boolean).length, coach: db.coachDone || 0, races: db.races || 0,
       smart: all.some(x => x.smart), stk: all.some(x => x.stk), bld: bestOf('333bf') < Infinity, oh: bestOf('oh'), clean,
       night: hours.some(h => h < 4), early: hours.some(h => h >= 5 && h < 7) };
-    return { ...extra, n: all.length, best, ao5, ao12, streak: dayRun(days), dailyRun: dayRun(new Set(Object.keys(dailyN).filter(d => dailyN[d] >= 5))),
+    return { ...extra, n: all.length, best, ao5, ao12, streak: dayRun(days), today: days.has(dayKey(Date.now())), dailyRun: dayRun(new Set(Object.keys(dailyN).filter(d => dailyN[d] >= 5))),
       daily: Object.values(dailyN).some(n => n >= 5), events: new Set(keys.filter(k => db.solves[k].some(x => !x.ex)).map(evOfKey)).size,
       comp: full.length > 0, compGoal: full.some(a => a < db.goal * 1000), learnedAll,
       plan: !!(P && P.day === dayStart() && P.items.length >= 3 && P.items.every(it => planDone(it) >= it.n)) };
@@ -9418,17 +9499,20 @@ body.running .hw-pop { display: none; }
     return { cubes: Math.max(cubes, db.cubesSolved || 0), best: Math.max(best, streak), on, left: STREAK_DAYS - on };
   }
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const streakLine = (streak, K) => !streak ? `Do a solve today to start a new streak cube.${K.cubes ? ` You've solved ${plural(K.cubes, 'streak cube')} so far.` : ''}`
-    : K.on === STREAK_DAYS ? `${plural(streak, 'day')} in a row: today's cube is solved! A new one starts tomorrow.`
-    : `${plural(streak, 'day')} in a row. Each day solves one more sticker: ${plural(K.left, 'more day')} to solve this cube.`;
-  function streakPopFill(streak, K) {
-    $('streakPop').innerHTML = `<div class="streak-pop-cube">${streakCube(K.on, 84)}</div>
+  const streakLine = (streak, K, today) => !streak ? `Do a solve today to start a new streak cube.${K.cubes ? ` You've solved ${plural(K.cubes, 'streak cube')} so far.` : ''}`
+    : (today ? '' : 'One solve today lights the flame and keeps your streak going. ')
+    + (K.on === STREAK_DAYS ? `${plural(streak, 'day')} in a row: ${today ? "today's" : 'this'} cube is solved! A new one starts ${today ? 'tomorrow' : 'with your next day'}.`
+    : `${plural(streak, 'day')} in a row. Each day solves one more sticker: ${plural(K.left, 'more day')} to solve this cube.`);
+  // whether today counts yet: the flame is lit once you've solved today, and an unlit dashed outline while the streak still needs today's solve
+  const streakToday = (streak, today, px = 16) => streak ? `<svg class="s-today${today ? ' on' : ''}" width="${px}" height="${Math.round(px * 1.2)}" viewBox="0 0 16 20" aria-hidden="true"><path class="fl-out" d="M8 1c1 3 5 5.5 5 10.5A5 5 0 0 1 3 11.5c0-2.2 1.2-3.8 2.4-4.8.1 1.6.8 2.7 1.8 3.1C7 7.5 7.2 4 8 1z"/><path class="fl-in" d="M8 10.5c.8 1.4 2.4 2.3 2.4 4.2a2.4 2.4 0 0 1-4.8 0c0-1 .5-1.8 1.1-2.3.1.7.5 1.2 1 1.3-.1-1-.1-2.1.3-3.2z"/></svg>` : '';
+  function streakPopFill(streak, K, today) {
+    $('streakPop').innerHTML = `${streak ? `<p class="streak-pop-today${today ? ' on' : ''}">${streakToday(streak, today, 20)}${today ? 'Streak lit for today' : 'Not lit yet today'}</p>` : ''}<div class="streak-pop-cube">${streakCube(K.on, 84)}</div>
       <div class="streak-pop-stats"><div><b>${streak}</b><small>day streak</small></div><div><b>${K.cubes}</b><small>cube${K.cubes === 1 ? '' : 's'} solved</small></div><div><b>${K.best}</b><small>best streak</small></div></div>
-      <p>${esc(streakLine(streak, K))}</p><p class="streak-pop-note">Miss a day and the streak starts again, but your solved cubes stay.</p>`;
+      <p>${esc(streakLine(streak, K, today))}</p><p class="streak-pop-note">Miss a day and the streak starts again, but your solved cubes stay.</p>`;
   }
   function streakPopToggle(open) {
     const pop = $('streakPop'), b = $('streak'); open = open == null ? pop.hidden : open;
-    if (open) { const S = achStats(); streakPopFill(S.streak, streakInfo(S.streak)); const r = b.getBoundingClientRect(); pop.style.top = `${r.bottom + 8}px`; pop.style.left = `${Math.max(12, Math.min(r.left, innerWidth - 300))}px`; }
+    if (open) { const S = achStats(); streakPopFill(S.streak, streakInfo(S.streak), S.today); const r = b.getBoundingClientRect(); pop.style.top = `${r.bottom + 8}px`; pop.style.left = `${Math.max(12, Math.min(r.left, innerWidth - 300))}px`; }
     pop.hidden = !open; b.setAttribute('aria-expanded', String(open));
   }
   $('streak').addEventListener('click', e => { e.stopPropagation(); streakPopToggle(); if (e.detail) $('streak').blur(); });   // (blurred after a tap, so space still starts the timer)
@@ -9438,6 +9522,7 @@ body.running .hw-pop { display: none; }
   for (const t of ['pointerup', 'click']) document.addEventListener(t, e => { if (performance.now() < streakSwallow) { e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('streakPop').hidden) { streakPopToggle(false); $('streak').focus(); } });
   addEventListener('resize', () => { if (!$('streakPop').hidden) streakPopToggle(false); });
+  var streakWasLit = null;   // was today's flame lit at the last check (null until the first check)
   var achReady = true;   // (a var: still undefined while the page is starting up, so early calls wait)
   function achCheck() {
     if (!achReady) return;
@@ -9463,13 +9548,25 @@ body.running .hw-pop { display: none; }
     $('achCount').textContent = `${ACH.filter(a => db.ach[a[0]]).length} of ${ACH.length}`;
     const K = streakInfo(S.streak);
     $('streak').hidden = S.streak < 1 && !K.cubes;
-    $('streak').innerHTML = `${streakCube(K.on, 20)}<b>${S.streak}</b><span class="s-long">&nbsp;day streak</span>`;
-    $('streak').setAttribute('aria-label', `Streak: ${S.streak} day${S.streak === 1 ? '' : 's'}, ${K.cubes} cube${K.cubes === 1 ? '' : 's'} solved`);
-    $('achStreak').innerHTML = `<span class="streak-big">${streakCube(K.on, 56)}</span>` + esc(streakLine(S.streak, K));
-    if (!$('streakPop').hidden) streakPopFill(S.streak, K);
+    $('streak').innerHTML = `${streakCube(K.on, 20)}<b>${S.streak}</b><span class="s-long">&nbsp;day streak</span>${streakToday(S.streak, S.today)}`;
+    $('streak').classList.toggle('due', S.streak > 0 && !S.today);
+    if (streakWasLit === false && S.today && S.streak > 0) {   // the first solve of the day lights the flame
+      $('streak').classList.remove('ignite'); void $('streak').offsetWidth; $('streak').classList.add('ignite');
+      setTimeout(() => $('streak').classList.remove('ignite'), 1000);
+      const msg = `🔥 Streak lit: ${plural(S.streak, 'day')} in a row`, show = () => { if ($('toast').hidden) toast(msg); else setTimeout(show, 500); }; setTimeout(show, 400);
+    }
+    streakWasLit = S.today;
+    $('streak').setAttribute('aria-label', `Streak: ${S.streak} day${S.streak === 1 ? '' : 's'}${S.streak ? (S.today ? ', done today' : ', not done today yet') : ''}, ${K.cubes} cube${K.cubes === 1 ? '' : 's'} solved`);
+    $('achStreak').innerHTML = `<span class="streak-big">${streakCube(K.on, 56)}</span>` + esc(streakLine(S.streak, K, S.today));
+    if (!$('streakPop').hidden) streakPopFill(S.streak, K, S.today);
+    achDay = dayKey(Date.now());
     $('achGrid').innerHTML = ACH.slice().sort((a, b) => !!db.ach[b[0]] - !!db.ach[a[0]]).map(([id, name, how]) => `<div class="ach ${db.ach[id] ? 'got' : 'locked'}"><b>${esc(name)}</b>${esc(how)}${db.ach[id] ? `<br>${shortDate(db.ach[id], false)}` : ''}</div>`).join('');
   }
   try { achCheck(); } catch (e) { console.error(e); }
+  // at midnight (or coming back to the page the next day) the "done today" tick resets
+  var achDay;
+  const achNewDay = () => { if (achDay && achDay !== dayKey(Date.now())) try { achCheck(); } catch (e) { console.error(e); } };
+  setInterval(achNewDay, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) achNewDay(); });
 
   // ---------- first visit: a welcome card, then an optional short tour ----------
   // how to start a solve, for this device and the inspection setting (short: one line for the welcome card)

@@ -1,8 +1,20 @@
 # Sub-X Pro: setting up payments
 
-Sub-X Pro is a subscription, monthly or yearly, and the first week is free. The paywall, the Account page and the
-locks are in `docs/index.html` (search for `Pro: the plan` and `Pro payments`). **Nothing is locked until a key in
-`PAY` is filled in** (`PRO_LIVE` then turns on), so the site works exactly as before until then.
+**26 Nov 2026: $2.99 a month or $31.99 a year, plus discount codes.** Yearly is 10% off twelve months ($35.88 → $32.29,
+rounded down to $31.99), and the paywall has a "Have a code?" box for the monthly plan. Nothing about this turns payments on: the website still has no key, and every Pro feature stays
+free until `PRO_OPEN_UNTIL` (31 Jan 2027).
+
+- **The codes** are in `PROMO` in `docs/index.html`: `{ CODE: { off: percent, months: how many, offer: Play offer id } }`.
+  Now: `CUBE20` = 20% off the first 3 months ($2.39, then $2.99). Typing a code shows the lower price on the paywall.
+- **Owner steps before codes can be bought with** (Play app):
+  1. Play Console → Monetize → Subscriptions → `pro` → base plan `monthly` → **Add offer**: offer id = the code's
+     `offer` (e.g. `cube20`), eligibility **Developer determined**, one phase: discounted price for the number of
+     months (e.g. $2.39 × 3 months). Activate it. RevenueCat sees it as the subscription option `monthly:cube20`.
+  2. Yearly price: base plan `yearly` → change the price from $29.99 to **$31.99** (Play asks whether existing
+     subscribers keep the old price: keep it).
+- Go Pro with a code buys that offer through Play. If the offer isn't set up, it says "this code isn't set up in
+  Google Play yet" and charges nothing. On the website (Paddle, not live yet) codes only show the price for now.
+- **Not yet tried with a real Play offer.**
 
 ## What's free and what's Pro
 
@@ -33,7 +45,7 @@ month**. Sub-X teaches a lot more than a timer does, so $2.99 sits in the middle
 | Plan | Price | Free trial |
 | --- | --- | --- |
 | Monthly | **$2.99 a month** | 7 days |
-| Yearly | **$29.99 a year** (12 × $2.99 = $35.88, so yearly saves 16%) | 7 days |
+| Yearly | **$31.99 a year** (12 × $2.99 = $35.88, less 10% = $32.29, rounded down to .99) | 7 days |
 
 It's easy to change later: set a new price in Play Console and RevenueCat; the code doesn't need to change.
 The app shows whatever the store says, including local prices in other countries and the % saved.
