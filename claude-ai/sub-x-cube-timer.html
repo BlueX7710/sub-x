@@ -71,6 +71,47 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .tabs a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+/* Simple / Full layout: Simple keeps only the scramble, a big timer and four numbers; Full brings every panel back */
+.bar .lay-seg { margin-left: auto; padding: 2px; border-radius: 999px; }
+.bar .lay-seg button { padding: 0 12px; height: calc(var(--bar-h) - 4px); font-size: 12px; border-radius: 999px; }
+body.simple:not(.arranging) .timer-view { grid-template-columns: minmax(0, 1fr); max-width: 920px; margin: 0 auto; }
+body.simple:not(.arranging) .side { display: none; }
+body.simple:not(.arranging) .stage-col { position: static; }
+body.simple .stage { background: transparent; border-color: transparent; min-height: clamp(300px, 52vh, 600px); }
+body.simple .clock { font-size: clamp(84px, 15vw, 190px); }
+body.simple .scramble-card { background: transparent; border-color: transparent; text-align: center; }
+body.simple .scramble-card .scramble-label { justify-content: center; }
+body.simple .scramble { font-size: clamp(19px, 2.4vw, 28px); }
+body.simple .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; width: 100%; margin: 0 auto; }
+body.simple .kpis .kpi:nth-child(4), body.simple .kpis .kpi:nth-child(6) { display: none; }
+body.simple .kpis .kpi { border: 0; text-align: center; align-items: center; }
+body.simple .kpis .kpi + .kpi { border-left: 1px solid var(--line); }
+body.simple .kpis .kpi:nth-child(5) { border-left: 1px solid var(--line); }
+body.simple .kpis .delta { display: none; }
+/* computers: in Simple, the four numbers stand in one column to the right of the timer */
+@media (min-width: 1100px) {
+  body.simple:not(.arranging) .timer-view { max-width: 1240px; }
+  body.simple:not(.arranging) .stage-col { display: grid; grid-template-columns: 220px minmax(0, 1fr) 220px; column-gap: 24px; align-items: center; }
+  body.simple:not(.arranging) .stage-col > * { grid-column: 1 / -1; }
+  body.simple:not(.arranging) .stage-col > .stage { grid-column: 2; grid-row: 3 / span 4; }
+  body.simple:not(.arranging) .stage-col > .kpis { display: contents; }
+  body.simple:not(.arranging) .stage-col > .kpis::before { grid-column: 1 / -1; grid-row: 7; text-align: center; border: 0; border-radius: 10px; }
+  body.simple:not(.arranging) .kpis .kpi { grid-column: 3; grid-row: 3; border: 1px solid var(--line) !important; border-radius: 14px; background: var(--surface); padding: 12px; margin: 5px 0; }
+  body.simple:not(.arranging) .kpis .kpi:nth-child(2) { grid-row: 4; }
+  body.simple:not(.arranging) .kpis .kpi:nth-child(3) { grid-row: 5; }
+  body.simple:not(.arranging) .kpis .kpi:nth-child(5) { grid-row: 6; }
+  body.simple:not(.arranging) .kpis .kpi b { font-size: 30px; }
+  body.simple:not(.arranging) .kpis .delta { display: block; }
+  body.simple:not(.arranging) .stage-col > .stage-stats, body.simple:not(.arranging) .stage-stats { display: none; }
+}
+/* computers: in Full, the panels stand either side of the timer (session, goal, trend, spread, calendar left; solves and the rest right) */
+@media (min-width: 1100px) {
+  body.full3 .wrap { max-width: 1680px; }
+  body.full3 .timer-view { grid-template-columns: 330px minmax(0, 1fr) 360px; }
+  body.full3 .side-l { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+}
+.side-l:empty, body:not(.full3) .side-l { display: none; }
+@media (max-width: 520px) { body.simple .kpis .kpi { padding: 8px 4px; } body.simple .stage { min-height: clamp(220px, 34vh, 400px); padding-block: 12px; } body.simple .clock { font-size: clamp(76px, 22vw, 120px); } .bar .lay-seg button { padding: 0 7px; font-size: 11px; letter-spacing: .02em; } body.simple .scramble-card { padding-block: 4px; } body.simple .scramble-card .net { width: 110px; } }
 .bar-toggle::after { content: "▾"; display: inline-block; margin-left: 6px; transition: transform .15s; }
 .bar .bar-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); border-color: transparent; }
 .bar-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
@@ -424,7 +465,7 @@ body.running .kpis { opacity: .12; transition: opacity .2s; }
 .steps-bar span { display: flex; align-items: center; justify-content: center; color: var(--ph-text, #fff); font-family: var(--font-display); font-weight: 600; font-size: 12px; letter-spacing: .04em; min-width: 0; overflow: hidden; white-space: nowrap; }
 /* the step colors are bright in the dark looks: their labels are near-black there (white only on the darker light-look colors) */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-skin="pink"]) { --ph-text: #0B0E14; } }
-:root[data-theme="dark"]:not([data-skin="pink"]), :root:is([data-skin="midnight"], [data-skin="terminal"], [data-skin="speed"], [data-skin="dracula"], [data-skin="ocean"], [data-skin="sunset"]) { --ph-text: #0B0E14; }
+:root[data-theme="dark"]:not([data-skin="pink"]), :root:is([data-skin="midnight"], [data-skin="terminal"], [data-skin="speed"], [data-skin="dracula"], [data-skin="ocean"], [data-skin="sunset"], [data-skin="glass"]) { --ph-text: #0B0E14; }
 .dash-scroll { overflow-x: auto; }
 .dash-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
 .dash-table th, .dash-table td { padding: 6px 5px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -1226,6 +1267,58 @@ body.running .hw-pop { display: none; }
 [data-skin="pink"] :is(.scramble-label strong, .stats td.best, .solve-row.pb .t, #statsBody tr.pb-now td) { color: #A81E58; }
 
 /* ---- Ocean look: deep navy and teal. Always dark. ---- */
+/* Liquid Glass: deep purple, glossy bubbles drifting behind frosted-glass cards, a purple-to-pink accent */
+:root[data-skin="glass"] {
+  --bg: #120A22; --surface: #1D1233; --sunk: #2A1C47; --ink: #F3EEFF; --muted: #A99BC9; --line: rgb(255 255 255 / .10);
+  --accent: #B98CFF; --accent-ink: #160B29; --hold: #FF6B8A; --ready: #5BE3A6; --warn: #FFC46B; --plastic: #0A0614; --ll-off: #3A2C57;
+  --ph-insp: #7A6C99; --ph-cross: #8FA8FF; --ph-f2l: #5BE3A6; --ph-oll: #FFC46B; --ph-pll: #FF8FD0;
+  --glassbg: rgb(40 24 70 / .42);
+  color-scheme: dark;
+}
+[data-skin="glass"] { background: radial-gradient(120% 80% at 50% 0%, #2B1650 0%, #160C2A 55%, #0B0616 100%) fixed var(--bg); }
+[data-skin="glass"] body { background: transparent; }
+[data-skin="glass"] body::before, [data-skin="glass"] body::after { content: ''; position: fixed; inset: -10% 0; z-index: -1; pointer-events: none; background-repeat: no-repeat; }
+[data-skin="glass"] body::before {
+  background-image:
+    radial-gradient(circle closest-side at 42% 40%, rgb(255 255 255 / 0.88) 0 6%, rgb(196 150 255 / 0.48) 18%, rgb(150 90 240 / 0.19) 55%, transparent 70%),
+    radial-gradient(circle closest-side at 42% 40%, rgb(255 255 255 / 0.72) 0 6%, rgb(220 160 255 / 0.45) 20%, rgb(160 90 230 / 0.16) 55%, transparent 70%),
+    radial-gradient(circle closest-side at 42% 40%, rgb(255 255 255 / 0.80) 0 7%, rgb(170 140 255 / 0.48) 22%, transparent 68%),
+    radial-gradient(circle closest-side at 42% 40%, rgb(255 255 255 / 0.64) 0 6%, rgb(230 150 255 / 0.40) 22%, transparent 68%),
+    radial-gradient(circle closest-side at 42% 40%, rgb(255 255 255 / 0.80) 0 8%, rgb(180 130 255 / 0.48) 25%, transparent 66%),
+    radial-gradient(circle closest-side at 42% 40%, rgb(255 255 255 / 0.72) 0 8%, rgb(200 140 255 / 0.42) 25%, transparent 66%),
+    radial-gradient(circle closest-side at 42% 40%, rgb(255 255 255 / 0.80) 0 8%, rgb(190 150 255 / 0.48) 25%, transparent 66%),
+    radial-gradient(circle closest-side at 42% 40%, rgb(255 255 255 / 0.64) 0 8%, rgb(220 140 255 / 0.42) 25%, transparent 66%);
+  background-size: 180px 180px, 120px 120px, 70px 70px, 54px 54px, 34px 34px, 26px 26px, 40px 40px, 22px 22px;
+  background-position: 8% 18%, 86% 12%, 22% 72%, 74% 64%, 52% 30%, 40% 88%, 92% 86%, 14% 44%;
+}
+[data-skin="glass"] body::after {
+  filter: blur(8px); opacity: 1;
+  background-image:
+    radial-gradient(circle closest-side, rgb(190 130 255 / 0.72) 0, rgb(150 80 240 / 0.29) 50%, transparent 70%),
+    radial-gradient(circle closest-side, rgb(240 150 255 / 0.56) 0, rgb(170 90 230 / 0.22) 50%, transparent 70%),
+    radial-gradient(circle closest-side, rgb(160 130 255 / 0.64) 0, transparent 68%),
+    radial-gradient(circle closest-side, rgb(220 140 255 / 0.56) 0, transparent 68%);
+  background-size: 300px 300px, 240px 240px, 160px 160px, 200px 200px;
+  background-position: 70% 38%, 18% 92%, 60% 96%, 4% 8%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin="glass"] body::before { animation: glassDrift 38s ease-in-out infinite alternate; }
+  [data-skin="glass"] body::after { animation: glassDrift 54s ease-in-out infinite alternate-reverse; }
+  @keyframes glassDrift { to { transform: translateY(-6%) translateX(1.5%); } }
+}
+[data-skin="glass"] .top { padding: 8px 10px 8px 14px; border-radius: 18px; background: var(--glassbg); border: 1px solid rgb(255 255 255 / .10); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+[data-skin="glass"] :is(.panel, .scramble-card, .stage, .kpis, .sess-panel, .bar-rest, .case, .lesson, .note-card, .pcase, .set-card, .tr-clock, .p3d, .race-pad, .ach) { background: var(--glassbg); border: 1px solid rgb(255 255 255 / .09); border-radius: 18px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+[data-skin="glass"] body.simple .kpis .kpi { background: var(--glassbg) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-color: rgb(255 255 255 / .10) !important; border-radius: 18px; }
+[data-skin="glass"] body.simple :is(.stage, .scramble-card) { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-skin="glass"] .brand span { background: linear-gradient(90deg, #C79BFF, #FF7FC8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-skin="glass"] .btn { background: linear-gradient(90deg, #A66BFF, #F062B4); color: #fff; box-shadow: 0 6px 20px rgb(200 90 220 / .35); }
+[data-skin="glass"] :is(.tabs, .seg) { background: rgb(255 255 255 / .06); border-radius: 999px; }
+[data-skin="glass"] :is(.tabs a, .seg button) { border-radius: 999px; }
+[data-skin="glass"] :is(.tabs a[aria-current="page"], .seg button[aria-pressed="true"]) { background: linear-gradient(90deg, rgb(166 107 255 / .55), rgb(240 98 180 / .45)); color: #fff; box-shadow: none; }
+[data-skin="glass"] .clock { color: #FFFFFF; text-shadow: 0 0 40px rgb(185 140 255 / .35); }
+[data-skin="glass"] .stage[data-s="holding"] .clock { color: var(--hold); }
+[data-skin="glass"] .stage:is([data-s="ready"], [data-s="smartReady"]) .clock { color: var(--ready); }
+[data-skin="glass"] :is(.fs-btn, .field, .ctl select, .pill-btn, .acct-btn) { background: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .12); }
 :root[data-skin="ocean"] {
   --bg: #071A26; --surface: #0C2433; --sunk: #123043; --ink: #E3F4F8; --muted: #8FB3C2; --line: #1D3D52;
   --accent: #2EC4D6; --accent-ink: #04141D; --hold: #FF6B6B; --ready: #4BE3A0; --warn: #FFC24B; --plastic: #03101A; --ll-off: #2A4A5E;
@@ -1291,7 +1384,7 @@ body.running .hw-pop { display: none; }
       <a href="#learn" data-view="learn">Learn</a>
     </nav>
     <label class="ctl skin-pick" for="skin">Look
-      <select id="skin"><option value="">Classic</option><option value="minimal">Minimal</option><option value="midnight">Midnight</option><option value="terminal">Terminal</option><option value="speed">Speed</option><option value="dracula">Dracula</option><option value="pink">Pink</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="photo">Custom</option></select>
+      <select id="skin"><option value="">Classic</option><option value="minimal">Minimal</option><option value="midnight">Midnight</option><option value="terminal">Terminal</option><option value="speed">Speed</option><option value="dracula">Dracula</option><option value="pink">Pink</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="glass">Liquid Glass</option><option value="photo">Custom</option></select>
     </label>
     <button type="button" class="acct-btn set-btn" id="setBtn" aria-label="Settings" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
   </header>
@@ -1321,6 +1414,7 @@ body.running .hw-pop { display: none; }
           <select id="session"></select>
         </label>
         <button type="button" class="mini-btn bar-toggle" id="barMore" aria-controls="barRest" aria-expanded="false"><span class="bar-word">Practice </span>modes</button>
+        <div class="seg lay-seg" role="group" aria-label="Layout" title="Simple: just the scramble, the timer and your main numbers · Full: every panel"><button type="button" data-lay="simple" aria-pressed="true">Simple</button><button type="button" data-lay="full" aria-pressed="false">Full</button></div>
         <div class="bar-rest" id="barRest">
         <div class="bar-group" role="group" aria-labelledby="grpPractice" id="grpPracticeBox">
         <h3 class="bar-head" id="grpPractice">Practice</h3>
@@ -2852,13 +2946,13 @@ body.running .hw-pop { display: none; }
     if (arrOn || view !== 'timer' || state !== 'idle') return;
     arrOn = true; setShut();
     const ach = $('achPanel'); arrOpen = ach ? ach.open : null; if (ach) ach.open = true;   // a closed box would hide its handle
-    document.body.classList.add('arranging'); $('arrBar').hidden = false;
+    document.body.classList.add('arranging'); $('arrBar').hidden = false; if (window.subxPlaceSides) window.subxPlaceSides();
     arrHeads();
-    document.querySelector('.side').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+    document.querySelector('.side:not(.side-l)').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
   }
   function arrEnd() {
     if (!arrOn) return;
-    arrDrop(); arrOn = false; document.body.classList.remove('arranging'); $('arrBar').hidden = true;
+    arrDrop(); arrOn = false; document.body.classList.remove('arranging'); $('arrBar').hidden = true; if (window.subxPlaceSides) window.subxPlaceSides();
     for (const b of BOXES) { b.el.querySelector(':scope > .arr-head')?.remove(); b.el.classList.remove('arr-moved', 'arr-drag'); b.el.style.transform = b.el.style.transition = ''; }
     if ($('achPanel') && arrOpen !== null) $('achPanel').open = arrOpen;
     scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
@@ -6293,6 +6387,30 @@ body.running .hw-pop { display: none; }
     setDrawer(false);
     if (matchMedia('(max-width: 860px)').matches) $('scrCard').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
   }
+  // Simple / Full layout (like a clean timer page): remembered on this device, Simple unless you chose Full
+  const LAY_KEY = 'subx-layout';
+  function setLayout(lay, keep) {
+    document.body.classList.toggle('simple', lay !== 'full');
+    for (const b of document.querySelectorAll('.lay-seg button')) b.setAttribute('aria-pressed', String(b.dataset.lay === (lay === 'full' ? 'full' : 'simple')));
+    if (keep) try { localStorage.setItem(LAY_KEY, lay); } catch (e) {}
+    if (typeof placeSides === 'function') placeSides();
+  }
+  let layNow = 'simple'; try { layNow = localStorage.getItem(LAY_KEY) || 'simple'; } catch (e) {}
+  // Full on a computer: move the left-hand panels into a column of their own, left of the timer, and back again
+  const sideL = document.createElement('aside'); sideL.className = 'side side-l'; sideL.setAttribute('aria-label', 'More panels');
+  document.querySelector('.timer-view').insertBefore(sideL, document.querySelector('.timer-view > .stage-col'));
+  const isLeftPanel = el => el.matches('.session-panel, #goalPanel, #spreadPanel, #calPanel') || !!el.querySelector('#trend');
+  let sideOrder = null;
+  function placeSides() {
+    const side = document.querySelector('.timer-view > .side:not(.side-l)'), wide = matchMedia('(min-width: 1100px)').matches;
+    const three = wide && !document.body.classList.contains('simple') && !document.body.classList.contains('arranging');
+    if (three && !sideOrder) { sideOrder = [...side.children]; for (const el of sideOrder) if (isLeftPanel(el)) sideL.appendChild(el); }
+    else if (!three && sideOrder) { for (const el of sideOrder) side.appendChild(el); sideOrder = null; }
+    document.body.classList.toggle('full3', three);
+  }
+  matchMedia('(min-width: 1100px)').addEventListener('change', placeSides); window.subxPlaceSides = placeSides;
+  setLayout(layNow);
+  for (const b of document.querySelectorAll('.lay-seg button')) b.addEventListener('click', e => { setLayout(b.dataset.lay, true); unfocus(e.currentTarget); });
   $('barMore').addEventListener('click', e => { setDrawer(!$('barRest').classList.contains('open')); unfocus(e.currentTarget); });
   $('barDone').addEventListener('click', e => { unfocus(e.currentTarget); drawerDone(); });
   // Settings: the gear at the top opens them in a sheet (the timer settings and the Look picker, moved in with their ids)
