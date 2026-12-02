@@ -1267,7 +1267,7 @@ body.running .hw-pop { display: none; }
 [data-skin="pink"] :is(.scramble-label strong, .stats td.best, .solve-row.pb .t, #statsBody tr.pb-now td) { color: #A81E58; }
 
 /* ---- Ocean look: deep navy and teal. Always dark. ---- */
-/* Liquid Glass: deep purple, glossy bubbles drifting behind frosted-glass cards, a purple-to-pink accent */
+/* Purple (value "glass"): deep purple, glossy bubbles drifting behind frosted-glass cards, a purple-to-pink accent */
 :root[data-skin="glass"] {
   --bg: #120A22; --surface: #1D1233; --sunk: #2A1C47; --ink: #F3EEFF; --muted: #A99BC9; --line: rgb(255 255 255 / .10);
   --accent: #B98CFF; --accent-ink: #160B29; --hold: #FF6B8A; --ready: #5BE3A6; --warn: #FFC46B; --plastic: #0A0614; --ll-off: #3A2C57;
@@ -1384,7 +1384,7 @@ body.running .hw-pop { display: none; }
       <a href="#learn" data-view="learn">Learn</a>
     </nav>
     <label class="ctl skin-pick" for="skin">Look
-      <select id="skin"><option value="">Classic</option><option value="minimal">Minimal</option><option value="midnight">Midnight</option><option value="terminal">Terminal</option><option value="speed">Speed</option><option value="dracula">Dracula</option><option value="pink">Pink</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="glass">Liquid Glass</option><option value="photo">Custom</option></select>
+      <select id="skin"><option value="">Classic</option><option value="minimal">Minimal</option><option value="midnight">Midnight</option><option value="terminal">Terminal</option><option value="speed">Speed</option><option value="dracula">Dracula</option><option value="pink">Pink</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="glass">Purple</option><option value="photo">Custom</option></select>
     </label>
     <button type="button" class="acct-btn set-btn" id="setBtn" aria-label="Settings" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
   </header>
@@ -6574,10 +6574,18 @@ body.running .hw-pop { display: none; }
       <div class="streak-pop-stats"><div><b>${streak}</b><small>day streak</small></div><div><b>${K.cubes}</b><small>cube${K.cubes === 1 ? '' : 's'} solved</small></div><div><b>${K.best}</b><small>best streak</small></div></div>
       <p>${esc(streakLine(streak, K, today))}</p><p class="streak-pop-note">Miss a day and the streak starts again, but your solved cubes stay.</p>`;
   }
+  // keeps the card inside the screen: measured after it shows, so it can never make the page wider (on a phone that
+  // zoomed the page out, and the resize that followed closed the card again)
+  document.body.appendChild($('streakPop')); if ($('hwPop')) document.body.appendChild($('hwPop'));   // out of the header: a frosted-glass header (the Purple look) would otherwise hold the card inside itself and push it off the screen
+  function streakPopPlace() {
+    const pop = $('streakPop'), r = $('streak').getBoundingClientRect(), vw = document.documentElement.clientWidth, w = pop.offsetWidth;
+    pop.style.top = `${r.bottom + 8}px`; pop.style.left = `${Math.max(8, Math.min(r.left, vw - w - 8))}px`;
+  }
   function streakPopToggle(open) {
     const pop = $('streakPop'), b = $('streak'); open = open == null ? pop.hidden : open;
-    if (open) { const S = achStats(); streakPopFill(S.streak, streakInfo(S.streak), S.today); const r = b.getBoundingClientRect(); pop.style.top = `${r.bottom + 8}px`; pop.style.left = `${Math.max(12, Math.min(r.left, innerWidth - 300))}px`; }
+    if (open) { const S = achStats(); streakPopFill(S.streak, streakInfo(S.streak), S.today); pop.style.left = '8px'; pop.style.top = '0px'; }   // shown first at the left edge, so it never sticks out
     pop.hidden = !open; b.setAttribute('aria-expanded', String(open));
+    if (open) streakPopPlace();
   }
   $('streak').addEventListener('click', e => { e.stopPropagation(); streakPopToggle(); if (e.detail) $('streak').blur(); });   // (blurred after a tap, so space still starts the timer)
   // a tap outside closes the card and does nothing else (it mustn't start the timer)
@@ -6585,7 +6593,7 @@ body.running .hw-pop { display: none; }
   document.addEventListener('pointerdown', e => { if (!$('streakPop').hidden && !e.target.closest('#streakPop, #streak')) { e.stopPropagation(); e.preventDefault(); streakPopToggle(false); streakSwallow = performance.now() + 700; } }, true);
   for (const t of ['pointerup', 'click']) document.addEventListener(t, e => { if (performance.now() < streakSwallow) { e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('streakPop').hidden) { streakPopToggle(false); $('streak').focus(); } });
-  addEventListener('resize', () => { if (!$('streakPop').hidden) streakPopToggle(false); });
+  addEventListener('resize', () => { if (!$('streakPop').hidden) streakPopPlace(); });
   // The header always fits on one row: when a Look's type, a big system font or a sign-in picture makes it too wide,
   // it tightens (smaller logo and tab text) rather than letting Learn slide under the buttons.
   let fitRaf = 0;
