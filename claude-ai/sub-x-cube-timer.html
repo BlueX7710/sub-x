@@ -77,9 +77,9 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 body.simple:not(.arranging) .timer-view { grid-template-columns: minmax(0, 1fr); max-width: 920px; margin: 0 auto; }
 body.simple:not(.arranging) .side { display: none; }
 body.simple:not(.arranging) .stage-col { position: static; }
-body.simple .stage { background: transparent; border-color: transparent; min-height: clamp(300px, 52vh, 600px); }
+body.simple .stage { min-height: clamp(300px, 52vh, 600px); }
 body.simple .clock { font-size: clamp(84px, 15vw, 190px); }
-body.simple .scramble-card { background: transparent; border-color: transparent; text-align: center; }
+body.simple .scramble-card { text-align: center; }
 body.simple .scramble-card .scramble-label { justify-content: center; }
 body.simple .scramble { font-size: clamp(19px, 2.4vw, 28px); }
 body.simple .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; width: 100%; margin: 0 auto; }
@@ -1309,7 +1309,6 @@ body.running .hw-pop { display: none; }
 [data-skin="glass"] .top { padding: 8px 10px 8px 14px; border-radius: 18px; background: var(--glassbg); border: 1px solid rgb(255 255 255 / .10); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
 [data-skin="glass"] :is(.panel, .scramble-card, .stage, .kpis, .sess-panel, .bar-rest, .case, .lesson, .note-card, .pcase, .set-card, .tr-clock, .p3d, .race-pad, .ach) { background: var(--glassbg); border: 1px solid rgb(255 255 255 / .09); border-radius: 18px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 [data-skin="glass"] body.simple .kpis .kpi { background: var(--glassbg) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-color: rgb(255 255 255 / .10) !important; border-radius: 18px; }
-[data-skin="glass"] body.simple :is(.stage, .scramble-card) { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 [data-skin="glass"] .brand span { background: linear-gradient(90deg, #C79BFF, #FF7FC8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 [data-skin="glass"] .btn { background: linear-gradient(90deg, #A66BFF, #F062B4); color: #fff; box-shadow: 0 6px 20px rgb(200 90 220 / .35); }
 [data-skin="glass"] :is(.tabs, .seg) { background: rgb(255 255 255 / .06); border-radius: 999px; }
