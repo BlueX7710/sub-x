@@ -98,8 +98,11 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 /* Simple / Full layout: Simple keeps only the scramble, a big timer and four numbers; Full brings every panel back */
-.bar .lay-seg { margin-left: auto; padding: 2px; border-radius: 999px; }
-.bar .lay-seg button { padding: 0 12px; height: calc(var(--bar-h) - 4px); font-size: 12px; border-radius: 999px; }
+.stage > .lay-seg { position: absolute; top: 12px; right: 12px; z-index: 2; padding: 2px; border-radius: 999px; opacity: .72; transition: opacity .15s; }
+@media (hover: hover) { .stage > .lay-seg:hover { opacity: 1; } }
+.stage > .lay-seg:focus-within { opacity: 1; }
+.stage:not([data-s="idle"]):not([data-s="smartReady"]) > .lay-seg, body.timing .stage > .lay-seg { visibility: hidden; }
+.stage > .lay-seg button { padding: 0 12px; height: 28px; font-size: 12px; border-radius: 999px; }
 body.simple:not(.arranging) .timer-view { grid-template-columns: minmax(0, 1fr); max-width: 920px; margin: 0 auto; }
 body.simple:not(.arranging) .side { display: none; }
 body.simple:not(.arranging) .stage-col { position: static; }
@@ -137,7 +140,7 @@ body.simple .kpis .delta { display: none; }
   body.full3 .side-l { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 }
 .side-l:empty, body:not(.full3) .side-l { display: none; }
-@media (max-width: 520px) { body.simple .kpis .kpi { padding: 8px 4px; } body.simple .stage { min-height: clamp(220px, 34vh, 400px); padding-block: 12px; } body.simple .clock { font-size: clamp(76px, 22vw, 120px); } .bar .lay-seg button { padding: 0 7px; font-size: 11px; letter-spacing: .02em; } body.simple .scramble-card { padding-block: 4px; } body.simple .scramble-card .net { width: 110px; } }
+@media (max-width: 520px) { body.simple .kpis .kpi { padding: 8px 4px; } body.simple .stage { min-height: clamp(220px, 34vh, 400px); padding-block: 12px; } body.simple .clock { font-size: clamp(76px, 22vw, 120px); } .stage > .lay-seg button { padding: 0 9px; font-size: 11px; letter-spacing: .02em; } body.simple .scramble-card { padding-block: 4px; } body.simple .scramble-card .net { width: 110px; } }
 .bar-toggle::after { content: "▾"; display: inline-block; margin-left: 6px; transition: transform .15s; }
 .bar .bar-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); border-color: transparent; }
 .bar-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
@@ -1625,7 +1628,6 @@ body.running .hw-pop { display: none; }
           <select id="session"></select>
         </label>
         <button type="button" class="mini-btn bar-toggle" id="barMore" aria-controls="barRest" aria-expanded="false"><span class="bar-word">Practice </span>modes</button>
-        <div class="seg lay-seg" role="group" aria-label="Layout" title="Simple: just the scramble, the timer and your main numbers · Full: every panel"><button type="button" data-lay="simple" aria-pressed="true">Simple</button><button type="button" data-lay="full" aria-pressed="false">Full</button></div>
         <div class="bar-rest" id="barRest">
         <div class="bar-group" role="group" aria-labelledby="grpPractice" id="grpPracticeBox">
         <h3 class="bar-head" id="grpPractice">Practice</h3>
@@ -1717,6 +1719,7 @@ body.running .hw-pop { display: none; }
       <div class="callout saving" id="saving" hidden role="status"></div>
 
       <section class="stage" id="stage" data-s="idle">
+        <div class="seg lay-seg" role="group" aria-label="Layout" title="Simple: just the scramble, the timer and your main numbers · Full: every panel"><button type="button" data-lay="simple" aria-pressed="true">Simple</button><button type="button" data-lay="full" aria-pressed="false">Full</button></div>
         <canvas class="live3d" id="live3d" width="220" height="220" hidden role="img" aria-label="Your smart cube in 3D. Drag to look around it."></canvas>
         <div class="insp-bar" aria-hidden="true"><i id="inspBar"></i></div>
         <div class="lights" aria-hidden="true"><i class="l-red"></i><i class="l-green"></i></div>
