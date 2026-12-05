@@ -2006,7 +2006,7 @@ body.running .hw-pop { display: none; }
         <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M30 10 50 21v24L30 56 10 45V21z"></path><path d="M10 21l20 11 20-11M30 32v24"></path><path d="M17 24.8v24M23.5 28.4v24M36.5 28.4v24M43 24.8v24" stroke-opacity="0.55"></path><path class="pw-bolt" d="M53 3l-7 12h6l-3 10 10-14h-6z"></path></svg>
         <h3>PRO</h3>
         <ul id="pwProList"></ul>
-        <p class="pw-price"><span>$</span><b id="pwProPrice">2.99</b><i id="pwProPer">/month</i></p>
+        <p class="pw-price"><span>$</span><b id="pwProPrice">7.49</b><i id="pwProPer">/month</i></p>
         <p class="pw-note" id="pwProNote"></p>
         <button type="button" class="btn pw-go" id="pwGo">Go Pro</button>
       </section>
@@ -2266,12 +2266,34 @@ body.running .hw-pop { display: none; }
   // Payments go through RevenueCat (see "Pro payments" further down): Google Play Billing in the Play app, a Paddle
   // checkout on the website (card, PayPal, Apple Pay). The locks come on (PRO_LIVE) once a store key is filled in; until then everything is free.
   // Before that, ?protest=1 gives a testing switch on the Account page, and Go Pro turns on a pretend Pro on that device.
-  // Prices: $2.99 a month or $31.99 a year (10% off 12 months, rounded down to .99), with a free week, set in Google
+  // Prices: US $7.49 a month or $79.99 a year (about 10% off 12 months; other countries in REGION_PRICES), with a free week, set in Google
   // Play Console and RevenueCat. Discount codes for the monthly plan are in PROMO ("Have a code?"). The store's own
   // prices (in the buyer's currency) are shown once they load, these are only the fallback.
   // Live, Pro comes from the store and is never read from saved data, so a backup, a restore or a sync can't turn it on.
   let PRO_LIVE = false;
-  const PRICE_M = 2.99, PRICE_Y = 31.99, PRO_SAVE = Math.floor((1 - PRICE_Y / (PRICE_M * 12)) * 100);
+  const PRICE_M = 7.49, PRICE_Y = 79.99, PRO_SAVE = Math.floor((1 - PRICE_Y / (PRICE_M * 12)) * 100);
+  // Regional prices (5 Dec 2026), shaped like Netflix's: Indonesia is Rp50,000 a month, and every other country pays
+  // what Netflix charges there compared with Indonesia (the US about 2.5 times as much), as a round local price.
+  // Yearly is about 10% off twelve months. Set per country in Play Console (Monetize, Subscriptions, pro, each base
+  // plan, prices) and as Paddle price overrides (android-app/store/payments.md). Once the store's prices load they're
+  // used instead; until then the paywall shows these by the device's region. [currency, monthly, yearly]; anywhere
+  // not listed pays US dollars.
+  const REGION_PRICES = {
+    US: ['USD', 7.49, 79.99], GB: ['GBP', 5.49, 58.99], CA: ['CAD', 7.99, 85.99], AU: ['AUD', 8.49, 89.99], NZ: ['NZD', 9.49, 99.99],
+    DE: ['EUR', 5.99, 63.99], FR: ['EUR', 5.99, 63.99], ES: ['EUR', 5.99, 63.99], IT: ['EUR', 5.99, 63.99], NL: ['EUR', 5.99, 63.99],
+    PL: ['PLN', 19.99, 214.99], JP: ['JPY', 680, 7300], KR: ['KRW', 5900, 63000], SG: ['SGD', 8.48, 89.98], HK: ['HKD', 38, 408],
+    CN: ['CNY', 32, 338], TW: ['TWD', 170, 1790], MY: ['MYR', 22.9, 245.9], TH: ['THB', 179, 1890], ID: ['IDR', 50000, 539000],
+    PH: ['PHP', 229, 2450], VN: ['VND', 95000, 1019000], IN: ['INR', 219, 2349], PK: ['PKR', 469, 4999], BR: ['BRL', 17.9, 189.9],
+    MX: ['MXN', 99, 1049], AR: ['USD', 2.99, 31.99], CO: ['COP', 15900, 169900], CL: ['CLP', 4190, 44900], PE: ['PEN', 14.9, 159.9],
+    TR: ['TRY', 119, 1279], EG: ['EGP', 69, 739], ZA: ['ZAR', 64.99, 699], NG: ['NGN', 1990, 20990], RU: ['RUB', 299, 3190]
+  };
+  const REGION = (() => {
+    try {
+      for (const l of navigator.languages || [navigator.language]) { const r = new Intl.Locale(l).maximize().region; if (r && REGION_PRICES[r]) return r; }
+    } catch (e) {}
+    return 'US';
+  })();
+  const LOCAL_PRICE = (() => { const [cur, m, y] = REGION_PRICES[REGION]; return { cur, m, y }; })();
   // A thank-you for people who used Sub-X before Pro: until this moment every Pro feature stays open for everyone,
   // even with payments live. Set it when the website key goes in, e.g. Date.parse('2027-01-14T00:00:00Z') for two weeks
   // after a launch on 31 December. 0 = no free period. It's a fixed date in the code, not saved data, so it can't be faked.
@@ -2296,9 +2318,9 @@ body.running .hw-pop { display: none; }
     const save = M && Y && M.micros ? Math.floor((1 - Y.micros / (M.micros * 12)) * 100) : PRO_SAVE;
     $('pwYearLabel').textContent = save > 0 ? `Yearly · save ${save}%` : 'Yearly';
     // a discount code is for the monthly plan; on yearly it waits until you switch back
-    const promo = !pwYearly && pwPromo && PROMO[pwPromo], base = sp && sp.micros ? sp.micros / 1e6 : pwYearly ? PRICE_Y : PRICE_M, cur = sp && sp.cur;
-    $('pwProPrice').previousElementSibling.hidden = !!sp || !!promo;   // the store's price comes with its own currency sign
-    $('pwProPrice').textContent = promo ? pwMoney(base * (1 - promo.off / 100), cur) : sp ? sp.price : base.toFixed(2);
+    const promo = !pwYearly && pwPromo && PROMO[pwPromo], base = sp && sp.micros ? sp.micros / 1e6 : pwYearly ? LOCAL_PRICE.y : LOCAL_PRICE.m, cur = sp ? sp.cur : LOCAL_PRICE.cur;
+    $('pwProPrice').previousElementSibling.hidden = true;   // the store's price comes with its own currency sign
+    $('pwProPrice').textContent = promo ? pwMoney(base * (1 - promo.off / 100), cur) : sp ? sp.price : pwMoney(base, cur);
     $('pwProPer').textContent = pwYearly ? '/year' : '/month';
     $('pwProNote').textContent = promo ? `For your first ${promo.months === 1 ? 'month' : promo.months + ' months'} (${promo.off}% off), then ${sp ? sp.price : pwMoney(base, cur)} a month`
       : pwYearly ? `About ${pwMoney(base / 12, cur)} a month, billed once a year${pwPromo ? '. Your code is for the monthly plan' : ''}` : 'Billed every month';
@@ -2349,7 +2371,7 @@ body.running .hw-pop { display: none; }
     $('psTitle').textContent = title;
     const P = PRO_LIVE && PRO.plans, days = P ? proTrialDays() : 7;
     $('psPrice').textContent = P && P.monthly && P.annual ? `${P.monthly.price} a month, or ${P.annual.price} a year${days ? `. The first ${days} days are free.` : ''}`
-      : `$${PRICE_M} a month, or $${PRICE_Y} a year (save ${PRO_SAVE}%)${PRO_LIVE ? '. The first week is free.' : ''}`;
+      : `${pwMoney(LOCAL_PRICE.m, LOCAL_PRICE.cur)} a month, or ${pwMoney(LOCAL_PRICE.y, LOCAL_PRICE.cur)} a year (save ${PRO_SAVE}%)${PRO_LIVE ? '. The first week is free.' : ''}`;
     $('proSheet').hidden = false; dlgOpen($('proSheet'), $('psPlans'));
   }
   function closeSheet() { if ($('proSheet').hidden) return; $('proSheet').hidden = true; dlgClose($('proSheet')); }

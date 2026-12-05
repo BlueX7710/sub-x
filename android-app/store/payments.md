@@ -212,3 +212,15 @@ data, so nobody can extend it. `0` turns it off (the Android-only launch uses `0
 free week, paid, cancelled, expired, a failed price load, a cancelled checkout, locked drills, keys and
 smart-cube moves on locked trainers, and Memorize. **Not tested:** real purchases, and the Android billing
 plugin running on a phone (app 1.8 builds, but it has not been run).
+
+## Regional prices (5 Dec 2026)
+
+Shaped like Netflix's regional prices: **Indonesia Rp50,000 a month (Rp539,000 a year)**, and every other country pays
+what Netflix charges there compared with Indonesia. That makes the US **$7.49 a month / $79.99 a year**, the UK
+£5.49, the euro countries €5.99, India ₹219 and so on. Yearly is about 10% off twelve months. The full table is
+`REGION_PRICES` in `docs/index.html` (the paywall shows it by the device's language region until the store's own
+prices load). The discount code CUBE20 takes 20% off whatever the local monthly price is.
+
+**Owner steps:** Play Console → Monetize → Subscriptions → `pro` → base plans `monthly` and `yearly` → Edit prices →
+set each country from `REGION_PRICES` (any country not listed: let Play convert from USD). On Paddle, add the same as
+price overrides by country on both prices. Then the discount codes (offers) follow the local base price.
