@@ -189,6 +189,25 @@ body.simple .kpis .delta { display: none; }
   body.simple:not(.arranging) .stage-col > .stage { min-height: clamp(380px, calc(100vh - 290px), 760px); }
   body.simple:not(.arranging) .stage-col > .simple-recent:not([hidden]) { display: flex; grid-column: 1; grid-row: 3 / span 4; align-self: stretch; }
 }
+/* big screens: in Simple, everything grows with the window so there are no wide empty margins or gaps */
+@media (min-width: 1100px) {
+  body.simple:not(.arranging) .wrap { max-width: min(1760px, 94vw); }
+  body.simple:not(.arranging) .timer-view { max-width: none; }
+  body.simple:not(.arranging) .stage-col { grid-template-columns: clamp(220px, 17vw, 330px) minmax(0, 1fr) clamp(220px, 17vw, 330px); column-gap: clamp(20px, 1.6vw, 32px); }
+  body.simple:not(.arranging) .clock { font-size: clamp(120px, 13vw, 300px); }
+  body.simple:not(.arranging) .scramble { font-size: clamp(22px, 1.9vw, 38px); }
+  body.simple:not(.arranging) .stage-col > .stage { min-height: clamp(340px, calc(100vh - 290px), 1000px); }
+  body.simple:not(.arranging) .kpis .kpi { align-self: stretch; justify-content: center; padding: clamp(12px, 1.2vw, 22px); }
+  body.simple:not(.arranging) .kpis .kpi small { font-size: clamp(12px, .8vw, 15px); }
+  body.simple:not(.arranging) .kpis .kpi b { font-size: clamp(30px, 2.5vw, 50px); }
+  body.simple:not(.arranging) .kpis .delta { font-size: clamp(12px, .75vw, 14px); }
+  body.simple:not(.arranging) .simple-recent { padding: clamp(14px, 1.1vw, 22px); }
+  body.simple:not(.arranging) .simple-recent h2 { font-size: clamp(12px, .8vw, 15px); }
+  body.simple:not(.arranging) .simple-recent ol { display: flex; flex-direction: column; justify-content: space-between; }
+  body.simple:not(.arranging) .simple-recent li { padding-block: clamp(5px, .5vw, 9px); }
+  body.simple:not(.arranging) .simple-recent li b { font-size: clamp(17px, 1.35vw, 26px); }
+  body.simple:not(.arranging) .simple-recent li span { font-size: clamp(13px, .85vw, 16px); }
+}
 .simple-recent { display: none; flex-direction: column; min-height: 0; margin: 5px 0; padding: 14px 14px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .simple-recent h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; }
 .simple-recent ol { list-style: none; margin: 0; padding: 0; overflow: hidden; flex: 1; }
