@@ -9212,7 +9212,19 @@ body.running .hw-pop { display: none; }
     return SY.fb;
   }
   const nativeAuth = () => NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication;
+  // Signing in (sync, the face-off, Pro) is for people 13 or older (terms.html, "Who can use Sub-X"). Asked once per
+  // device; saying no keeps everything working without an account.
+  const AGE13_KEY = 'subx-age13';
+  function age13Ok() {
+    try { if (localStorage.getItem(AGE13_KEY)) return true; } catch (e) {}
+    if (!confirm('Signing in is for people 13 or older. Are you 13 or older?')) {
+      toast("No problem: Sub-X works without an account, and your times stay on this device."); return false;
+    }
+    try { localStorage.setItem(AGE13_KEY, String(Date.now())); } catch (e) {}
+    return true;
+  }
   async function syncSignIn() {
+    if (!age13Ok()) return;
     if (NATIVE && !nativeAuth()) { toast('Signing in needs the newest Sub-X app: get it from github.com/BlueX7710/sub-x/releases.'); return; }
     // A popup that never reports back (Edge with tracking prevention, a closed popup Firebase misses) left the button
     // locked for good: unlock it after a few seconds, and a second click while the popup hangs signs in by redirect
