@@ -130,7 +130,7 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 body.simple:not(.arranging) .timer-view { grid-template-columns: minmax(0, 1fr); max-width: 920px; margin: 0 auto; }
 body.simple:not(.arranging) .side { display: none; }
 body.simple:not(.arranging) .stage-col { position: static; }
-body.simple .stage { min-height: clamp(300px, 52vh, 600px); }
+body.simple .stage { min-height: clamp(260px, calc(100vh - 420px), 600px); }
 body.simple .clock { font-size: clamp(84px, 15vw, 190px); }
 body.simple .scramble-card { text-align: center; }
 body.simple .scramble-card .scramble-label { justify-content: center; }
@@ -156,7 +156,39 @@ body.simple .kpis .delta { display: none; }
   body.simple:not(.arranging) .kpis .kpi b { font-size: 30px; }
   body.simple:not(.arranging) .kpis .delta { display: block; }
   body.simple:not(.arranging) .stage-col > .stage-stats, body.simple:not(.arranging) .stage-stats { display: none; }
+  /* the timer fills the screen's height, and the left column shows the latest solves */
+  body.simple:not(.arranging) .stage-col > .stage { min-height: clamp(380px, calc(100vh - 290px), 760px); }
+  body.simple:not(.arranging) .stage-col > .simple-recent:not([hidden]) { display: flex; grid-column: 1; grid-row: 3 / span 4; align-self: stretch; }
 }
+/* big screens: in Simple, everything grows with the window so there are no wide empty margins or gaps */
+@media (min-width: 1100px) {
+  body.simple:not(.arranging) .wrap { max-width: none; padding-inline: clamp(12px, 1.6vw, 40px); }
+  body.simple:not(.arranging) .timer-view { max-width: none; }
+  body.simple:not(.arranging) .stage-col { grid-template-columns: clamp(220px, 18vw, 460px) minmax(0, 1fr) clamp(220px, 18vw, 460px); column-gap: clamp(20px, 1.6vw, 32px); }
+  body.simple:not(.arranging) .clock { font-size: clamp(120px, 13vw, 380px); }
+  body.simple:not(.arranging) .scramble { font-size: clamp(22px, 1.9vw, 48px); }
+  body.simple:not(.arranging) .stage-col > .stage { min-height: clamp(320px, calc(100vh - 350px), 1000px); }
+  body.simple:not(.arranging) .kpis .kpi { align-self: stretch; justify-content: center; padding: clamp(12px, 1.2vw, 22px); }
+  body.simple:not(.arranging) .kpis .kpi small { font-size: clamp(12px, .8vw, 15px); }
+  body.simple:not(.arranging) .kpis .kpi b { font-size: clamp(30px, 2.5vw, 64px); }
+  body.simple:not(.arranging) .kpis .delta { font-size: clamp(12px, .75vw, 14px); }
+  body.simple:not(.arranging) .simple-recent { padding: clamp(14px, 1.1vw, 22px); }
+  body.simple:not(.arranging) .simple-recent h2 { font-size: clamp(12px, .8vw, 15px); }
+  body.simple:not(.arranging) .simple-recent ol { display: flex; flex-direction: column; justify-content: space-between; }
+  body.simple:not(.arranging) .simple-recent li { padding-block: clamp(5px, .5vw, 9px); }
+  body.simple:not(.arranging) .simple-recent li b { font-size: clamp(17px, 1.35vw, 34px); }
+  body.simple:not(.arranging) .simple-recent li span { font-size: clamp(13px, .85vw, 16px); }
+}
+.simple-recent { display: none; flex-direction: column; min-height: 0; margin: 5px 0; padding: 14px 14px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.simple-recent h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; }
+.simple-recent ol { list-style: none; margin: 0; padding: 0; overflow: hidden; flex: 1; }
+.simple-recent li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.simple-recent li:last-child { border-bottom: 0; }
+.simple-recent li span { color: var(--muted); font-size: 13px; }
+.simple-recent li b { font-family: var(--font-mono); font-weight: 500; font-size: 17px; }
+.simple-recent li.best b { color: var(--accent); }
+.simple-recent p { margin: auto 0; color: var(--muted); font-size: 14px; text-align: center; }
+[data-skin="glass"] .simple-recent { background: var(--glassbg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-color: rgb(255 255 255 / .10); }
 /* computers: in Full, the panels stand either side of the timer (session, goal, trend, spread, calendar left; solves and the rest right) */
 @media (min-width: 1100px) {
   body.full3 .wrap { max-width: 1680px; }
@@ -921,6 +953,15 @@ body.running .streak-pop { display: none; }
 .w-feats b { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
 .welcome a.pill-btn { text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; }
 .w-app { margin: 0; font-size: 14px; }
+.news-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.news-date { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.news-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; }
+.news-app { margin: 0; font-size: 14px; }
+.news-app a { color: var(--accent); font-weight: 700; }
+.agree-doc { display: flex; gap: 8px; flex-wrap: wrap; }
+.agree-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; cursor: pointer; }
+.agree-check input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+.agree .btn:disabled { opacity: .45; cursor: not-allowed; }
 .w-app a { color: var(--accent); }
 .tour { position: absolute; z-index: 12; width: min(320px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 30px rgb(0 0 0 / .3); font-size: 14px; line-height: 1.45; }
 .tour p { margin: 0; }
@@ -1119,6 +1160,14 @@ body.racing { overflow: hidden; }
    so the account button doesn't drop onto a line of its own and push the timer down */
 .top { flex-wrap: nowrap; }
 .top > .tabs { flex: none; }   /* never squeezed: Learn would slide under the buttons */
+/* Timer / Learn: a bar floating at the bottom of the screen, on every screen size (it sits out of the header's row) */
+.top > .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: center; gap: 8px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 0; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 24px rgb(0 0 0 / .18); }
+.top > .tabs a, .top.tight > .tabs a, .top.tighter > .tabs a { flex: 0 1 220px; text-align: center; padding: 10px clamp(18px, 4vw, 40px); font-size: 16px; letter-spacing: .06em; border-radius: 999px; }
+.top > .tabs a[aria-current="page"] { background: var(--accent); color: var(--accent-ink, #fff); box-shadow: none; }
+body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+.toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+body.timing .top > .tabs { opacity: 0; pointer-events: none; }
 .top > .brand { white-space: nowrap; flex: none; }
 /* a calmer header: Bluetooth and Settings are plain icons (no circles); only your account picture is round */
 .top > .set-btn { width: 38px; background: transparent; border-color: transparent; border-radius: 12px; }
@@ -1566,6 +1615,7 @@ body.running .hw-pop { display: none; }
         <div class="hint" id="hint"></div>
         <button type="button" class="pill-btn" id="cancelTimer" hidden>Cancel</button>
       </section>
+      <section class="simple-recent" id="simpleRecent" aria-labelledby="srTitle"><h2 id="srTitle">Recent solves</h2><ol id="srList"></ol></section>
       <section class="kpis" id="kpis" aria-label="Session numbers" hidden></section>
     </div>
 
@@ -1689,6 +1739,23 @@ body.running .hw-pop { display: none; }
       <button type="button" class="btn ghost" id="wLearn">I can't solve one yet</button>
     </div>
     <p class="w-app" id="wAppRow"><a id="wApp" href="https://github.com/BlueX7710/sub-x/releases/latest" target="_blank" rel="noopener">Get the Android app</a></p>
+  </div>
+</div>
+<div class="p3d-overlay" id="agree" hidden role="dialog" aria-modal="true" aria-labelledby="agTitle" aria-describedby="agLead">
+  <div class="p3d welcome agree">
+    <h3 id="agTitle">Before you start</h3>
+    <p class="lead" id="agLead">Please read how Sub-X handles your data and the rules for using it. Your times stay in this page's storage on your device. If you're under 18, read them with a parent or guardian.</p>
+    <p class="agree-doc"><a class="pill-btn" href="https://subxcubing.com/privacy" target="_blank" rel="noopener">Privacy Policy</a><a class="pill-btn" href="https://subxcubing.com/terms" target="_blank" rel="noopener">Terms of Use</a></p>
+    <label class="agree-check"><input type="checkbox" id="agBox"> <span>I have read and agree to the Terms of Use and the Privacy Policy.</span></label>
+    <div class="row-btns"><button type="button" class="btn" id="agGo" disabled>Agree and continue</button></div>
+  </div>
+</div>
+<div class="p3d-overlay" id="news" hidden role="dialog" aria-modal="true" aria-labelledby="nwTitle">
+  <div class="p3d welcome">
+    <div class="news-head"><div><h3 id="nwTitle">What's new</h3><p class="news-date" id="nwDate"></p></div><button type="button" class="p3d-x" id="nwX" aria-label="Close">×</button></div>
+    <ul class="news-list" id="nwList"></ul>
+    <p class="news-app" id="nwApp" hidden></p>
+    <div class="row-btns"><button type="button" class="btn" id="nwGo">Got it</button></div>
   </div>
 </div>
 <div class="tour" id="tour" hidden role="dialog" aria-label="Tour of Sub-X" aria-live="polite"><p id="tourText"></p><div class="row-btns"><button type="button" class="btn" id="tourNext">Next</button><button type="button" class="text-btn" id="tourSkip">Skip</button><span class="tour-n" id="tourN"></span></div></div>
@@ -2874,8 +2941,20 @@ body.running .hw-pop { display: none; }
   // the sub-X goal is a 3×3 goal (like the Goal splits it feeds): other events show no goal line, no sub-X share
   function goalOn() { return ['333', 'oh'].includes(EV()); }
   function goalMs() { return goalOn() ? db.goal * 1000 : null; }
+  // Simple layout on a computer: the latest solves beside the timer (newest first, the session's best in colour)
+  function renderRecent(list) {
+    const real = showingExamples() ? [] : list, N = 12, best = real.length ? Math.min(...real.map(eff)) : null;
+    $('srList').innerHTML = real.length ? real.slice(-N).map((s, i, a) => [s, real.length - a.length + i + 1]).reverse()
+      .map(([s, n]) => `<li${eff(s) === best && best !== Infinity ? ' class="best"' : ''}><span>${n}.</span><b>${esc(fmtList(s))}</b></li>`).join('')
+      : '';
+    $('srList').hidden = !real.length;
+    let empty = $('simpleRecent').querySelector('p');
+    if (!real.length && !empty) { empty = document.createElement('p'); empty.textContent = 'Your solves show up here.'; $('simpleRecent').append(empty); }
+    if (empty) empty.hidden = !!real.length;
+  }
   function renderStats() {
     const list = solvesFor(db.event), L = list.length, goal = goalMs();
+    try { renderRecent(list); } catch (e) { console.error(e); }
     $('evName').textContent = sessLabel(db.event);
     $('exampleNote').hidden = !showingExamples();
     document.querySelectorAll('.ex-tag').forEach(el => { el.hidden = !showingExamples(); });
@@ -3491,7 +3570,7 @@ body.running .hw-pop { display: none; }
   const spaceForFocus = () => { const f = document.activeElement; return !!f && f !== document.body && f.matches('button, summary, a[href], [tabindex]') && f.matches(':focus-visible'); };
   document.addEventListener('keydown', e => {
     if (view !== 'timer' || (typeof RACE !== 'undefined' && RACE.open) || document.body.classList.contains('arranging')) return;
-    if (!$('welcome').hidden || tourHasFocus()) return;   // first-visit card, or the tour's buttons: keys work them
+    if (!$('welcome').hidden || !$('agree').hidden || !$('news').hidden || tourHasFocus()) return;   // first-visit cards, or the tour's buttons: keys work them
     if (typing(e.target) && state !== 'running') return;
     if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; }
     if (state === 'running') { e.preventDefault(); runTap(); return; }
@@ -3511,7 +3590,7 @@ body.running .hw-pop { display: none; }
   });
   document.addEventListener('keyup', e => {
     if (view !== 'timer' || (typeof RACE !== 'undefined' && RACE.open) || document.body.classList.contains('arranging')) return;
-    if (!$('welcome').hidden || tourHasFocus()) return;
+    if (!$('welcome').hidden || !$('agree').hidden || !$('news').hidden || tourHasFocus()) return;
     if (ignoreRelease) { ignoreRelease = false; return; }
     if (typing(e.target)) return;
     const f = document.activeElement;
@@ -3639,7 +3718,7 @@ body.running .hw-pop { display: none; }
     else if (b.dataset.rx) rxAction(b.dataset.rx);
     else if (b.dataset.defmethod) { db.defMethod = b.dataset.defmethod; save(); renderLearn(); toast(`Learn now opens on ${METHODS[db.defMethod].name}`); }
     else if (b.dataset.mz) memoAction(b.dataset.mz, b);
-    if (view === 'timer' && !b.closest('#tour, #welcome, [role="dialog"], dialog')) unfocus(b);   // a dialog's buttons keep the focus
+    if (view === 'timer' && !b.closest('#tour, #welcome, #agree, #news, [role="dialog"], dialog')) unfocus(b);   // a dialog's buttons keep the focus
   }));
 
   $('event').addEventListener('change', e => {
@@ -6771,8 +6850,53 @@ body.running .hw-pop { display: none; }
     const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
     $('wAppRow').hidden = native || !!window.claude || !/Android/.test(navigator.userAgent);   // the app is for Android phones
     const anySolves = Object.values(db.solves).some(l => l.length);
-    if (!db.welcomed && !anySolves && !friendScr) welcomeOpen();
-    else if (!db.welcomed) { db.welcomed = Date.now(); save(); }
+    // "What's new": shown once after each update, closable (×, Got it, Esc or a tap outside). For an update people
+    // should hear about, change NEWS.v to its date and write NEWS.items in plain words. New people see the welcome
+    // card instead. LATEST_APP: the newest Android app version; older apps also get a link to update.
+    const NEWS = { v: '2026-12-06', items: [
+      'Sub-X has a new home: subxcubing.com, with the camera, smart cubes and more.',
+      'Simple layout on a computer fills the whole screen, with your latest solves beside a bigger timer.',
+      'Timer and Learn now sit in a bar along the bottom of the screen.'
+    ] };
+    const LATEST_APP = [1, 9];
+    function newsClose() { db.seenNews = NEWS.v; save(); $('news').hidden = true; dlgClose($('news')); }
+    function newsOpen() {
+      try { $('nwDate').textContent = new Date(NEWS.v + 'T12:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
+      $('nwList').innerHTML = NEWS.items.map(t => `<li>${esc(t)}</li>`).join('');
+      const m = native && navigator.userAgent.match(/SubX\/(\d+)\.(\d+)/), old = m && (+m[1] * 100 + +m[2] < LATEST_APP[0] * 100 + LATEST_APP[1]);
+      $('nwApp').hidden = !old;
+      if (old) $('nwApp').innerHTML = /SubXGitHub\//.test(navigator.userAgent)
+        ? `A new version of the app is ready: <a href="https://github.com/BlueX7710/sub-x/releases/latest" target="_blank" rel="noopener">get Sub-X ${LATEST_APP.join('.')}</a>.`
+        : `A new version of the app is ready: <a href="https://play.google.com/store/apps/details?id=app.subx.cubetimer" target="_blank" rel="noopener">update it in Google Play</a>.`;
+      $('news').hidden = false; dlgOpen($('news'), $('nwGo'));
+    }
+    $('nwX').addEventListener('click', newsClose);
+    if ($('newsAgain')) $('newsAgain').addEventListener('click', newsOpen);   // Account → What's new: the latest update's card, any time
+    $('nwGo').addEventListener('click', newsClose);
+    $('news').addEventListener('click', e => { if (e.target === $('news')) newsClose(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('news').hidden && DLG.length && DLG[DLG.length - 1].el === $('news')) { e.preventDefault(); newsClose(); } });
+    const firstVisit = () => {
+      if (!db.welcomed && !anySolves && !friendScr) { db.seenNews = NEWS.v; save(); welcomeOpen(); }   // new here: nothing is "new" yet
+      else {
+        if (!db.welcomed) { db.welcomed = Date.now(); save(); }
+        if (db.seenNews !== NEWS.v) newsOpen();
+      }
+    };
+    // Everyone agrees to the Terms and Privacy Policy before using Sub-X, once per device, and again when POLICY_V
+    // changes (set it to the policies' new date when they change in a way people should see). It can't be closed
+    // any other way. The answer is kept in db.agreed: { v: the version agreed to, at: when }.
+    const POLICY_V = '2026-12-06';
+    if (db.agreed && db.agreed.v === POLICY_V) firstVisit();
+    else {
+      $('agree').hidden = false; dlgOpen($('agree'), $('agBox'));
+      $('agBox').addEventListener('change', () => { $('agGo').disabled = !$('agBox').checked; });
+      $('agGo').addEventListener('click', () => {
+        if (!$('agBox').checked) return;
+        db.agreed = { v: POLICY_V, at: Date.now() }; save();
+        $('agree').hidden = true; dlgClose($('agree'));
+        firstVisit();
+      });
+    }
   }
 })();
 </script>
