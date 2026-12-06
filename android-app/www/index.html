@@ -1637,6 +1637,14 @@ body.running .hw-pop { display: none; }
 [data-skin="sunset"] .trend circle[fill="var(--accent)"] { fill: var(--ph-cross); }
 [data-skin="sunset"] .legend i.dot { background: var(--ph-cross); }
 </style>
+<script>
+  // Vercel Web Analytics: counts visits to subxcubing.com without cookies or anything that identifies a person
+  // (docs/privacy.html). Only on the official site: Vercel answers /_vercel/insights there, nowhere else.
+  if (location.hostname === 'subxcubing.com') {
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    var va = document.createElement('script'); va.defer = true; va.src = '/_vercel/insights/script.js'; document.head.appendChild(va);
+  }
+</script>
 </head>
 <body>
 
