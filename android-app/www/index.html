@@ -9477,11 +9477,18 @@ body.running .hw-pop { display: none; }
     return { active: true, until: e.expirationDate ? +new Date(e.expirationDate) : 0, trial: /trial/i.test(e.periodType || ''), renew: e.willRenew !== false, manage, plan, product: pid, store: e.store || '' };
   }
   // a plan from either store: its price, the price in micros and currency (for the saving) and the free trial
+  // Google Play: what Go Pro buys without a code. The free week (trial-7d, offered by Play only to people who never had
+  // it), else the full-price base plan. Never left to RevenueCat's own pick (defaultOption), which can choose a discount
+  // offer such as cube20 for someone whose free week is used up, giving the code's price without the code.
+  function playOption(pkg) {
+    const os = (pkg && pkg.product && pkg.product.subscriptionOptions) || [];
+    return os.find(o => o.freePhase) || os.find(o => o.isBasePlan) || null;
+  }
   function planFrom(pkg) {
     if (!pkg) return null;
     const w = pkg.webBillingProduct || pkg.rcBillingProduct;
     if (w) return { pkg, price: w.currentPrice.formattedPrice, micros: w.currentPrice.amountMicros, cur: w.currentPrice.currency, trial: w.freeTrialPhase ? w.freeTrialPhase.periodDuration : '' };
-    const p = pkg.product, fp = p.defaultOption && p.defaultOption.freePhase;
+    const p = pkg.product, o = playOption(pkg), fp = o ? o.freePhase : p.defaultOption && p.defaultOption.freePhase;
     return { pkg, price: p.priceString, micros: Math.round(p.price * 1e6), cur: p.currencyCode, trial: fp && fp.billingPeriod ? fp.billingPeriod.iso8601 : p.introPrice && p.introPrice.price === 0 ? p.introPrice.period : '' };
   }
   const isoDays = d => { const m = /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$/.exec(d || ''); return m ? (+m[1] || 0) * 365 + (+m[2] || 0) * 30 + (+m[3] || 0) * 7 + (+m[4] || 0) : 0; };
@@ -9527,7 +9534,8 @@ body.running .hw-pop { display: none; }
           if (!o) throw new Error("this code isn't set up in Google Play yet");
           return proFrom((await P.purchaseSubscriptionOption({ subscriptionOption: o })).customerInfo);
         }
-        return proFrom((await P.purchasePackage({ aPackage: p.pkg })).customerInfo);
+        const o = playOption(p.pkg);
+        return proFrom((o ? await P.purchaseSubscriptionOption({ subscriptionOption: o }) : await P.purchasePackage({ aPackage: p.pkg })).customerInfo);
       }
       if (offer) throw new Error('codes work in the Android app for now');
       const u = SY.user;

@@ -16,6 +16,24 @@ free until `PRO_OPEN_UNTIL` (31 Jan 2027).
   Google Play yet" and charges nothing. On the website (Paddle, not live yet) codes only show the price for now.
 - **Not yet tried with a real Play offer.**
 
+## Launch checklist (7 Dec 2026)
+
+Code is ready: the paywall shows "First 7 days free" from what each store says, Go Pro asks for 18+ or a parent's OK,
+and the Play app buys the free-week offer (`trial-7d`) or the full-price plan, never a discount offer without its code.
+The Play bundle is built: 1.9, version code 12 (`android-app/android/app/build/outputs/bundle/release/app-release.aab`).
+
+Owner steps, in order:
+1. **Ownership:** a parent or guardian owns or co-owns the Play developer, Paddle and RevenueCat accounts (ask an
+   Indonesian lawyer how to set it up). Don't take real money before this.
+2. **Paddle:** both prices have a **7-day free trial** (Trials on, 7 days) and the regional price overrides from
+   `REGION_PRICES`. Play Console: the same regional prices on `monthly` and `yearly`; `trial-7d` stays active on both.
+3. **RevenueCat:** copy the Paddle setup's **public** key (`pdl_...`) and send it to Claude for `PAY.web`.
+4. **Test** with sandbox keys and a license tester: start the free week on the website and in the app, check Pro
+   unlocks, cancel, Restore purchases.
+5. **Play:** upload the version code 12 bundle to the closed test; once 12 testers have been opted in for 14 days,
+   release to production. Change the Data safety account-deletion link to https://subxcubing.com/privacy#delete-account.
+6. **Pick the end of the free period:** `PRO_OPEN_UNTIL` is 31 Jan 2027 (every Pro feature free for everyone until then).
+
 ## What's free and what's Pro
 
 | Free | Pro |
