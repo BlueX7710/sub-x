@@ -1038,6 +1038,10 @@ body.running .saving { visibility: hidden; }
 .w-feats b { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
 .welcome a.pill-btn { text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; }
 .w-app { margin: 0; font-size: 14px; }
+.agree-doc { display: flex; gap: 8px; flex-wrap: wrap; }
+.agree-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; cursor: pointer; }
+.agree-check input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+.agree .btn:disabled { opacity: .45; cursor: not-allowed; }
 .w-app a { color: var(--accent); }
 .tour { position: absolute; z-index: 12; width: min(320px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 30px rgb(0 0 0 / .3); font-size: 14px; line-height: 1.45; }
 .tour p { margin: 0; }
@@ -2123,6 +2127,15 @@ body.running .hw-pop { display: none; }
       <button type="button" class="btn ghost" id="wLearn">I can't solve one yet</button>
     </div>
     <p class="w-app" id="wAppRow"><a id="wApp" href="https://github.com/BlueX7710/sub-x/releases/latest" target="_blank" rel="noopener">Get the Android app</a></p>
+  </div>
+</div>
+<div class="p3d-overlay" id="agree" hidden role="dialog" aria-modal="true" aria-labelledby="agTitle" aria-describedby="agLead">
+  <div class="p3d welcome agree">
+    <h3 id="agTitle">Before you start</h3>
+    <p class="lead" id="agLead">Please read how Sub-X handles your data and the rules for using it. Your times stay on your device unless you sign in to sync. If you're under 18, read them with a parent or guardian.</p>
+    <p class="agree-doc"><a class="pill-btn" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a><a class="pill-btn" href="terms.html" target="_blank" rel="noopener">Terms of Use</a></p>
+    <label class="agree-check"><input type="checkbox" id="agBox"> <span>I have read and agree to the Terms of Use and the Privacy Policy.</span></label>
+    <div class="row-btns"><button type="button" class="btn" id="agGo" disabled>Agree and continue</button></div>
   </div>
 </div>
 <div class="tour" id="tour" hidden role="dialog" aria-label="Tour of Sub-X" aria-live="polite"><p id="tourText"></p><div class="row-btns"><button type="button" class="btn" id="tourNext">Next</button><button type="button" class="text-btn" id="tourSkip">Skip</button><span class="tour-n" id="tourN"></span></div></div>
@@ -4082,7 +4095,7 @@ body.running .hw-pop { display: none; }
   const spaceForFocus = () => { const f = document.activeElement; return !!f && f !== document.body && f.matches('button, summary, a[href], [tabindex]') && f.matches(':focus-visible'); };
   document.addEventListener('keydown', e => {
     if (view !== 'timer' || (typeof RACE !== 'undefined' && RACE.open) || document.body.classList.contains('arranging')) return;
-    if (!$('welcome').hidden || tourHasFocus()) return;   // first-visit card, or the tour's buttons: keys work them
+    if (!$('welcome').hidden || !$('agree').hidden || tourHasFocus()) return;   // first-visit cards, or the tour's buttons: keys work them
     if (typing(e.target) && state !== 'running') return;
     if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; }
     if (state === 'running') { e.preventDefault(); runTap(); return; }
@@ -4102,7 +4115,7 @@ body.running .hw-pop { display: none; }
   });
   document.addEventListener('keyup', e => {
     if (view !== 'timer' || (typeof RACE !== 'undefined' && RACE.open) || document.body.classList.contains('arranging')) return;
-    if (!$('welcome').hidden || tourHasFocus()) return;
+    if (!$('welcome').hidden || !$('agree').hidden || tourHasFocus()) return;
     if (ignoreRelease) { ignoreRelease = false; return; }
     if (typing(e.target)) return;
     const f = document.activeElement;
@@ -4233,7 +4246,7 @@ body.running .hw-pop { display: none; }
     else if (b.dataset.rx) rxAction(b.dataset.rx);
     else if (b.dataset.defmethod) { db.defMethod = b.dataset.defmethod; save(); renderLearn(); toast(`Learn now opens on ${METHODS[db.defMethod].name}`); }
     else if (b.dataset.mz) memoAction(b.dataset.mz, b);
-    if (view === 'timer' && !b.closest('#tour, #welcome, [role="dialog"], dialog')) unfocus(b);   // a dialog's buttons keep the focus
+    if (view === 'timer' && !b.closest('#tour, #welcome, #agree, [role="dialog"], dialog')) unfocus(b);   // a dialog's buttons keep the focus
   }));
 
   $('event').addEventListener('change', e => {
@@ -9746,8 +9759,8 @@ body.running .hw-pop { display: none; }
   $('event').value = EV(); fillSessions(); $('insp').checked = db.inspection; $('voice').checked = db.voice; $('stepTap').checked = !!db.stepTap; $('goal').value = db.goal;
   // the first draw, each part on its own: a bad record in what was saved can't stop the app from opening
   for (const f of [() => setState('idle'), newScramble, renderStats]) try { f(); } catch (e) { console.error(e); }
-  if (appMoveStart()) {}
-  else if (siteMoving()) siteMoveSend().catch(e => console.error(e));
+  const movingAway = appMoveStart() || siteMoving();   // this page is about to go to the other address
+  if (movingAway) { if (siteMoving()) siteMoveSend().catch(e => console.error(e)); }
   else try { readHash(); } catch (e) { console.error(e); }
 
   // ---------- achievements and streaks: worked out from what's already saved ----------
@@ -10019,8 +10032,25 @@ body.running .hw-pop { display: none; }
     const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
     $('wAppRow').hidden = native || !!window.claude || !/Android/.test(navigator.userAgent);   // the app is for Android phones
     const anySolves = Object.values(db.solves).some(l => l.length);
-    if (!db.welcomed && !anySolves && !friendScr) welcomeOpen();
-    else if (!db.welcomed) { db.welcomed = Date.now(); save(); }
+    const firstVisit = () => {
+      if (!db.welcomed && !anySolves && !friendScr) welcomeOpen();
+      else if (!db.welcomed) { db.welcomed = Date.now(); save(); }
+    };
+    // Everyone agrees to the Terms and Privacy Policy before using Sub-X, once per device, and again when POLICY_V
+    // changes (set it to the policies' new date when they change in a way people should see). It can't be closed
+    // any other way. The answer is kept in db.agreed: { v: the version agreed to, at: when }.
+    const POLICY_V = '2026-12-06';
+    if (db.agreed && db.agreed.v === POLICY_V) firstVisit();
+    else if (!movingAway) {
+      $('agree').hidden = false; dlgOpen($('agree'), $('agBox'));
+      $('agBox').addEventListener('change', () => { $('agGo').disabled = !$('agBox').checked; });
+      $('agGo').addEventListener('click', () => {
+        if (!$('agBox').checked) return;
+        db.agreed = { v: POLICY_V, at: Date.now() }; save();
+        $('agree').hidden = true; dlgClose($('agree'));
+        firstVisit();
+      });
+    }
   }
 })();
 </script>
