@@ -150,6 +150,7 @@ body.simple .kpis .delta { display: none; }
   body.simple:not(.arranging) .stage-col > .kpis::before { text-align: center; border: 0; border-radius: 10px; }
   body.simple:not(.arranging) .kpis .kpi { flex: 1 1 0; min-height: 0; max-height: 190px; border: 1px solid var(--line) !important; border-radius: 14px; background: var(--surface); padding: 12px; box-shadow: none; }
   body.simple:not(.arranging) .kpis .kpi-edit { box-shadow: none; }
+  body.simple:not(.arranging) .kpis .kpi-edit.only { margin: auto 0; }
   body.simple:not(.arranging) .kpis .kpi b { font-size: 30px; }
   body.simple:not(.arranging) .kpis .delta { display: block; }
   body.simple:not(.arranging) .stage-col > .stage-stats, body.simple:not(.arranging) .stage-stats { display: none; }
@@ -610,6 +611,8 @@ body.timing .under-panels { visibility: hidden; }
 :is(#statBody, .under-panels) .pin-btn { display: inline-flex; }
 .pin-btn:hover { color: var(--ink); }
 .pin-btn.on { background: color-mix(in srgb, var(--accent) 18%, var(--sunk)); color: var(--accent); }
+.pin-btn.x { width: 32px; height: 32px; min-height: 32px; padding: 0; justify-content: center; border-radius: 50%; background: var(--sunk); color: var(--muted); font-size: 20px; line-height: 1; }
+.pin-btn.x:hover, .pin-btn.x:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--ink) 12%, var(--sunk)); }
 .box-moving #statBody > .panel > :not(h2):not(summary) { display: none !important; }
 .box-moving #statBody summary > :not(h2) { display: none !important; }
 .box-moving #statBody h2 > :not(.mv) { display: none !important; }
@@ -1411,10 +1414,10 @@ body.running .hw-pop { display: none; }
 [data-skin="dracula"] .trend circle[fill="var(--accent)"] { fill: var(--ready); }
 [data-skin="dracula"] .legend i.dot { background: var(--ready); }
 /* panel titles in syntax colors, kept away from the green (ready, PB) and red (slow) that carry meaning */
-[data-skin="dracula"] .side > :is(.session-panel, .panel:has(#solves)) h2 { color: #8BE9FD; }
-[data-skin="dracula"] .side > :is(#splitsPanel, #achPanel) h2 { color: #F1FA8C; }
-[data-skin="dracula"] .side > :is(#goalPanel, .hw) h2 { color: #BD93F9; }
-[data-skin="dracula"] .side > :is(.panel:has(#trend), .backup-panel) h2 { color: #FF79C6; }
+[data-skin="dracula"] :is(.side, .box-home) > :is(.session-panel, .panel:has(#solves)) h2 { color: #8BE9FD; }
+[data-skin="dracula"] :is(.side, .box-home) > :is(#splitsPanel, #achPanel) h2 { color: #F1FA8C; }
+[data-skin="dracula"] :is(.side, .box-home) > :is(#goalPanel, .hw) h2 { color: #BD93F9; }
+[data-skin="dracula"] :is(.side, .box-home) > :is(.panel:has(#trend), .backup-panel) h2 { color: #FF79C6; }
 [data-skin="dracula"] .tabs a[aria-current="page"], [data-skin="dracula"] .seg button[aria-pressed="true"] { background: var(--line); color: var(--ink); box-shadow: inset 0 -2px 0 #FF79C6; }
 [data-skin="dracula"] .chip[aria-pressed="true"], [data-skin="dracula"] .mini-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 [data-skin="dracula"] .lesson { border-left-color: #FF79C6; }
@@ -1944,6 +1947,7 @@ body.running .hw-pop { display: none; }
   const DLG = [];
   function dlgOpen(el, first) {
     if (DLG.some(d => d.el === el)) return;
+    el.inert = false;   // opened over another dialog, which made it inert along with the rest of the page (that one puts it back when it closes)
     const shut = [...document.body.children].filter(x => x !== el && !x.inert && !['toast', 'srSay'].includes(x.id) && x.tagName !== 'SCRIPT');
     shut.forEach(x => { x.inert = true; });
     DLG.push({ el, back: document.activeElement, shut });
@@ -3058,6 +3062,11 @@ body.running .hw-pop { display: none; }
     return document.body.classList.contains('simple') ? ['best', 'ao5', 'ao12', 'mean'] : ['best', 'ao5', 'ao12', 'ao100', 'mean', 'count'];
   }
   function pinnedKeys() { return Array.isArray(db.pinned) ? db.pinned.filter(k => typeof k === 'string') : []; }
+  // the numbers a box under the timer already shows, so the tiles leave them out (no number twice under the timer)
+  function underCovered(L) {
+    if (!pinnedKeys().includes('session')) return [];
+    return ['best', 'last', 'mo3', 'ao5', 'ao12', 'bao5', 'bao12', 'mean', 'count'].concat(L >= 50 ? ['ao50'] : [], L >= 100 ? ['ao100'] : []);
+  }
   // the solves of the current ao5 or ao12, with the ones that don't count in brackets (as avgOf trims them)
   let avgOpen = 0;
   function avgText(list, n) {
@@ -3094,7 +3103,7 @@ body.running .hw-pop { display: none; }
       const cur = fn(list, L), now = L > n && !showingExamples() && cur !== null && cur !== Infinity && (before === null || cur < before);   // the current value beats every earlier one
       const head = n === 5 || n === 12 ? `<button type="button" class="stat-link" data-avg="${n}" aria-expanded="${avgOpen === n}">${name}</button>` : name;
       html += `<tr${now ? ' class="pb-now"' : ''}><th scope="row" title="${esc(STAT_HINT[name] || '')}">${head}</th><td>${fmt(cur)}</td><td>${fmt(best)}</td></tr>`;
-      if ((n === 5 || n === 12) && cur !== null) strip.push(`${name} <b>${fmt(cur)}</b>${now ? ' <i>PB</i>' : ''}`);
+      if ((n === 5 || n === 12) && cur !== null && !underKeys().includes(name) && !underCovered(L).includes(name)) strip.push(`${name} <b>${fmt(cur)}</b>${now ? ' <i>PB</i>' : ''}`);
     }
     $('statsBody').innerHTML = html;
     $('stageStats').innerHTML = strip.join(' · ');
@@ -4059,6 +4068,7 @@ body.running .hw-pop { display: none; }
     if (typeof l3Settings === 'function' && db.l3) l3Settings();
     foldApply();
     if (typeof boxApply === 'function') boxApply();
+    if (window.subxPlaceSides) window.subxPlaceSides();   // pinned boxes (db.pinned) go under the timer or back
   }
   // Adds another copy's data to this one. Solves are matched by time stamp. A deletion is remembered with its time, and a
   // solve or session changed after it (an Undo, a Restore, a penalty) stays. A penalty, a session's name or a learned mark
@@ -6502,10 +6512,10 @@ body.running .hw-pop { display: none; }
       mean: () => tile('Mean', fmt(mean), `<span class="delta">${sd !== null ? 'spread ±' + (sd / 1000).toFixed(2) : '&nbsp;'}</span>`),
       count: () => tile('Solves', String(L), `<span class="delta">${dnf ? dnf + ' DNF' : 'no DNFs'}</span>`),
     };
-    const keys = underKeys().filter(k => T[k]), n = keys.length;
+    const chosen = underKeys().filter(k => T[k]), cov = underCovered(L), keys = chosen.filter(k => !cov.includes(k)), n = keys.length;
     box.style.setProperty('--kn3', Math.max(1, Math.min(n, 3))); box.style.setProperty('--kn4', Math.max(1, Math.min(n, 4)));
     box.innerHTML = keys.map(k => T[k]()).join('')
-      + `<button type="button" class="kpi-edit${n ? '' : ' only'}" id="kpiEdit" aria-haspopup="dialog">${n ? PEN_SVG + ' Choose stats' : '+ Add stats under the timer'}</button>`;
+      + `<button type="button" class="kpi-edit${n ? '' : ' only'}" id="kpiEdit" aria-haspopup="dialog">${n || chosen.length ? PEN_SVG + ' Choose stats' : '+ Add stats under the timer'}</button>`;
   }
   // how many solves fell in each time band, with your mean and goal marked
   function renderSpread(list, goal) {
@@ -6686,6 +6696,7 @@ body.running .hw-pop { display: none; }
       if (now.length !== els.length || now.some((x, i) => x !== els[i])) for (const el of els) home.appendChild(el);
     }
     document.body.classList.toggle('full3', three);
+    pinButtons();
   }
   matchMedia('(min-width: 1100px)').addEventListener('change', placeSides); window.subxPlaceSides = placeSides;
   // ---------- Solves & stats: every box in one pop-up, and you choose what's under the timer ----------
@@ -6732,9 +6743,12 @@ body.running .hw-pop { display: none; }
       all: () => boxKeys(),
       // pinned boxes keep the places they had among all the boxes; only their order among themselves changes
       set: on => {
-        const keys = boxKeys(), slots = keys.map((k, i) => on.includes(k) ? i : -1).filter(i => i >= 0), next = keys.slice();
-        slots.forEach((i, j) => { next[i] = on[j]; });
-        if (next.some((k, i) => k !== keys[i])) { db.boxOrder = next; boxApply(); }
+        const cur = GRP.b.on(), reorder = cur.length === on.length && on.every(k => cur.includes(k));
+        if (reorder) {
+          const keys = boxKeys(), slots = keys.map((k, i) => on.includes(k) ? i : -1).filter(i => i >= 0), next = keys.slice();
+          slots.forEach((i, j) => { next[i] = on[j]; });
+          if (next.some((k, i) => k !== keys[i])) { db.boxOrder = next; boxApply(); }
+        }
         db.pinned = on;
       },
     },
@@ -6744,7 +6758,8 @@ body.running .hw-pop { display: none; }
   const boxName = k => { const b = boxByK(k); return b ? b.name : k; };
   function qpDraw() {
     const draw = (g, name, val) => {
-      const on = GRP[g].on(), v = k => val ? ` <b>${esc(val(k))}</b>` : g === 'b' && boxHidden(k) ? ' <small>(no data yet)</small>' : '';
+      const cov = underCovered(solvesFor(db.event).length);
+      const on = GRP[g].on(), v = k => val ? (g === 's' && cov.includes(k) ? ' <small>(in Session)</small>' : ` <b>${esc(val(k))}</b>`) : g === 'b' && boxHidden(k) ? ' <small>(no data yet)</small>' : '';
       $(g === 's' ? 'qpStats' : 'qpBoxes').innerHTML = GRP[g].all().map(k => { const y = on.includes(k);
         return `<button type="button" class="qc t${y ? ' on' : ''}" data-g="${g}" data-k="${esc(k)}" aria-pressed="${y}">${y ? TICK_SVG : '<span class="qc-plus" aria-hidden="true">+</span>'}${esc(name(k))}${v(k)}</button>`; }).join('');
       const ord = $(g === 's' ? 'qpStatsOrder' : 'qpBoxesOrder'), many = on.length > 1;
@@ -6829,7 +6844,7 @@ body.running .hw-pop { display: none; }
   addEventListener('resize', () => { if (!qp.hidden) qpPlace(); });
   // the numbers under the timer: a tap on them, or on "Choose stats", opens the picker
   $('kpis').addEventListener('click', e => {
-    if (!e.target.closest('.kpi, .kpi-edit')) return;
+    if (!e.target.closest('.kpi, .kpi-edit') || performance.now() - stoppedAt < 400) return;   // the tap that stopped the timer
     const b = e.target.closest('.kpi-edit'); if (b) unfocus(b);
     qpOpen($('kpiEdit'), !!b && e.detail === 0);
   });
@@ -6847,10 +6862,11 @@ body.running .hw-pop { display: none; }
       const on = pin.includes(b.k);
       let p = h.querySelector('.pin-btn');
       if (!p) { p = document.createElement('button'); p.type = 'button'; p.className = 'pin-btn'; const r = h.querySelector(':scope > .h2-right'); if (r) r.prepend(p); else h.append(p); }
-      p.dataset.k = b.k; p.classList.toggle('on', on); p.setAttribute('aria-pressed', String(on));
-      p.innerHTML = PIN_SVG + `<span>${on ? 'Unpin' : 'Pin'}</span>`;
-      p.setAttribute('aria-label', on ? `Take ${b.name} away from under the timer` : `Pin ${b.name} under the timer`);
-      p.title = on ? 'Take it away from under the timer' : 'Keep it under the timer';
+      const x = b.el.parentNode === $('underPanels');   // under the timer it's a plain ×
+      p.dataset.k = b.k; p.classList.toggle('on', on); p.classList.toggle('x', x); p.setAttribute('aria-pressed', String(on));
+      p.innerHTML = x ? '<span aria-hidden="true">×</span>' : PIN_SVG + `<span>${on ? 'Unpin' : 'Pin'}</span>`;
+      p.setAttribute('aria-label', on ? `Take ${b.name} off the timer` : `Pin ${b.name} under the timer`);
+      p.title = on ? 'Take it off the timer (it stays in Solves & stats)' : 'Keep it under the timer';
     }
   }
   document.addEventListener('click', e => {
@@ -6858,10 +6874,11 @@ body.running .hw-pop { display: none; }
     e.preventDefault(); e.stopPropagation();   // in a folded box's summary it would fold it too
     const k = b.dataset.k, on = GRP.b.on(), sheet = b.closest('#statSheet');
     const pins = sheet ? [...sheet.querySelectorAll('.pin-btn')] : [], next = pins[pins.indexOf(b) + 1] || pins[pins.indexOf(b) - 1];
-    GRP.b.set(on.includes(k) ? on.filter(v => v !== k) : on.concat(k)); save(); placeSides(); pinButtons(); if (moving) moveDraw();
+    GRP.b.set(on.includes(k) ? on.filter(v => v !== k) : on.concat(k)); save(); placeSides(); if (moving) moveDraw();
+    try { renderStats(); } catch (x) { console.error(x); }
     // the box leaves the sheet for the timer page (or comes back): the focus stays on a pin you can reach
     const again = document.querySelector(`.pin-btn[data-k="${CSS.escape(k)}"]`);
-    const f = again && !again.closest('[inert]') ? again : next && next.isConnected ? next : $('statClose');
+    const f = again && again.offsetParent && !again.closest('[inert]') ? again : next && next.isConnected ? next : sheet ? $('statClose') : $('kpiEdit') || $('statBtn');
     if (f) f.focus({ preventScroll: true });
     say(on.includes(k) ? `${boxName(k)} taken away from under the timer` : `${boxName(k)} pinned under the timer`);
   }, true);
