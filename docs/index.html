@@ -17,7 +17,6 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Sub-X timer with ao5 and ao12 stats and a CFOP step breakdown">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#EDF0F4" media="(prefers-color-scheme: light)">
@@ -159,7 +158,7 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 body.simple:not(.arranging) .timer-view { grid-template-columns: minmax(0, 1fr); max-width: 920px; margin: 0 auto; }
 body.simple:not(.arranging) .side { display: none; }
 body.simple:not(.arranging) .stage-col { position: static; }
-body.simple .stage { min-height: clamp(300px, 52vh, 600px); }
+body.simple .stage { min-height: clamp(260px, calc(100vh - 420px), 600px); }
 body.simple .clock { font-size: clamp(84px, 15vw, 190px); }
 body.simple .scramble-card { text-align: center; }
 body.simple .scramble-card .scramble-label { justify-content: center; }
@@ -196,7 +195,7 @@ body.simple .kpis .delta { display: none; }
   body.simple:not(.arranging) .stage-col { grid-template-columns: clamp(220px, 18vw, 460px) minmax(0, 1fr) clamp(220px, 18vw, 460px); column-gap: clamp(20px, 1.6vw, 32px); }
   body.simple:not(.arranging) .clock { font-size: clamp(120px, 13vw, 380px); }
   body.simple:not(.arranging) .scramble { font-size: clamp(22px, 1.9vw, 48px); }
-  body.simple:not(.arranging) .stage-col > .stage { min-height: clamp(340px, calc(100vh - 290px), 1000px); }
+  body.simple:not(.arranging) .stage-col > .stage { min-height: clamp(320px, calc(100vh - 350px), 1000px); }
   body.simple:not(.arranging) .kpis .kpi { align-self: stretch; justify-content: center; padding: clamp(12px, 1.2vw, 22px); }
   body.simple:not(.arranging) .kpis .kpi small { font-size: clamp(12px, .8vw, 15px); }
   body.simple:not(.arranging) .kpis .kpi b { font-size: clamp(30px, 2.5vw, 64px); }
@@ -1169,6 +1168,14 @@ body.running .acct-btn { visibility: hidden; }
    so the account button doesn't drop onto a line of its own and push the timer down */
 .top { flex-wrap: nowrap; }
 .top > .tabs { flex: none; }   /* never squeezed: Learn would slide under the buttons */
+/* Timer / Learn: a bar floating at the bottom of the screen, on every screen size (it sits out of the header's row) */
+.top > .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: center; gap: 8px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 0; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 24px rgb(0 0 0 / .18); }
+.top > .tabs a, .top.tight > .tabs a, .top.tighter > .tabs a { flex: 0 1 220px; text-align: center; padding: 10px clamp(18px, 4vw, 40px); font-size: 16px; letter-spacing: .06em; border-radius: 999px; }
+.top > .tabs a[aria-current="page"] { background: var(--accent); color: var(--accent-ink, #fff); box-shadow: none; }
+body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+.toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+body.timing .top > .tabs { opacity: 0; pointer-events: none; }
 .top > .brand { white-space: nowrap; flex: none; }
 /* a calmer header: Bluetooth and Settings are plain icons (no circles); only your account picture is round */
 .top > .set-btn { width: 38px; background: transparent; border-color: transparent; border-radius: 12px; }
