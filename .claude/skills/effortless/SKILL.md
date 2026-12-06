@@ -9,8 +9,8 @@ Sub-X has three copies of one app:
 
 | Copy | File | Goes live by |
 | --- | --- | --- |
-| Website | `docs/index.html` | a push to `main` (GitHub Pages rebuilds `docs/`) |
-| Android app | `android-app/www/index.html` | the same push: the app loads the website and updates itself |
+| Website | `docs/index.html` | a push to `main`, then `vercel deploy --prod` (subxcubing.com) |
+| Android app | `android-app/www/index.html` | the same deploy: the app loads subxcubing.com |
 | claude.ai page | `claude-ai/sub-x-cube-timer.html` | republishing https://claude.ai/artifact/SBNFEGir43uePASXE5h3N9 |
 
 Make code changes in `docs/index.html` first. The claude.ai copy has no camera or smart cube,
@@ -43,12 +43,17 @@ Files use LF line endings.
    you were told to work on. If that isn't `main`, tell the user the website and app update only
    once it reaches `main`, and offer to merge or open a pull request. Don't merge without asking.
 
-5. **Republish claude.ai.** Use the Artifact tool: read
+5. **Deploy the website to Vercel.** subxcubing.com (which the Android app loads) is not connected to
+   GitHub, so a push alone doesn't update it. From the repo root run `vercel deploy --prod --yes`
+   (`.vercelignore` uploads only `docs/` and `vercel.json`), then check the new code is live:
+   `curl -s "https://subxcubing.com/?v=$RANDOM" | grep -c <something new>`.
+
+6. **Republish claude.ai.** Use the Artifact tool: read
    https://claude.ai/artifact/SBNFEGir43uePASXE5h3N9 first (it must be read in full before a
    publish from a new session), check it matches the last committed `claude-ai/sub-x-cube-timer.html`
    apart from the claude.ai wrapper (if not, someone edited it there: merge those edits in), then
    publish `claude-ai/sub-x-cube-timer.html` to that URL. Keep its capabilities as they are.
 
-6. **Report** in a few lines: what shipped, where it is live now, and anything still waiting
+7. **Report** in a few lines: what shipped, where it is live now, and anything still waiting
    (a merge to `main`, or an Android APK build if native code changed:
    `cd android-app && npx cap sync android && cd android && ./gradlew assembleDebug`).
