@@ -163,11 +163,8 @@ body.simple .clock { font-size: clamp(84px, 15vw, 190px); }
 body.simple .scramble-card { text-align: center; }
 body.simple .scramble-card .scramble-label { justify-content: center; }
 body.simple .scramble { font-size: clamp(19px, 2.4vw, 28px); }
-body.simple .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; width: 100%; margin: 0 auto; }
-body.simple .kpis .kpi:nth-child(4), body.simple .kpis .kpi:nth-child(6) { display: none; }
+body.simple .kpis { grid-template-columns: repeat(var(--kn4, 4), minmax(0, 1fr)); max-width: 640px; width: 100%; margin: 0 auto; }
 body.simple .kpis .kpi { border: 0; text-align: center; align-items: center; }
-body.simple .kpis .kpi + .kpi { border-left: 1px solid var(--line); }
-body.simple .kpis .kpi:nth-child(5) { border-left: 1px solid var(--line); }
 body.simple .kpis .delta { display: none; }
 /* computers: in Simple, the four numbers stand in one column to the right of the timer */
 @media (min-width: 1100px) {
@@ -175,12 +172,12 @@ body.simple .kpis .delta { display: none; }
   body.simple:not(.arranging) .stage-col { display: grid; grid-template-columns: 220px minmax(0, 1fr) 220px; column-gap: 24px; align-items: center; }
   body.simple:not(.arranging) .stage-col > * { grid-column: 1 / -1; }
   body.simple:not(.arranging) .stage-col > .stage { grid-column: 2; grid-row: 3 / span 4; }
-  body.simple:not(.arranging) .stage-col > .kpis { display: contents; }
-  body.simple:not(.arranging) .stage-col > .kpis::before { grid-column: 1 / -1; grid-row: 7; text-align: center; border: 0; border-radius: 10px; }
-  body.simple:not(.arranging) .kpis .kpi { grid-column: 3; grid-row: 3; border: 1px solid var(--line) !important; border-radius: 14px; background: var(--surface); padding: 12px; margin: 5px 0; }
-  body.simple:not(.arranging) .kpis .kpi:nth-child(2) { grid-row: 4; }
-  body.simple:not(.arranging) .kpis .kpi:nth-child(3) { grid-row: 5; }
-  body.simple:not(.arranging) .kpis .kpi:nth-child(5) { grid-row: 6; }
+  /* the numbers you chose stand in one column, each in its own box */
+  body.simple:not(.arranging) .stage-col > .kpis { grid-column: 3; grid-row: 3 / span 4; align-self: stretch; display: flex; flex-direction: column; gap: 10px; max-width: none; margin: 0; overflow: visible; background: none !important; border: 0 !important; border-radius: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body.simple:not(.arranging) .stage-col > .kpis[hidden] { display: none; }
+  body.simple:not(.arranging) .stage-col > .kpis::before { text-align: center; border: 0; border-radius: 10px; }
+  body.simple:not(.arranging) .kpis .kpi { flex: 1 1 0; min-height: 0; max-height: 190px; border: 1px solid var(--line) !important; border-radius: 14px; background: var(--surface); padding: 12px; box-shadow: none; }
+  body.simple:not(.arranging) .kpis .kpi-edit { box-shadow: none; }
   body.simple:not(.arranging) .kpis .kpi b { font-size: 30px; }
   body.simple:not(.arranging) .kpis .delta { display: block; }
   body.simple:not(.arranging) .stage-col > .stage-stats, body.simple:not(.arranging) .stage-stats { display: none; }
@@ -599,10 +596,9 @@ body.running .add-time { visibility: hidden; }
 @media (max-width: 860px) {
   .stage-stats { display: none; }   /* the numbers strip just below says it */
 }
-.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-.kpi { padding: 10px 14px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.kpi:not(:nth-child(3n + 1)) { border-left: 1px solid var(--line); }
-.kpi:nth-child(n + 4) { border-top: 1px solid var(--line); }
+.kpis { display: grid; grid-template-columns: repeat(var(--kn3, 3), minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+/* the lines between the boxes: each draws one on its left and top (the outer ones fall on the border, under the clip) */
+.kpi { padding: 10px 14px; display: flex; flex-direction: column; gap: 1px; min-width: 0; box-shadow: -1px 0 0 var(--line), 0 -1px 0 var(--line); cursor: pointer; }
 .kpi small { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); }
 .kpi b { font-family: var(--font-mono); font-weight: 500; font-size: clamp(20px, 2.4vw, 28px); font-variant-numeric: tabular-nums; line-height: 1.15; }
 .kpi.pb b { color: var(--accent); }
@@ -610,6 +606,90 @@ body.running .add-time { visibility: hidden; }
 .kpi .delta.down { color: var(--ready); }
 .kpi .delta.up { color: var(--hold); }
 body.running .kpis { opacity: .12; transition: opacity .2s; }
+/* ---------- Solves & stats: the button in the bar, the pop-up with every box, and choosing what's under the timer ---------- */
+.bar > .stat-btn { height: var(--bar-h); padding: 0 12px; }
+.bar > .stat-btn svg { vertical-align: -2px; margin-right: 5px; }
+@media (max-width: 520px) { .bar > .stat-btn { padding: 0 8px; letter-spacing: .02em; } .bar > .stat-btn svg { margin-right: 3px; } }
+.stat-overlay { justify-content: flex-end; align-items: stretch; padding: 0; }
+.stat-overlay .set-sheet { width: min(560px, 100%); max-height: none; height: 100%; border-radius: 24px 0 0 24px; animation: statIn .26s cubic-bezier(.2, .8, .2, 1); }
+.stat-overlay .set-body { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+.stat-overlay .set-body > .panel { background: var(--bg) !important; }
+@keyframes statIn { from { opacity: 0; transform: translateX(32px); } }
+@media (max-width: 600px) {
+  .stat-overlay { align-items: flex-end; }
+  .stat-overlay .set-sheet { width: 100%; height: auto; max-height: 92vh; border-radius: 24px 24px 0 0; animation: setUp .24s cubic-bezier(.2, .8, .2, 1); }
+}
+@media (prefers-reduced-motion: reduce) { .stat-overlay .set-sheet { animation: none; } }
+/* boxes pinned under the timer */
+.under-panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); align-items: start; gap: 16px; margin-top: 16px; }
+.under-panels:empty { display: none; }
+body.running .under-panels { opacity: .12; transition: opacity .2s; }
+body.timing .under-panels { visibility: hidden; }
+/* the row at the bottom of the numbers: change them (or add some when there are none) */
+.kpi-edit { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 4px 12px; border: 0; background: none; color: var(--muted); font: 500 13px var(--font-body); letter-spacing: 0; text-transform: none; cursor: pointer; box-shadow: 0 -1px 0 var(--line); }
+.kpi-edit:hover, .kpi-edit:focus-visible { color: var(--accent); }
+.kpi-edit.only { min-height: 48px; font-size: 14px; box-shadow: none; }
+@media (hover: hover) { .kpi:hover small { color: var(--ink); } }
+/* the quick picker */
+.qp-overlay { position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / .18); }
+.qp { position: fixed; width: min(540px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 20px 50px rgb(0 0 0 / .35); animation: qpIn .16s ease-out; }
+.qp.sheet { left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-height: 75vh; border-radius: 22px 22px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); animation: setUp .22s cubic-bezier(.2, .8, .2, 1); }
+#qpPanel:focus, #qpPanel:focus-visible { outline: none !important; }
+@keyframes qpIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .qp, .qp.sheet { animation: none; } }
+.qp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.qp-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.qp-done { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 600 14px var(--font-body); cursor: pointer; }
+.qp-sub { margin: 12px 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.qp-sub small { font-weight: 400; margin-left: 6px; }
+.qp-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.qc { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px dashed var(--line); background: transparent; color: var(--muted); font: 500 14px var(--font-body); letter-spacing: 0; text-transform: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.qc b { font-weight: 600; color: var(--ink); opacity: .75; }
+.qc:hover { color: var(--ink); border-color: var(--muted); }
+.qc-plus { font-weight: 700; color: var(--accent); width: 14px; text-align: center; flex: none; }
+.qc.t.on, .qc.ord { border: 1px solid transparent; background: color-mix(in srgb, var(--accent) 16%, var(--sunk)); color: var(--ink); }
+.qc.t.on b { color: var(--accent); opacity: 1; }
+.qc-tick { color: var(--accent); flex: none; }
+.qp-order { display: flex; align-items: center; gap: 8px; min-height: 50px; box-sizing: border-box; margin-top: 10px; padding: 8px 10px; border-radius: 14px; background: color-mix(in srgb, var(--sunk) 60%, transparent); }
+.qp-none { font-size: 13px; color: var(--muted); }
+.qp-ord-h { flex: none; width: 54px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.qp-ord-h small { display: block; font-weight: 400; }
+.qp-ord { display: flex; flex-wrap: wrap; gap: 6px; }
+.qc.ord { min-height: 34px; padding: 0 4px 0 8px; font-size: 13px; cursor: grab; touch-action: none; }
+.qc.ord.one { cursor: default; padding-left: 12px; }
+.qc.ord.drag { cursor: grabbing; opacity: .85; box-shadow: 0 6px 18px rgb(0 0 0 / .3); transform: scale(1.04); position: relative; z-index: 1; }
+.qc-grip { width: 6px; height: 14px; opacity: .45; flex: none; background: radial-gradient(circle, currentColor 1.1px, transparent 1.3px) 0 0 / 3px 4.6px; }
+.qc-x { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.qc-x:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); }
+.qc:focus-visible, .qc-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* in the pop-up: the top card, the pins and moving the boxes */
+.under-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; }
+.under-pick p { margin: 0; font-size: 14px; color: var(--muted); }
+.under-pick p svg { vertical-align: -2px; color: var(--ink); }
+.under-pick-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.under-pick .pill-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+#statBody > .under-pick { order: -100; }
+.panel h2 > .pin-btn { margin-left: auto; }
+#statSheet #boxMoveBtn.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.pin-btn { display: none; align-items: center; gap: 5px; min-height: 30px; margin-right: 4px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--sunk); color: var(--muted); font: 500 12px var(--font-body); letter-spacing: 0; text-transform: none; cursor: pointer; vertical-align: middle; flex: none; }
+:is(#statBody, .under-panels) .pin-btn { display: inline-flex; }
+.pin-btn:hover { color: var(--ink); }
+.pin-btn.on { background: color-mix(in srgb, var(--accent) 18%, var(--sunk)); color: var(--accent); }
+.box-moving #statBody > .panel > :not(h2):not(summary) { display: none !important; }
+.box-moving #statBody summary > :not(h2) { display: none !important; }
+.box-moving #statBody h2 > :not(.mv) { display: none !important; }
+.box-moving #statBody > .panel h2 { display: flex !important; width: 100%; margin: 0; font-size: 0 !important; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.box-moving #statBody > .panel { transition: box-shadow .15s; }
+.box-moving #statBody > .panel h2::after { content: none !important; }
+.box-moving #statBody summary { padding: 0; margin: 0; }
+.box-moving #statBody > .mv-drag { position: relative; z-index: 2; box-shadow: 0 10px 28px rgb(0 0 0 / .35); cursor: grabbing; }
+.box-moving #statBody > .panel[hidden] { display: block !important; opacity: .6; }
+.mv { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.mv-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--ink); }
+.mv-name small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.mv-b { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--sunk); color: var(--ink); font: 600 16px var(--font-body); cursor: pointer; display: grid; place-items: center; }
+.mv-b:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 18%, var(--sunk)); color: var(--accent); }
+.mv-b:disabled { opacity: .3; cursor: default; }
 .legend i.sq { width: 10px; height: 10px; border-radius: 2px; }
 .steps-bar { display: flex; height: 28px; border-radius: 7px; overflow: hidden; margin-bottom: 10px; }
 .steps-bar span { display: flex; align-items: center; justify-content: center; color: var(--ph-text, #fff); font-family: var(--font-display); font-weight: 600; font-size: 12px; letter-spacing: .04em; min-width: 0; overflow: hidden; white-space: nowrap; }
@@ -671,14 +751,14 @@ body.running .kpis { opacity: .12; transition: opacity .2s; }
 
 .side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 /* hardware most people don't have goes near the bottom (Backup is last), and moves to the top while it's in use */
-.side > .backup-panel { order: 2; }
-.side > .hw { order: 1; }
-.side > .hw.live { order: -99 !important; }   /* above your own arrangement too (Settings → Arrange boxes) */
+:is(.side, .box-home) > .backup-panel { order: 2; }
+:is(.side, .box-home) > .hw { order: 1; }
+:is(.side, .box-home) > .hw.live { order: -99 !important; }   /* above your own arrangement too (Settings → Arrange boxes) */
 /* the session stats, then your splits, then the goal splits */
-.side > .session-panel { order: -3; }
-.side > #splitsPanel { order: -2; }
+:is(.side, .box-home) > .session-panel { order: -3; }
+:is(.side, .box-home) > #splitsPanel { order: -2; }
 body.running #lastSplitPanel { opacity: .12; transition: opacity .2s; }   /* the last solve sits right under the timer */
-.side > #goalPanel { order: -1; }
+:is(.side, .box-home) > #goalPanel { order: -1; }
 .example-note { font-size: 13px; color: var(--muted); background: var(--sunk); border-radius: 6px; padding: 6px 10px; margin: 0 0 10px; }
 .ex-tag { color: var(--muted); font-weight: 400; }
 table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -1215,10 +1295,12 @@ body.running .acct-btn { visibility: hidden; }
 .hw-pop .row-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .hw-pop #hwPopMore { margin-left: auto; }
 body.running .hw-pop { display: none; }
-/* phones and small tablets: the streak pill would squeeze the tabs, so it sits at the right end of the event/session row below the header */
+/* phones and small tablets: the tabs are at the bottom, so the streak pill sits in the header, left of the buttons
+   (the event/session row below is full: Modes and Solves & stats are there) */
 @media (max-width: 760px) {
   .top { position: relative; }
-  .top > .streak { position: absolute; right: 0; top: calc(100% + 16px + (var(--bar-h, 32px) - 24px) / 2); line-height: 18px; }
+  .top > .streak { order: 4; margin-left: auto; line-height: 18px; }
+  .top > .streak:not([hidden]) ~ .set-btn { margin-left: 6px; }
   body.running .top > .streak { visibility: hidden; }
   body:has(#view-timer[hidden]) .top > .streak { display: none; }   /* only the Timer page has that row (the streak is in Achievements too) */
 }
@@ -1747,6 +1829,7 @@ body.running .hw-pop { display: none; }
           <select id="session"></select>
         </label>
         <button type="button" class="mini-btn bar-toggle" id="barMore" aria-controls="barRest" aria-expanded="false"><span class="bar-word">Practice </span>modes</button>
+        <button type="button" class="mini-btn stat-btn" id="statBtn" aria-controls="statSheet" aria-haspopup="dialog"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="bar-word">Solves &amp; </span>stats</button>
         <div class="bar-rest" id="barRest">
         <div class="bar-group" role="group" aria-labelledby="grpPractice" id="grpPracticeBox">
         <h3 class="bar-head" id="grpPractice">Practice</h3>
@@ -1859,6 +1942,7 @@ body.running .hw-pop { display: none; }
       </section>
       <section class="simple-recent" id="simpleRecent" aria-labelledby="srTitle"><h2 id="srTitle">Recent solves</h2><ol id="srList"></ol></section>
       <section class="kpis" id="kpis" aria-label="Session numbers" hidden></section>
+      <div class="under-panels box-home" id="underPanels"></div>
       <section class="panel fo-panel" id="foPanel" aria-label="Daily face-off" hidden></section>
     </div>
 
@@ -2057,6 +2141,12 @@ body.running .hw-pop { display: none; }
 <div class="arr-bar" id="arrBar" hidden role="region" aria-label="Arranging the boxes">
   <p>Hold a box and drag it, or drag its top bar. The arrows move it one place. The timer is off until you're done.</p>
   <div class="arr-btns"><button type="button" class="pill-btn" id="arrReset">Usual order</button><button type="button" class="btn" id="arrDone">Done</button></div>
+</div>
+<div class="set-overlay stat-overlay" id="statSheet" hidden role="dialog" aria-modal="true" aria-labelledby="statTitle">
+  <div class="set-sheet">
+    <div class="set-head"><h2 id="statTitle">Solves &amp; stats</h2><button type="button" class="set-x" id="statClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="set-body box-home" id="statBody"></div>
+  </div>
 </div>
 <div class="set-overlay" id="setSheet" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="set-sheet">
@@ -3525,6 +3615,32 @@ body.running .hw-pop { display: none; }
 
   // ---------- session panel ----------
   const STAT_HINT = { Single: 'One solve: the latest, and your best ever', mo3: 'Mean of 3: the plain average of three solves', ao5: 'Average of 5: drop the best and worst, average the middle 3', ao12: 'Average of 12: drop the best and worst, average the other 10', ao50: 'Average of 50: drop the best 3 and worst 3, average the rest', ao100: 'Average of 100: drop the best 5 and worst 5, average the rest' };
+  // ---------- under the timer: the numbers you chose (db.under, in your order) and the boxes you pinned (db.pinned) ----------
+  const PIN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>';
+  const PEN_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  const MOVE_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4-4 4 4"/><path d="M12 3v18"/><path d="M16 17l-4 4-4-4"/></svg>';
+  const TICK_SVG = '<svg class="qc-tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const bestAvg = (l, n) => { let b = null; for (let e = n; e <= l.length; e++) { const v = avgOf(l, n, e); if (v !== null && (b === null || v < b)) b = v; } return b; };
+  const okTimes = l => l.map(eff).filter(v => v !== Infinity);
+  const UNDER = [
+    ['best', 'Best single', l => { const v = okTimes(l); return v.length ? Math.min(...v) : null; }],
+    ['last', 'Last solve', l => l.length ? eff(l[l.length - 1]) : null],
+    ['mo3', 'mo3', l => meanOf(l, 3, l.length)],
+    ['ao5', 'ao5', l => avgOf(l, 5, l.length)],
+    ['ao12', 'ao12', l => avgOf(l, 12, l.length)],
+    ['ao50', 'ao50', l => avgOf(l, 50, l.length)],
+    ['ao100', 'ao100', l => avgOf(l, 100, l.length)],
+    ['bao5', 'Best ao5', l => bestAvg(l, 5)],
+    ['bao12', 'Best ao12', l => bestAvg(l, 12)],
+    ['mean', 'Mean', l => { const v = okTimes(l); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }],
+    ['count', 'Solves', l => l.length, n => String(n)],
+  ];
+  // until you choose, the numbers that were always there: four in Simple, six in Full
+  function underKeys() {
+    if (Array.isArray(db.under)) return db.under.filter((k, i, a) => UNDER.some(u => u[0] === k) && a.indexOf(k) === i);
+    return document.body.classList.contains('simple') ? ['best', 'ao5', 'ao12', 'mean'] : ['best', 'ao5', 'ao12', 'ao100', 'mean', 'count'];
+  }
+  function pinnedKeys() { return Array.isArray(db.pinned) ? db.pinned.filter(k => typeof k === 'string') : []; }
   // the solves of the current ao5 or ao12, with the ones that don't count in brackets (as avgOf trims them)
   let avgOpen = 0;
   function avgText(list, n) {
@@ -3634,7 +3750,7 @@ body.running .hw-pop { display: none; }
     ['goal', '#goalPanel', 'Goal splits'], ['trend', '#trend', 'Trend'], ['spread', '#spreadPanel', 'Time spread'], ['steps', '#splitsPanel', 'CFOP steps'],
     ['cases', '#casesPanel', 'Last layer cases'], ['solves', '#solves', 'Solves'], ['cal', '#calPanel', 'Practice calendar'], ['ach', '#achPanel', 'Achievements']]
     .map(([k, sel, name]) => { const e = document.querySelector('.side ' + sel); return { k, name, el: e && e.closest('.side > *') }; }).filter(b => b.el);
-  if (db.boxOrder !== undefined && !(Array.isArray(db.boxOrder) && db.boxOrder.every(k => typeof k === 'string'))) delete db.boxOrder;
+  for (const k of ['boxOrder', 'under', 'pinned']) if (db[k] !== undefined && !(Array.isArray(db[k]) && db[k].every(x => typeof x === 'string'))) delete db[k];
   // the order on screen now: your saved one (boxes it doesn't name keep their usual place after it), or the usual one from the CSS
   function boxKeys() {
     if (db.boxOrder) { const known = db.boxOrder.filter(k => BOXES.some(b => b.k === k)); return known.concat(BOXES.map(b => b.k).filter(k => !known.includes(k))); }
@@ -3669,7 +3785,7 @@ body.running .hw-pop { display: none; }
   }
   function arrStart() {
     if (arrOn || view !== 'timer' || state !== 'idle') return;
-    arrOn = true; setShut();
+    arrOn = true; setShut(); statShut(); qpShut();
     const ach = $('achPanel'); arrOpen = ach ? ach.open : null; if (ach) ach.open = true;   // a closed box would hide its handle
     document.body.classList.add('arranging'); $('arrBar').hidden = false; if (window.subxPlaceSides) window.subxPlaceSides();
     arrHeads();
@@ -4522,7 +4638,7 @@ body.running .hw-pop { display: none; }
     Object.assign(db, JSON.parse(before)); linkTrHist(); settingsUI(); save(); fillSessions(); renderStats(); if (view === 'learn') renderLearn();
   }
   // settings a Restore takes from its file (not the ones that belong to this device, like Pro testing or the last backup)
-  const SETTINGS = ['boxOrder', 'goal', 'inspection', 'voice', 'skin', 'stepTap', 'trendN', 'coach', 'l3', 'lessonPref', 'lessonShut', 'defMethod', 'fold', 'learnMode', 'trPic', 'casesSet', 'casesSort', 'casesFilter', 'compCut', 'compLim', 'bfPairs', 'bfSide', 'tpsDrill', 'zbSet', 'zbPage', 'pllrSec', 'pllrPool', 'pllrPic', 'pllrNames'];
+  const SETTINGS = ['boxOrder', 'under', 'pinned', 'goal', 'inspection', 'voice', 'skin', 'stepTap', 'trendN', 'coach', 'l3', 'lessonPref', 'lessonShut', 'defMethod', 'fold', 'learnMode', 'trPic', 'casesSet', 'casesSort', 'casesFilter', 'compCut', 'compLim', 'bfPairs', 'bfSide', 'tpsDrill', 'zbSet', 'zbPage', 'pllrSec', 'pllrPool', 'pllrPic', 'pllrNames'];
   // the controls show the settings again after a Restore or its Undo, so the next change doesn't write the old ones back
   function settingsUI() {
     const set = (id, p, v) => { const el = $(id); if (el) el[p] = v; };
@@ -4624,7 +4740,7 @@ body.running .hw-pop { display: none; }
     if (user) {
       for (const k of SETTINGS) {
         const v = data[k];
-        if (k === 'boxOrder') { if (Array.isArray(v) && v.every(x => typeof x === 'string')) db.boxOrder = v.slice(0, 40); continue; }   // the only list among them
+        if (k === 'boxOrder' || k === 'under' || k === 'pinned') { if (Array.isArray(v) && v.every(x => typeof x === 'string')) db[k] = v.slice(0, 40); continue; }   // the lists among them
         if (v == null || Array.isArray(v) || (db[k] != null && typeof v !== typeof db[k])) continue;
         if (k === 'l3') { if (isObj(db.l3) && isObj(v)) Object.assign(db.l3, v); continue; }
         db[k] = v;
@@ -8571,21 +8687,270 @@ body.running .hw-pop { display: none; }
     for (const b of document.querySelectorAll('.lay-seg button')) b.setAttribute('aria-pressed', String(b.dataset.lay === (lay === 'full' ? 'full' : 'simple')));
     if (keep) try { localStorage.setItem(LAY_KEY, lay); } catch (e) {}
     if (typeof placeSides === 'function') placeSides();
+    if (!Array.isArray(db.under)) setTimeout(() => { try { renderKpis(solvesFor(db.event)); } catch (e) { console.error(e); } });   // the usual numbers differ between the two (later: the page may still be starting)
   }
   let layNow = 'simple'; try { layNow = localStorage.getItem(LAY_KEY) || 'simple'; } catch (e) {}
   // Full on a computer: move the left-hand panels into a column of their own, left of the timer, and back again
   const sideL = document.createElement('aside'); sideL.className = 'side side-l'; sideL.setAttribute('aria-label', 'More panels');
   document.querySelector('.timer-view').insertBefore(sideL, document.querySelector('.timer-view > .stage-col'));
   const isLeftPanel = el => el.matches('.session-panel, #goalPanel, #spreadPanel, #calPanel') || !!el.querySelector('#trend');
-  let sideOrder = null;
+  // Every box has one home, worked out here: under the timer when you pinned it, in Solves & stats while that's open,
+  // the left column in Full on a computer, or the side. Arranging (Settings → Arrange boxes) shows them all in the side.
   function placeSides() {
     const side = document.querySelector('.timer-view > .side:not(.side-l)'), wide = matchMedia('(min-width: 1100px)').matches;
-    const three = wide && !document.body.classList.contains('simple') && !document.body.classList.contains('arranging');
-    if (three && !sideOrder) { sideOrder = [...side.children]; for (const el of sideOrder) if (isLeftPanel(el)) sideL.appendChild(el); }
-    else if (!three && sideOrder) { for (const el of sideOrder) side.appendChild(el); sideOrder = null; }
+    const arr = document.body.classList.contains('arranging'), three = wide && !document.body.classList.contains('simple') && !arr;
+    const sheet = !$('statSheet').hidden, pins = arr ? [] : pinnedKeys(), homes = new Map();
+    for (const b of BOXES) {
+      const home = pins.includes(b.k) ? $('underPanels') : sheet ? $('statBody') : three && isLeftPanel(b.el) ? sideL : side;
+      if (!homes.has(home)) homes.set(home, []);
+      homes.get(home).push(b.el);
+    }
+    for (const [home, els] of homes) {
+      const now = [...home.children].filter(x => els.includes(x));
+      if (now.length !== els.length || now.some((x, i) => x !== els[i])) for (const el of els) home.appendChild(el);
+    }
     document.body.classList.toggle('full3', three);
   }
   matchMedia('(min-width: 1100px)').addEventListener('change', placeSides); window.subxPlaceSides = placeSides;
+  // ---------- Solves & stats: every box in one pop-up, and you choose what's under the timer ----------
+  // The button in the bar opens a sheet with all the boxes (session, trend, solves…). Each has a pin: a pinned box
+  // stays under the timer. "Choose stats" (under the numbers, or in the sheet) opens the quick picker: tap a stat or a
+  // box to show or hide it, drag (or arrow keys) to change the order. "Move boxes" in the sheet changes the boxes'
+  // order (the same order as Settings → Arrange boxes, db.boxOrder).
+  const boxByK = k => BOXES.find(b => b.k === k);
+  const boxHidden = k => { const b = boxByK(k); return !!(b && b.el.hidden); };
+  const NODATA = ' <small>no data yet</small>';
+  function statOpen() {
+    if (!$('statSheet').hidden || arrOn) return;
+    fsClose(); setDrawer(false);
+    $('statSheet').hidden = false; placeSides(); pinButtons();
+    try { renderStats(); } catch (e) { console.error(e); }
+    $('statBody').scrollTop = 0;
+    dlgOpen($('statSheet'), $('statClose'));
+  }
+  function statShut() {
+    if ($('statSheet').hidden) return;
+    if (moving) boxMove(false);
+    $('statSheet').hidden = true; placeSides(); dlgClose($('statSheet'));
+  }
+  $('statBtn').addEventListener('click', e => { unfocus(e.currentTarget); statOpen(); });
+  $('statClose').addEventListener('click', statShut);
+  $('statSheet').addEventListener('click', e => { if (e.target === e.currentTarget) statShut(); });   // a tap outside the sheet
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('statSheet').hidden && DLG[DLG.length - 1]?.el === $('statSheet')) { e.preventDefault(); statShut(); } });
+
+  // ---------- the quick picker ----------
+  const qp = document.createElement('div'); qp.className = 'qp-overlay'; qp.id = 'qp'; qp.hidden = true;
+  qp.setAttribute('role', 'dialog'); qp.setAttribute('aria-modal', 'true'); qp.setAttribute('aria-labelledby', 'qpTitle');
+  qp.innerHTML = `<div class="qp" id="qpPanel" tabindex="-1">
+    <div class="qp-head"><h2 id="qpTitle">Under the timer</h2><button type="button" class="qp-done" id="qpDone">Done</button></div>
+    <p class="qp-sub" id="qpStatsH">Stats <small>tap to show or hide</small></p><div class="qp-row" id="qpStats" role="group" aria-labelledby="qpStatsH"></div>
+    <div class="qp-order" id="qpStatsOrder"></div>
+    <p class="qp-sub" id="qpBoxesH">Boxes <small>pinned below the timer</small></p><div class="qp-row" id="qpBoxes" role="group" aria-labelledby="qpBoxesH"></div>
+    <div class="qp-order" id="qpBoxesOrder"></div>
+  </div>`;
+  document.body.append(qp);
+  const GRP = {
+    s: { on: underKeys, all: () => UNDER.map(u => u[0]), set: on => { db.under = on; } },
+    b: {
+      on: () => { const p = pinnedKeys(); return boxKeys().filter(k => p.includes(k)); },
+      all: () => boxKeys(),
+      // pinned boxes keep the places they had among all the boxes; only their order among themselves changes
+      set: on => {
+        const keys = boxKeys(), slots = keys.map((k, i) => on.includes(k) ? i : -1).filter(i => i >= 0), next = keys.slice();
+        slots.forEach((i, j) => { next[i] = on[j]; });
+        if (next.some((k, i) => k !== keys[i])) { db.boxOrder = next; boxApply(); }
+        db.pinned = on;
+      },
+    },
+  };
+  const statName = k => UNDER.find(u => u[0] === k)[1];
+  const statVal = k => { const [, , fn, show] = UNDER.find(u => u[0] === k), v = fn(solvesFor(db.event)); return v === null ? '–' : show ? show(v) : fmt(v); };
+  const boxName = k => { const b = boxByK(k); return b ? b.name : k; };
+  function qpDraw() {
+    const draw = (g, name, val) => {
+      const on = GRP[g].on(), v = k => val ? ` <b>${esc(val(k))}</b>` : g === 'b' && boxHidden(k) ? ' <small>(no data yet)</small>' : '';
+      $(g === 's' ? 'qpStats' : 'qpBoxes').innerHTML = GRP[g].all().map(k => { const y = on.includes(k);
+        return `<button type="button" class="qc t${y ? ' on' : ''}" data-g="${g}" data-k="${esc(k)}" aria-pressed="${y}">${y ? TICK_SVG : '<span class="qc-plus" aria-hidden="true">+</span>'}${esc(name(k))}${v(k)}</button>`; }).join('');
+      const ord = $(g === 's' ? 'qpStatsOrder' : 'qpBoxesOrder'), many = on.length > 1;
+      ord.innerHTML = `<span class="qp-ord-h" id="qpOrd${g}">${many ? 'Order <small>drag</small>' : 'Showing'}</span>`
+        + (on.length ? '' : `<span class="qp-none">${g === 's' ? 'No stats: tap one above' : 'No boxes'}</span>`)
+        + `<div class="qp-ord" role="list" aria-labelledby="qpOrd${g}">`
+        + on.map((k, i) => `<span class="qc ord${many ? '' : ' one'}" data-g="${g}" data-k="${esc(k)}" tabindex="0" role="listitem" aria-label="${esc(name(k))}, ${i + 1} of ${on.length}.${many ? ' Arrow keys move it,' : ''} Delete takes it away.">${many ? '<i class="qc-grip" aria-hidden="true"></i>' : ''}${esc(name(k))}<button type="button" class="qc-x" tabindex="-1" aria-label="Take ${esc(name(k))} away">×</button></span>`).join('') + '</div>';
+    };
+    draw('s', statName, statVal); draw('b', boxName);
+  }
+  function qpSet(g, on, focusSel) {
+    GRP[g].set(on); save(); renderStats(); placeSides(); pinButtons(); if (moving) moveDraw(); qpDraw();
+    const p = $('qpPanel');   // the picker stays where it is; it only keeps itself on screen
+    if (!p.classList.contains('sheet')) { const r = p.getBoundingClientRect(); if (r.bottom > innerHeight - 12) p.style.top = Math.max(12, innerHeight - 12 - r.height) + 'px'; }
+    const c = focusSel && qp.querySelector(focusSel); if (c) c.focus({ preventScroll: true });
+  }
+  const qsel = (cls, g, k) => `.qc.${cls}[data-g="${g}"][data-k="${CSS.escape(k)}"]`;
+  let qpAnchor = null;
+  function qpPlace() {
+    const p = $('qpPanel');
+    if (matchMedia('(max-width: 600px)').matches || !qpAnchor || !qpAnchor.isConnected || !qpAnchor.offsetParent) { p.style.left = p.style.top = ''; p.classList.add('sheet'); return; }
+    p.classList.remove('sheet');
+    const r = qpAnchor.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+    let top = r.bottom + 10; if (top + h > innerHeight - 12) top = Math.max(12, r.top - h - 10);
+    p.style.left = Math.round(Math.min(Math.max(12, r.left + r.width / 2 - w / 2), innerWidth - w - 12)) + 'px';
+    p.style.top = Math.round(top) + 'px';
+  }
+  function qpOpen(anchor, byKey) {
+    if (!qp.hidden || arrOn || (state !== 'idle' && state !== 'smartReady')) return;
+    fsClose(); qpAnchor = anchor || null;
+    qpDraw(); qp.hidden = false; qpPlace();
+    dlgOpen(qp, byKey ? qp.querySelector('.qc.t') || $('qpDone') : $('qpPanel'));   // a tap doesn't put a focus ring on the first chip
+  }
+  function qpShut() { if (qp.hidden) return; qp.hidden = true; dlgClose(qp); }
+  $('qpDone').addEventListener('click', qpShut);
+  function qpDrop1(g, k) {   // take one away from the order row; the focus moves to its neighbour there, or back to its chip
+    const on = GRP[g].on(), i = on.indexOf(k), rest = on.filter(v => v !== k), n = rest[Math.min(i, rest.length - 1)];
+    qpSet(g, rest, rest.length > 1 ? qsel('ord', g, n) : qsel('t', g, k));
+  }
+  let qpDrag = null, qpDragged = false;
+  qp.addEventListener('click', e => {
+    if (e.target === qp) { qpShut(); return; }
+    if (qpDragged) { qpDragged = false; return; }
+    const x = e.target.closest('.qc-x'), t = e.target.closest('button.qc.t');
+    if (x) { const c = x.closest('.qc'); qpDrop1(c.dataset.g, c.dataset.k); }
+    else if (t) { const g = t.dataset.g, k = t.dataset.k, on = GRP[g].on();
+      qpSet(g, on.includes(k) ? on.filter(v => v !== k) : on.concat(k), qsel('t', g, k)); }
+  });
+  qp.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); qpShut(); return; }
+    const c = e.target.closest('.qc.ord'); if (!c || e.target !== c) return;
+    const g = c.dataset.g, k = c.dataset.k, on = GRP[g].on(), i = on.indexOf(k);
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); qpDrop1(g, k); return; }
+    const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!d) return;
+    e.preventDefault(); const j = i + d; if (j < 0 || j >= on.length) return;
+    [on[i], on[j]] = [on[j], on[i]]; qpSet(g, on, qsel('ord', g, k));
+    say(`${g === 's' ? statName(k) : boxName(k)}, ${j + 1} of ${on.length}`);
+  });
+  // drag a chip in the order row to a new place: a mouse, a finger or a pen
+  qp.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.qc.ord'); if (!c || e.target.closest('.qc-x') || e.button > 0) return;
+    qpDrag = { c, x: e.clientX, y: e.clientY, live: false, id: e.pointerId };
+  });
+  qp.addEventListener('pointermove', e => {
+    const d = qpDrag; if (!d || e.pointerId !== d.id) return;
+    if (!d.live) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return; d.live = true; d.c.classList.add('drag'); try { d.c.setPointerCapture(e.pointerId); } catch (x) {} }
+    e.preventDefault();
+    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest(`.qc.ord[data-g="${d.c.dataset.g}"]`);
+    if (!t || t === d.c) return;
+    const r = t.getBoundingClientRect(), after = e.clientY > r.bottom ? true : e.clientY < r.top ? false : e.clientX > r.left + r.width / 2;
+    t.parentNode.insertBefore(d.c, after ? t.nextSibling : t);
+  });
+  const qpDrop = e => {
+    const d = qpDrag; if (!d || e.pointerId !== d.id) return; qpDrag = null;
+    if (!d.live) return;
+    qpDragged = true; setTimeout(() => { qpDragged = false; }, 0);
+    d.c.classList.remove('drag');
+    const g = d.c.dataset.g, order = [...qp.querySelectorAll(`.qc.ord[data-g="${g}"]`)].map(c => c.dataset.k);
+    qpSet(g, order, qsel('ord', g, d.c.dataset.k));
+  };
+  qp.addEventListener('pointerup', qpDrop); qp.addEventListener('pointercancel', qpDrop);
+  addEventListener('resize', () => { if (!qp.hidden) qpPlace(); });
+  // the numbers under the timer: a tap on them, or on "Choose stats", opens the picker
+  $('kpis').addEventListener('click', e => {
+    if (!e.target.closest('.kpi, .kpi-edit')) return;
+    const b = e.target.closest('.kpi-edit'); if (b) unfocus(b);
+    qpOpen($('kpiEdit'), !!b && e.detail === 0);
+  });
+
+  // ---------- in the sheet: a card about the picker, a pin on every box, and moving the boxes ----------
+  const underBox = document.createElement('section'); underBox.className = 'under-pick';
+  underBox.innerHTML = `<p>Keep what you check most under the timer: pin a box with ${PIN_SVG}, or choose the stats and boxes there.</p><div class="under-pick-btns"><button type="button" class="pill-btn" id="qpFromSheet">${PEN_SVG} Choose stats</button><button type="button" class="pill-btn" id="boxMoveBtn" aria-pressed="false"></button></div>`;
+  $('statBody').prepend(underBox);
+  $('qpFromSheet').addEventListener('click', e => qpOpen(e.currentTarget, e.detail === 0));
+  const boxHead = el => el.querySelector(':scope > h2, :scope > summary > h2');
+  function pinButtons() {
+    const pin = pinnedKeys();
+    for (const b of BOXES) {
+      const h = boxHead(b.el); if (!h) continue;
+      const on = pin.includes(b.k);
+      let p = h.querySelector('.pin-btn');
+      if (!p) { p = document.createElement('button'); p.type = 'button'; p.className = 'pin-btn'; const r = h.querySelector(':scope > .h2-right'); if (r) r.prepend(p); else h.append(p); }
+      p.dataset.k = b.k; p.classList.toggle('on', on); p.setAttribute('aria-pressed', String(on));
+      p.innerHTML = PIN_SVG + `<span>${on ? 'Unpin' : 'Pin'}</span>`;
+      p.setAttribute('aria-label', on ? `Take ${b.name} away from under the timer` : `Pin ${b.name} under the timer`);
+      p.title = on ? 'Take it away from under the timer' : 'Keep it under the timer';
+    }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.pin-btn'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();   // in a folded box's summary it would fold it too
+    const k = b.dataset.k, on = GRP.b.on(), sheet = b.closest('#statSheet');
+    const pins = sheet ? [...sheet.querySelectorAll('.pin-btn')] : [], next = pins[pins.indexOf(b) + 1] || pins[pins.indexOf(b) - 1];
+    GRP.b.set(on.includes(k) ? on.filter(v => v !== k) : on.concat(k)); save(); placeSides(); pinButtons(); if (moving) moveDraw();
+    // the box leaves the sheet for the timer page (or comes back): the focus stays on a pin you can reach
+    const again = document.querySelector(`.pin-btn[data-k="${CSS.escape(k)}"]`);
+    const f = again && !again.closest('[inert]') ? again : next && next.isConnected ? next : $('statClose');
+    if (f) f.focus({ preventScroll: true });
+    say(on.includes(k) ? `${boxName(k)} taken away from under the timer` : `${boxName(k)} pinned under the timer`);
+  }, true);
+  // Move boxes: every box folds to its title, so they're easy to move: drag a title, or use ↑ ↓
+  const moveBtn = $('boxMoveBtn');
+  const sheetKeys = () => boxKeys().filter(k => boxByK(k).el.parentNode === $('statBody'));
+  let moving = false, mvDrag = null;
+  function boxMove(on) {
+    moving = !!on; $('statSheet').classList.toggle('box-moving', moving);
+    moveBtn.innerHTML = moving ? 'Done moving' : MOVE_SVG + ' Move boxes';
+    moveBtn.classList.toggle('on', moving); moveBtn.setAttribute('aria-pressed', String(moving));
+    moveDraw();
+  }
+  function moveDraw() {
+    const keys = sheetKeys();
+    for (const b of BOXES) {
+      const h = boxHead(b.el); if (!h) continue;
+      let m = h.querySelector(':scope > .mv');
+      if (!moving || !keys.includes(b.k)) { if (m) m.remove(); continue; }
+      if (!m) { m = document.createElement('span'); m.className = 'mv'; h.append(m); }
+      const i = keys.indexOf(b.k);
+      m.innerHTML = `<i class="qc-grip" aria-hidden="true"></i><span class="mv-name">${esc(b.name)}${b.el.hidden ? NODATA : ''}</span><button type="button" class="mv-b" data-k="${b.k}" data-d="-1" aria-label="Move ${esc(b.name)} up"${i ? '' : ' disabled'}>↑</button><button type="button" class="mv-b" data-k="${b.k}" data-d="1" aria-label="Move ${esc(b.name)} down"${i < keys.length - 1 ? '' : ' disabled'}>↓</button>`;
+    }
+  }
+  moveBtn.addEventListener('click', () => { boxMove(!moving); moveBtn.focus({ preventScroll: true }); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.mv-b'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();   // in a folded box's summary it would fold it too
+    const keys = sheetKeys(), k = b.dataset.k, i = keys.indexOf(k), j = i + Number(b.dataset.d);
+    if (i < 0 || j < 0 || j >= keys.length) return;
+    arrMove(k, boxKeys().indexOf(keys[j])); save(); moveDraw();
+    const again = document.querySelector(`.mv-b[data-k="${k}"][data-d="${b.dataset.d}"]:not(:disabled)`) || document.querySelector(`.mv-b[data-k="${k}"]:not(:disabled)`);
+    if (again) { again.focus({ preventScroll: true }); boxByK(k).el.scrollIntoView({ block: 'nearest' }); }
+    say(`${boxName(k)}, ${j + 1} of ${keys.length}`);
+  }, true);
+  document.addEventListener('click', e => { if (moving && e.target.closest('#statBody summary')) e.preventDefault(); }, true);   // a folded box doesn't open while moving
+  $('statBody').addEventListener('pointerdown', e => {
+    if (!moving || e.button > 0 || e.target.closest('button')) return;
+    const h = e.target.closest('h2'), b = h && BOXES.find(x => x.el.parentNode === $('statBody') && x.el.contains(h)); if (!b) return;
+    e.preventDefault();
+    mvDrag = { k: b.k, el: b.el, id: e.pointerId, y: e.clientY, live: false };
+    try { h.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  $('statBody').addEventListener('pointermove', e => {
+    const d = mvDrag; if (!d || e.pointerId !== d.id) return;
+    if (!d.live) { if (Math.abs(e.clientY - d.y) < 5) return; d.live = true; d.el.classList.add('mv-drag'); }
+    const sc = $('statBody'), r0 = sc.getBoundingClientRect();
+    if (e.clientY < r0.top + 40) sc.scrollTop -= 12; else if (e.clientY > r0.bottom - 40) sc.scrollTop += 12;
+    const all = boxKeys(), i = all.indexOf(d.k);
+    for (const k of sheetKeys()) {
+      if (k === d.k) continue;
+      const r = boxByK(k).el.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom) continue;
+      const t = all.indexOf(k), mid = r.top + r.height / 2;
+      if ((t > i && e.clientY > mid) || (t < i && e.clientY < mid)) { arrMove(d.k, t); moveDraw(); }
+      break;
+    }
+  });
+  const mvDrop = e => {
+    const d = mvDrag; if (!d || e.pointerId !== d.id) return; mvDrag = null;
+    if (!d.live) return;
+    d.el.classList.remove('mv-drag'); save(); moveDraw();
+    const ks = sheetKeys(); say(`${boxName(d.k)}, ${ks.indexOf(d.k) + 1} of ${ks.length}`);
+  };
+  $('statBody').addEventListener('pointerup', mvDrop); $('statBody').addEventListener('pointercancel', mvDrop);
+  boxMove(false); pinButtons();
   setLayout(layNow);
   for (const b of document.querySelectorAll('.lay-seg button')) b.addEventListener('click', e => { setLayout(b.dataset.lay, true); unfocus(e.currentTarget); });
   $('barMore').addEventListener('click', e => { setDrawer(!$('barRest').classList.contains('open')); unfocus(e.currentTarget); });
@@ -9475,10 +9840,21 @@ body.running .hw-pop { display: none; }
     const pbWhen = pbSolve && pbSolve.t && !ex ? `<span class="delta">${new Date(pbSolve.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>` : blank;
     const more = n => ex ? blank : `<span class="delta">${n - L} more solve${n - L === 1 ? '' : 's'}</span>`;   // until this average exists
     if (typeof foDraw === 'function') try { foDraw(); } catch (e) { console.error(e); }
-    box.innerHTML = tile('Best single', fmt(best), isPb ? '<span class="delta down">new PB</span>' : pbWhen, true) +
-      [5, 12, 100].map(n => tile('ao' + n, ao(n) === null ? '–' : fmt(ao(n)), ao(n) === null ? more(n) : ex ? blank : deltaHtml(ao(n), prevAo(n), `vs the ${n} before`, 'vs prev'))).join('') +
-      tile('Mean', fmt(mean), `<span class="delta">${sd !== null ? 'spread ±' + (sd / 1000).toFixed(2) : '&nbsp;'}</span>`) +
-      tile('Solves', String(L), `<span class="delta">${dnf ? dnf + ' DNF' : 'no DNFs'}</span>`);
+    const aoTile = n => tile('ao' + n, ao(n) === null ? '–' : fmt(ao(n)), ao(n) === null ? more(n) : ex ? blank : deltaHtml(ao(n), prevAo(n), `vs the ${n} before`, 'vs prev'));
+    const bestTile = n => { const v = bestAvg(list, n); return tile('Best ao' + n, fmt(v), v === null ? more(n) : blank, true); };
+    const T = {
+      best: () => tile('Best single', fmt(best), isPb ? '<span class="delta down">new PB</span>' : pbWhen, true),
+      last: () => tile('Last solve', esc(fmtList(list[L - 1])), blank),
+      mo3: () => { const v = L >= 3 ? meanOf(list, 3, L) : null; return tile('mo3', v === null ? '–' : fmt(v), v === null ? more(3) : blank); },
+      ao5: () => aoTile(5), ao12: () => aoTile(12), ao50: () => aoTile(50), ao100: () => aoTile(100),
+      bao5: () => bestTile(5), bao12: () => bestTile(12),
+      mean: () => tile('Mean', fmt(mean), `<span class="delta">${sd !== null ? 'spread ±' + (sd / 1000).toFixed(2) : '&nbsp;'}</span>`),
+      count: () => tile('Solves', String(L), `<span class="delta">${dnf ? dnf + ' DNF' : 'no DNFs'}</span>`),
+    };
+    const keys = underKeys().filter(k => T[k]), n = keys.length;
+    box.style.setProperty('--kn3', Math.max(1, Math.min(n, 3))); box.style.setProperty('--kn4', Math.max(1, Math.min(n, 4)));
+    box.innerHTML = keys.map(k => T[k]()).join('')
+      + `<button type="button" class="kpi-edit${n ? '' : ' only'}" id="kpiEdit" aria-haspopup="dialog">${n ? PEN_SVG + ' Choose stats' : '+ Add stats under the timer'}</button>`;
   }
   // how many solves fell in each time band, with your mean and goal marked
   function renderSpread(list, goal) {
