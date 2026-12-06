@@ -9685,9 +9685,25 @@ body.running .hw-pop { display: none; }
   const NEW_SITE = testSite('subx-test-new') || 'https://' + SITE_HOST + '/';
   const OLD_ORIGIN = new URL(OLD_SITE).origin;
   const MOVE_CAP = 1500000;   // characters of packed times a link may carry (browsers take about 2 million)
-  // on the old address, in a browser, online, without ?stay: the page goes on to the new address (its link isn't read here)
-  const siteMoving = () => (location.origin + location.pathname).startsWith(OLD_SITE) && !NATIVE && !/SubX\//.test(navigator.userAgent) && navigator.onLine
-    && !new URLSearchParams(location.search).has('stay') && !new URLSearchParams(location.hash.split('?')[1] || '').has('stay');
+  // on the old address, in a browser, online, without ?stay: the page goes on to the new address (its link isn't read here).
+  // ?appmove=1 is the Android app 1.9+ fetching its times from the old address (below): then the app goes on too.
+  const siteMoving = () => (location.origin + location.pathname).startsWith(OLD_SITE) && navigator.onLine
+    && (new URLSearchParams(location.search).has('appmove') || !NATIVE && !/SubX\//.test(navigator.userAgent)
+      && !new URLSearchParams(location.search).has('stay') && !new URLSearchParams(location.hash.split('?')[1] || '').has('stay'));
+  // The Android app 1.9+ opens the new address, but the times from older versions are in the old address's storage on the
+  // phone. So the first time the app starts here online, it goes to the old address once (capacitor.config.json lets it),
+  // which packs them up and sends them back like any move. Two tries at most, then it just carries on.
+  function appMoveStart() {
+    if (!NATIVE || (location.origin + location.pathname) !== NEW_SITE || !navigator.onLine) return false;
+    try {
+      if (localStorage.getItem('subx-moved-in')) return false;
+      const n = +localStorage.getItem('subx-app-move') || 0;
+      if (n >= 2) return false;
+      localStorage.setItem('subx-app-move', String(n + 1));
+    } catch (e) { return false; }
+    location.replace(OLD_SITE + '?appmove=1');
+    return true;
+  }
   async function siteMoveSend() {
     const [v, q] = location.hash.slice(1).split('?'), P = new URLSearchParams(q || '');
     let lay = null; try { lay = localStorage.getItem(LAY_KEY); } catch (e) {}
@@ -9730,7 +9746,8 @@ body.running .hw-pop { display: none; }
   $('event').value = EV(); fillSessions(); $('insp').checked = db.inspection; $('voice').checked = db.voice; $('stepTap').checked = !!db.stepTap; $('goal').value = db.goal;
   // the first draw, each part on its own: a bad record in what was saved can't stop the app from opening
   for (const f of [() => setState('idle'), newScramble, renderStats]) try { f(); } catch (e) { console.error(e); }
-  if (siteMoving()) siteMoveSend().catch(e => console.error(e));
+  if (appMoveStart()) {}
+  else if (siteMoving()) siteMoveSend().catch(e => console.error(e));
   else try { readHash(); } catch (e) { console.error(e); }
 
   // ---------- achievements and streaks: worked out from what's already saved ----------
