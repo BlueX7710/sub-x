@@ -1354,6 +1354,9 @@ body.running .hw-pop { display: none; }
 .pw-trial:empty { display: none; }
 .pw-ghost { min-height: 46px; padding: 0 30px; border-radius: 999px; border: 2px solid var(--accent); background: transparent; color: var(--accent); font: 700 14px var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
 .pw-go { min-height: 46px; padding: 0 38px; }
+.pw-age { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; font-size: 13px; line-height: 1.35; color: var(--ink); text-align: left; cursor: pointer; }
+.pw-age input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--accent); }
+.pw-age.need { outline: 2px solid var(--warn); outline-offset: 4px; border-radius: 6px; }
 .pw-legal { margin: -2px 0 0; font-size: 12px; color: var(--muted); }
 .pw-legal a, .sub-legal a { color: inherit; text-underline-offset: 2px; }
 .pw-small { position: relative; margin: 16px 20px 0; font-size: 12px; color: var(--muted); text-align: center; }
@@ -2223,6 +2226,7 @@ body.running .hw-pop { display: none; }
         <p class="pw-price"><span>$</span><b id="pwProPrice">7.49</b><i id="pwProPer">/month</i></p>
         <p class="pw-note" id="pwProNote"></p>
         <p class="pw-trial" id="pwTrial"></p>
+        <label class="pw-age" id="pwAgeRow" hidden><input type="checkbox" id="pwAge"> <span>I'm 18 or older, or my parent or guardian agrees to this purchase.</span></label>
         <button type="button" class="btn pw-go" id="pwGo">Go Pro</button>
         <p class="pw-legal"><a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a></p>
       </section>
@@ -2568,6 +2572,8 @@ body.running .hw-pop { display: none; }
       $('pwSmall').textContent = db.proTest ? 'Testing: Go Pro turns on a pretend Pro on this device. No payment is made.' : 'Pro is coming soon. Until then every feature is free.';
       return;
     }
+    // buying Pro: 18 or older, or a parent's OK (terms.html, "Who can use Sub-X"); asked once per account
+    $('pwAgeRow').hidden = isPro() || !!db.ageOk || !proUser() || !PRO.canBuy || proGH;
     const [label, small, dis] = proGoText(sp);
     $('pwGo').textContent = label; $('pwGo').disabled = !!dis;
     $('pwSmall').textContent = (proOpenNow() && !isPro() ? `Every Pro feature is free for everyone until ${proDate(PRO_OPEN_UNTIL)}. ` : '') + small;
@@ -9760,6 +9766,10 @@ body.running .hw-pop { display: none; }
     if (proGH) { proLink(PAY.site); return; }
     if (!PRO.plans) { proLoadPlans(); return; }
     const p = PRO.plans[pwYearly ? 'annual' : 'monthly']; if (!p) return;
+    if (!db.ageOk) {
+      if (!$('pwAge').checked) { PRO.err = "Tick the box above Go Pro first: if you're under 18, ask a parent or guardian before buying."; pwDraw(); $('pwAgeRow').classList.add('need'); $('pwAge').focus(); return; }
+      db.ageOk = Date.now(); save();
+    }
     PRO.busy = true; PRO.err = ''; pwDraw();
     try {
       PRO.st = await STORE.buy(p, !pwYearly && pwPromo && PROMO[pwPromo] ? PROMO[pwPromo].offer : ''); PRO.uid = u.uid; PRO.checked = Date.now(); proSave();
@@ -9791,6 +9801,7 @@ body.running .hw-pop { display: none; }
   $('psPlans').addEventListener('click', openPaywall);
   $('psLater').addEventListener('click', closeSheet);
   document.querySelectorAll('[data-pw]').forEach(b => b.addEventListener('click', () => { pwYearly = b.dataset.pw === 'y'; pwDraw(); }));
+  $('pwAge').addEventListener('change', e => { $('pwAgeRow').classList.remove('need'); if (e.target.checked && /^Tick the box/.test(PRO.err)) { PRO.err = ''; pwDraw(); } });
   $('pwGo').addEventListener('click', () => {
     if (!PRO_LIVE && !db.proTest) { toast('Pro is coming soon. Until then every feature is free.'); return; }
     if (!PRO_LIVE) { db.pro = true; save(); closePaywall(); proChanged(); toast('Testing: pretend Pro is on'); return; }
