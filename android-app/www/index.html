@@ -185,7 +185,20 @@ body.simple .kpis .delta { display: none; }
   body.simple:not(.arranging) .kpis .kpi b { font-size: 30px; }
   body.simple:not(.arranging) .kpis .delta { display: block; }
   body.simple:not(.arranging) .stage-col > .stage-stats, body.simple:not(.arranging) .stage-stats { display: none; }
+  /* the timer fills the screen's height, and the left column shows the latest solves */
+  body.simple:not(.arranging) .stage-col > .stage { min-height: clamp(380px, calc(100vh - 290px), 760px); }
+  body.simple:not(.arranging) .stage-col > .simple-recent:not([hidden]) { display: flex; grid-column: 1; grid-row: 3 / span 4; align-self: stretch; }
 }
+.simple-recent { display: none; flex-direction: column; min-height: 0; margin: 5px 0; padding: 14px 14px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.simple-recent h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; }
+.simple-recent ol { list-style: none; margin: 0; padding: 0; overflow: hidden; flex: 1; }
+.simple-recent li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.simple-recent li:last-child { border-bottom: 0; }
+.simple-recent li span { color: var(--muted); font-size: 13px; }
+.simple-recent li b { font-family: var(--font-mono); font-weight: 500; font-size: 17px; }
+.simple-recent li.best b { color: var(--accent); }
+.simple-recent p { margin: auto 0; color: var(--muted); font-size: 14px; text-align: center; }
+[data-skin="glass"] .simple-recent { background: var(--glassbg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-color: rgb(255 255 255 / .10); }
 /* computers: in Full, the panels stand either side of the timer (session, goal, trend, spread, calendar left; solves and the rest right) */
 @media (min-width: 1100px) {
   body.full3 .wrap { max-width: 1680px; }
@@ -1807,6 +1820,7 @@ body.running .hw-pop { display: none; }
         <p class="lead" id="lastSplitNote" style="margin:6px 0 0"></p>
         <div id="lastSplitMore"></div>
       </section>
+      <section class="simple-recent" id="simpleRecent" aria-labelledby="srTitle"><h2 id="srTitle">Recent solves</h2><ol id="srList"></ol></section>
       <section class="kpis" id="kpis" aria-label="Session numbers" hidden></section>
       <section class="panel fo-panel" id="foPanel" aria-label="Daily face-off" hidden></section>
     </div>
@@ -1957,7 +1971,7 @@ body.running .hw-pop { display: none; }
           <input type="file" id="importFile" accept=".json,.txt,application/json,text/plain" hidden>
         </div>
       </section>
-      <p class="acct-links"><button type="button" class="text-btn" id="fbOpen">Send feedback</button> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a></p>
+      <p class="acct-links"><button type="button" class="text-btn" id="fbOpen">Send feedback</button> · <button type="button" class="text-btn" id="newsAgain">What's new</button> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a></p>
     </div>
   </main>
 
@@ -3484,8 +3498,20 @@ body.running .hw-pop { display: none; }
   // the sub-X goal is a 3×3 goal (like the Goal splits it feeds): other events show no goal line, no sub-X share
   function goalOn() { return ['333', 'oh'].includes(EV()); }
   function goalMs() { return goalOn() ? db.goal * 1000 : null; }
+  // Simple layout on a computer: the latest solves beside the timer (newest first, the session's best in colour)
+  function renderRecent(list) {
+    const real = showingExamples() ? [] : list, N = 12, best = real.length ? Math.min(...real.map(eff)) : null;
+    $('srList').innerHTML = real.length ? real.slice(-N).map((s, i, a) => [s, real.length - a.length + i + 1]).reverse()
+      .map(([s, n]) => `<li${eff(s) === best && best !== Infinity ? ' class="best"' : ''}><span>${n}.</span><b>${esc(fmtList(s))}</b></li>`).join('')
+      : '';
+    $('srList').hidden = !real.length;
+    let empty = $('simpleRecent').querySelector('p');
+    if (!real.length && !empty) { empty = document.createElement('p'); empty.textContent = 'Your solves show up here.'; $('simpleRecent').append(empty); }
+    if (empty) empty.hidden = !!real.length;
+  }
   function renderStats() {
     const list = solvesFor(db.event), L = list.length, goal = goalMs();
+    try { renderRecent(list); } catch (e) { console.error(e); }
     $('evName').textContent = sessLabel(db.event);
     $('exampleNote').hidden = !showingExamples();
     document.querySelectorAll('.ex-tag').forEach(el => { el.hidden = !showingExamples(); });
@@ -10052,6 +10078,7 @@ body.running .hw-pop { display: none; }
       $('news').hidden = false; dlgOpen($('news'), $('nwGo'));
     }
     $('nwX').addEventListener('click', newsClose);
+    $('newsAgain').addEventListener('click', newsOpen);   // Account → What's new: the latest update's card, any time
     $('nwGo').addEventListener('click', newsClose);
     $('news').addEventListener('click', e => { if (e.target === $('news')) newsClose(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('news').hidden && DLG.length && DLG[DLG.length - 1].el === $('news')) { e.preventDefault(); newsClose(); } });
