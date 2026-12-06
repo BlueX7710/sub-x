@@ -1112,8 +1112,6 @@ body.running .side > :not(.cam-panel) { opacity: .12; }
 .rec-list button[aria-current="true"] { background: var(--sunk); font-weight: 600; }
 .rec-list b { font-family: var(--font-mono); font-weight: 500; }
 .rec-list span.m { color: var(--muted); font-size: 12px; }
-.top #installBtn { margin-left: auto; }
-.install-hint { margin: 0 0 0 auto; font-size: 13px; color: var(--muted); }
 .skin-pick { margin-left: auto; }
 /* the Account button: last in the top bar, on the right */
 .acct-btn { order: 5; margin-left: auto; width: 44px; height: 44px; flex: none; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; overflow: hidden; }
@@ -1668,8 +1666,6 @@ body.running .hw-pop { display: none; }
     <label class="ctl skin-pick" for="skin">Look
       <select id="skin"><option value="">Classic</option><option value="minimal">Minimal</option><option value="midnight">Midnight</option><option value="terminal">Terminal</option><option value="speed">Speed</option><option value="dracula">Dracula</option><option value="pink">Pink</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="glass">Purple</option><option value="photo">Custom</option></select>
     </label>
-    <button type="button" class="pill-btn" id="installBtn" hidden>Install app</button>
-    <p class="install-hint" id="iosHint" hidden>To install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
     <div class="hw-pop" id="hwPop" role="dialog" aria-label="Smart cube" hidden><div class="hw-pop-head"><b>Smart cube</b><span id="hwPopState"></span><button type="button" class="set-x hw-pop-x" id="hwPopX" aria-label="Close">✕</button></div><p class="hw-pop-info" id="hwPopInfo"></p><div id="hwPopSlot"></div><div class="row-btns"><button type="button" class="btn" id="hwPopGo">Connect</button><button type="button" class="pill-btn" id="hwPopReset" hidden>My cube is solved</button><button type="button" class="pill-btn" id="hwPopDisc" hidden>Disconnect</button><button type="button" class="text-btn" id="hwPopMore">3D cube and more</button></div></div>
     <button type="button" class="acct-btn set-btn hw-btn" id="hwBtn" aria-label="Connect smart cube" title="Connect smart cube" aria-haspopup="dialog" aria-expanded="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"></path></svg><i class="hw-dot" aria-hidden="true"></i></button>
     <button type="button" class="acct-btn set-btn" id="setBtn" aria-label="Settings" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
@@ -9688,18 +9684,8 @@ body.running .hw-pop { display: none; }
       $('toast').appendChild(b);
     });
   }
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  let installEvt = null;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('installBtn').hidden = false; });
-  window.addEventListener('appinstalled', () => { installEvt = null; $('installBtn').hidden = true; toast('Sub-X installed'); });
-  $('installBtn').addEventListener('click', async () => {
-    if (!installEvt) return;
-    installEvt.prompt();
-    try { await installEvt.userChoice; } catch (e) {}
-    installEvt = null; $('installBtn').hidden = true;
-  });
-  // iPhone/iPad Safari has no install prompt; show the Share-sheet hint instead.
-  if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)) $('iosHint').hidden = false;
+  // no install button: the browser's own install prompt is kept quiet too
+  window.addEventListener('beforeinstallprompt', e => e.preventDefault());
 
   // ---------- the site moved: bluex7710.github.io/sub-x/ (GitHub Pages) -> subxcubing.com (Vercel) ----------
   // Saved times live in each address's own storage, so the old address packs them into the link it sends you on with
