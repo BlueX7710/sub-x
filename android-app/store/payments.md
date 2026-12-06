@@ -27,7 +27,7 @@ Owner steps, in order:
    Indonesian lawyer how to set it up). Don't take real money before this.
 2. **Paddle:** both prices have a **7-day free trial** (Trials on, 7 days) and the regional price overrides from
    `REGION_PRICES`. Play Console: the same regional prices on `monthly` and `yearly`; `trial-7d` stays active on both.
-3. **RevenueCat:** copy the Paddle setup's **public** key (`pdl_...`) and send it to Claude for `PAY.web`.
+3. **RevenueCat:** done 7 Dec 2026: `PAY.web` has the Paddle setup's public key, so the website shows Paddle's prices and can start the free week. **Paddle still has the old prices ($2.99 / $29.99): change them to $7.49 / $79.99 plus the regional overrides, and check whether RevenueCat is connected to Paddle's sandbox or the live account.**
 4. **Test** with sandbox keys and a license tester: start the free week on the website and in the app, check Pro
    unlocks, cancel, Restore purchases.
 5. **Play:** upload the version code 12 bundle to the closed test; once 12 testers have been opted in for 14 days,
