@@ -1633,7 +1633,10 @@ body.running .hw-pop { display: none; }
   [data-skin="glass"] body::after { animation: glassDrift 54s ease-in-out infinite alternate-reverse; }
   @keyframes glassDrift { to { transform: translateY(-6%) translateX(1.5%); } }
 }
-[data-skin="glass"] .top { padding: 8px 10px 8px 14px; border-radius: 18px; background: var(--glassbg); border: 1px solid rgb(255 255 255 / .10); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+[data-skin="glass"] .top { position: relative; isolation: isolate; padding: 8px 10px 8px 14px; border-radius: 18px; border: 1px solid rgb(255 255 255 / .10); box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+/* the frosted glass sits on a layer behind the header, not on the header itself: a blur on the header would pin
+   the phone's Timer / Learn bar (fixed, inside the header) to the header instead of the bottom of the screen */
+[data-skin="glass"] .top::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--glassbg); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); pointer-events: none; }
 [data-skin="glass"] :is(.panel, .scramble-card, .stage, .kpis, .sess-panel, .bar-rest, .case, .lesson, .note-card, .pcase, .set-card, .tr-clock, .p3d, .race-pad, .ach) { background: var(--glassbg); border: 1px solid rgb(255 255 255 / .09); border-radius: 18px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 [data-skin="glass"] body.simple .kpis .kpi { background: var(--glassbg) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-color: rgb(255 255 255 / .10) !important; border-radius: 18px; }
 [data-skin="glass"] .brand span { background: linear-gradient(90deg, #C79BFF, #FF7FC8); -webkit-background-clip: text; background-clip: text; color: transparent; }

@@ -18,8 +18,14 @@ const bare = /sub-x-cube-timer\.html/.test(url);   // the claude.ai copy has no 
     }));
     return p;
   }
+  // first-visit cards that cover the page: the Terms / Privacy agree card, What's new and the welcome card
+  async function pastCards(pg) {
+    if (await pg.isVisible('#agree')) { await pg.check('#agBox'); await pg.click('#agGo'); await pg.waitForTimeout(200); }
+    if (await pg.isVisible('#news')) { await pg.click('#nwX'); await pg.waitForTimeout(200); }
+    if (await pg.isVisible('#welcome')) { await pg.click('#wGo'); await pg.waitForTimeout(200); }
+  }
   const p = await open({ viewport: { width: 1280, height: 900 } });
-  await p.goto(url + '#learn'); await p.waitForTimeout(600);
+  await p.goto(url + '#learn'); await p.waitForTimeout(600); await pastCards(p);
   for (const method of ['cfop', 'roux']) {
     await p.click(`[data-method="${method}"]`); await p.waitForTimeout(200);
     for (const mode of method === 'roux' ? ['teach', 'train'] : [null]) {
@@ -31,15 +37,16 @@ const bare = /sub-x-cube-timer\.html/.test(url);   // the claude.ai copy has no 
     }
   }
   await p.click('[data-method="cfop"]');
-  await p.goto(url + '#timer'); await p.waitForTimeout(400);
-  await p.uncheck('#insp');
-  for (let i = 0; i < 6; i++) { await p.keyboard.down('Space'); await p.waitForTimeout(350); await p.keyboard.up('Space'); await p.waitForTimeout(120); await p.keyboard.press('Space'); await p.waitForTimeout(80); }
+  await p.goto(url + '#timer'); await p.waitForTimeout(400); await pastCards(p);
+  const set = (sel, v) => p.evaluate(([sel, v]) => { const el = document.querySelector(sel); if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
+  await set('#insp', false);   // in the Settings sheet
+  for (let i = 0; i < 6; i++) { await p.keyboard.down('Space'); await p.waitForTimeout(350); await p.keyboard.up('Space'); await p.waitForTimeout(120); await p.keyboard.press('Space'); await p.waitForTimeout(500); }   // 500: a press within 400 ms of stopping is ignored
   const solves = await p.$$eval('#solves .solve-row', r => r.length);
   if (solves !== 6) errors.push(`expected 6 solves, got ${solves}`);
-  await p.selectOption('#scrMode', 'daily'); await p.waitForTimeout(200);
-  await p.click('#raceBtn'); await p.waitForTimeout(200); await p.keyboard.press('Escape');
+  await set('#scrMode', 'daily'); await p.waitForTimeout(200);   // in the Modes menu
+  await p.evaluate(() => document.querySelector('#raceBtn').click()); await p.waitForTimeout(200); await p.keyboard.press('Escape');
   const m = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  await m.goto(url + '#timer'); await m.waitForTimeout(400);
+  await m.goto(url + '#timer'); await m.waitForTimeout(400); await pastCards(m);
   const sw = await m.evaluate(() => document.documentElement.scrollWidth);
   if (!bare && sw > 390) errors.push(`phone layout scrolls sideways (${sw}px wide)`);
   await browser.close();
