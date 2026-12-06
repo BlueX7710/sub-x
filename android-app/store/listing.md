@@ -11,8 +11,9 @@ Everything to paste into the Play Console, and the steps that need the owner.
   `keystore.properties`, which holds its password). These are not in git. **Back up that folder** somewhere
   safe (a USB stick or a password manager). With Play App Signing, a lost upload key can be reset through
   Google support, but it's slow.
-- Package name: `app.subx.cubetimer`. Version 1.8 (version code 9). 1.8 adds Google Play Billing for Sub-X Pro:
-  set up the subscription with `payments.md` before releasing it.
+- Package name: `app.subx.cubetimer`. Version 1.9 (version code 11). 1.9 opens subxcubing.com instead of the old
+  github.io address and brings its saved times along on first start; 1.8 added Google Play Billing for Sub-X Pro
+  (set up the subscription with `payments.md` before releasing it).
 - The Play version and the GitHub APK are signed with different keys, so Android won't update one with the
   other: people who sideloaded the APK uninstall it before installing from Play (backing up their times first,
   or using Send to another device).
