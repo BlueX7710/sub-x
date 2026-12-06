@@ -1,0 +1,4 @@
+# Upload only the website (docs/) and this config: never legal/, school/, marketing/, android-app/ or the rest
+/*
+!docs
+!vercel.json

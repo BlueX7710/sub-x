@@ -25,7 +25,7 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   `docs/privacy.html`.
 - The Stackmat reader is website and app only (the claude.ai page has no microphone), like the camera and
   smart cube: `tools/sync.sh` rejects those hunks for the claude.ai copy on purpose.
-- Pro ($2.99 a month or $31.99 a year (10% off, set 26 Nov 2026), a free week, discount codes from "Have a code?" (`PROMO`, each a Play offer); RevenueCat with Google Play Billing in the Play app and Paddle
+- Pro (US $7.49 a month or $79.99 a year, Indonesia Rp50,000, Netflix-shaped regional prices in `REGION_PRICES` (set 5 Dec 2026), a free week, discount codes from "Have a code?" (`PROMO`, each a Play offer); RevenueCat with Google Play Billing in the Play app and Paddle
   on the web (card, PayPal, Apple Pay); setup in `android-app/store/payments.md`): `PRO_LIVE` turns on once `PAY` has a key, and then Pro
   comes only from the store (`proStoreActive`), never from `db`. Each copy checks its own key: the Play app 1.8+
   uses `PAY.android`; the website, the GitHub APK and older apps use `PAY.web`. So the Android key alone locks Pro
@@ -33,6 +33,7 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   status list is at the top of `payments.md`. `PRO_OPEN_UNTIL` (a date) keeps every Pro feature free for everyone
   until then: set it when the website key goes in. The claude.ai copy has no paywall or payments:
   drop the "Pro payments" block when syncing (it needs sign-in).
+- Daily face-off (website and app only, like the camera: `tools/sync.sh` rejects its hunks for the claude.ai copy, so leave them out): off until the Play Store launch. Turn it on with `FACEOFF_LIVE = true` in the page, after publishing `server/firestore.rules` (it adds `faceoff/{day}/results/{uid}`) in the Firebase console. `?fotest=1` turns it on for one device to test.
 - App versions: the app adds `SubX/<version>` to its user agent (`appendUserAgent` in
   `capacitor.config.json`). The site gives scrambles that cancel out to apps older than 1.4 (`OLD_APP` in
   the page), so raising the minimum means a new release on GitHub first, then pushing the site.

@@ -28,3 +28,6 @@ keystore.properties
 .env
 .env.*
 .dev.vars
+
+# Vercel CLI link (project and team ids)
+.vercel/

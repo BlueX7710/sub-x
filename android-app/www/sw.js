@@ -1,18 +1,23 @@
 // Offline support: the page itself is fetched network-first (so updates arrive),
 // everything else (icons, fonts, the smart-cube library) is served from cache and refreshed in the background.
-// The page warms the cache after it loads (all fonts every look uses, and the smart-cube library), so
+// The page warms the cache after it loads (all fonts every look uses, from fonts/, and the smart-cube library), so
 // Sub-X works fully offline after one visit. Paths are relative to this file, so it works in a sub-folder.
+// The fonts used to come from Google Fonts; they're served from this site now, so the only other host is the
+// smart-cube library's CDN. Keep the cache name: renaming it would drop what the page has just warmed.
 const CACHE = 'subx-v4';   // v4: v3 could have saved another page (privacy.html) as the app
 const BASE = new URL('./', self.location).href;
 const SHELL = ['', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'].map(p => BASE + p);
-const CACHED_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
+const CACHED_HOSTS = ['cdn.jsdelivr.net'];
+const OLD_FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];   // cached before the fonts moved here
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(() => caches.open(CACHE)).then(c => c.keys().then(reqs => Promise.all(reqs.filter(r => OLD_FONT_HOSTS.includes(new URL(r.url).hostname)).map(r => c.delete(r)))))
+    .catch(() => {}).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', e => {
@@ -20,6 +25,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin && !CACHED_HOSTS.includes(url.hostname)) return;
+  if (url.origin === self.location.origin && url.pathname.startsWith('/__/')) return;   // Firebase's sign-in helper (subxcubing.com/__/auth/): never cached or answered with the app
 
   if (req.mode === 'navigate') {
     // the app is kept as BASE; another page (privacy.html) under its own address, so it never takes the app's place

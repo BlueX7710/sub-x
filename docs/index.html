@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sub-X: Free Speedcubing Timer and CFOP Trainer</title>
 <meta name="description" content="Free speedcubing timer and trainer: WCA scrambles and inspection, ao5/ao12 stats, CFOP and Roux lessons with every F2L, OLL and PLL case, trainers, and smart-cube splits. No ads, works offline.">
-<link rel="canonical" href="https://bluex7710.github.io/sub-x/">
+<link rel="canonical" href="https://subxcubing.com/">
 <!-- the card a shared link shows (Reddit, Discord, iMessage, X, WhatsApp) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sub-X">
 <meta property="og:title" content="Sub-X: free speedcubing timer that coaches you">
 <meta property="og:description" content="Free speedcubing timer and trainer: WCA scrambles and inspection, ao5/ao12 stats, CFOP and Roux lessons with every F2L, OLL and PLL case, trainers, and smart-cube splits. No ads, works offline.">
-<meta property="og:url" content="https://bluex7710.github.io/sub-x/">
-<meta property="og:image" content="https://bluex7710.github.io/sub-x/og.png">
+<meta property="og:url" content="https://subxcubing.com/">
+<meta property="og:image" content="https://subxcubing.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Sub-X timer with ao5 and ao12 stats and a CFOP step breakdown">
@@ -26,9 +26,45 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sub-X">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Chivo+Mono:wght@400;500;700&family=Inter:wght@200;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@700;900&family=Outfit:wght@400;500;600;700&display=swap">
+<!-- The fonts are served from this site (fonts/, latin and latin-ext; licences in fonts/OFL.txt), not from Google's
+     servers, so no visitor's IP address goes to Google. -->
+<style id="fontFaces">
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/barlow-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/barlow-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/barlow-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/barlow-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/barlow-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/barlow-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 500; font-display: swap; src: url(fonts/barlow-condensed-500-italic-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 500; font-display: swap; src: url(fonts/barlow-condensed-500-italic-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 600; font-display: swap; src: url(fonts/barlow-condensed-600-italic-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 600; font-display: swap; src: url(fonts/barlow-condensed-600-italic-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 700; font-display: swap; src: url(fonts/barlow-condensed-700-italic-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 700; font-display: swap; src: url(fonts/barlow-condensed-700-italic-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/barlow-condensed-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/barlow-condensed-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/barlow-condensed-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/barlow-condensed-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/barlow-condensed-700-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/barlow-condensed-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Chivo Mono'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/chivo-mono-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Chivo Mono'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/chivo-mono-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-mono-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-mono-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/ibm-plex-mono-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/ibm-plex-mono-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/ibm-plex-mono-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/ibm-plex-mono-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 200 600; font-display: swap; src: url(fonts/inter-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 200 600; font-display: swap; src: url(fonts/inter-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 500; font-display: swap; src: url(fonts/jetbrains-mono-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 500; font-display: swap; src: url(fonts/jetbrains-mono-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Orbitron'; font-style: normal; font-weight: 700 900; font-display: swap; src: url(fonts/orbitron-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/outfit-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/outfit-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/space-grotesk-var-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/space-grotesk-var-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+</style>
 <script>try { var skin = (JSON.parse(localStorage.getItem('subx-cube-timer-v1')) || {}).skin, ph; if (skin === 'photo') { ph = JSON.parse(localStorage.getItem('subx-photo')); if (ph && ph.vars) { for (var k in ph.vars) document.documentElement.style.setProperty(k, ph.vars[k]); if (ph.img) document.documentElement.style.setProperty('--photo', 'url("' + ph.img + '")'); } else skin = ''; } if (skin) document.documentElement.dataset.skin = skin; } catch (e) {}</script>
 <style>
 /* Layout: one header with two views (Timer, Learn), plus the Account page. Timer = stage left + session panel right; stacks on phones. */
@@ -97,6 +133,23 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .tabs a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+/* Daily face-off: everyone's Daily 5 on one board, and one-on-one on the same five scrambles */
+.fo-panel h2 { margin-bottom: 6px; }
+.fo-panel p { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+.fo-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.fo-row .field { flex: 1 1 140px; min-width: 0; }
+.fo-board { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.fo-board li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) 5em auto; gap: 8px; align-items: center; padding: 6px 2px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.fo-board li.me { color: var(--accent); font-weight: 600; }
+.fo-board li span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fo-board b { font-family: var(--font-mono); font-weight: 500; text-align: right; }
+.fo-vs { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 6px 0 10px; }
+.fo-vs th, .fo-vs td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: right; font-size: 14px; }
+.fo-vs th:first-child, .fo-vs td:first-child { text-align: left; }
+.fo-vs td { font-family: var(--font-mono); }
+.fo-vs td.win { color: var(--ready); font-weight: 600; }
+.fo-score { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin: 4px 0 8px; }
+body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 100%; margin: 0 auto; }
 /* Simple / Full layout: Simple keeps only the scramble, a big timer and four numbers; Full brings every panel back */
 .stage > .lay-seg { position: absolute; top: 12px; right: 12px; z-index: 2; padding: 2px; border-radius: 999px; opacity: .72; transition: opacity .15s; }
 @media (hover: hover) { .stage > .lay-seg:hover { opacity: 1; } }
@@ -1159,9 +1212,12 @@ body.running .hw-pop { display: none; }
 .pw-price b { font-family: var(--font-display); font-size: 50px; line-height: 1; }
 .pw-price i { font-style: normal; color: var(--muted); align-self: flex-end; margin-bottom: 6px; }
 .pw-note { margin: -4px 0 0; font-size: 13px; color: var(--muted); min-height: 18px; }
+.pw-trial { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--ink); font-size: 13px; font-weight: 700; }
+.pw-trial:empty { display: none; }
 .pw-ghost { min-height: 46px; padding: 0 30px; border-radius: 999px; border: 2px solid var(--accent); background: transparent; color: var(--accent); font: 700 14px var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
 .pw-go { min-height: 46px; padding: 0 38px; }
-.pw-badge { position: absolute; top: 12px; right: 12px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, #E8B923 24%, transparent); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.pw-legal { margin: -2px 0 0; font-size: 12px; color: var(--muted); }
+.pw-legal a, .sub-legal a { color: inherit; text-underline-offset: 2px; }
 .pw-small { position: relative; margin: 16px 20px 0; font-size: 12px; color: var(--muted); text-align: center; }
 .pw-small.err { color: var(--warn); }
 .pw-toggle { display: flex; gap: 4px; padding: 4px; margin-top: 6px; border-radius: 999px; background: rgb(0 0 0 / .18); }
@@ -1739,6 +1795,7 @@ body.running .hw-pop { display: none; }
         <div id="lastSplitMore"></div>
       </section>
       <section class="kpis" id="kpis" aria-label="Session numbers" hidden></section>
+      <section class="panel fo-panel" id="foPanel" aria-label="Daily face-off" hidden></section>
     </div>
 
     <aside class="side">
@@ -1887,7 +1944,7 @@ body.running .hw-pop { display: none; }
           <input type="file" id="importFile" accept=".json,.txt,application/json,text/plain" hidden>
         </div>
       </section>
-      <p class="acct-links"><button type="button" class="text-btn" id="fbOpen">Send feedback</button> · <a href="privacy.html">Privacy</a></p>
+      <p class="acct-links"><button type="button" class="text-btn" id="fbOpen">Send feedback</button> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a></p>
     </div>
   </main>
 
@@ -1980,6 +2037,7 @@ body.running .hw-pop { display: none; }
       <div class="sub-confirm" id="subConfirm" hidden><p id="subConfirmText"></p><div class="sub-row"><button type="button" class="btn" id="subKeep">Keep Pro</button><button type="button" class="btn ghost danger" id="subCancelYes">Yes, cancel</button></div></div>
       <button type="button" class="btn ghost" id="subStore"></button>
       <p class="sub-small" id="subStoreNote"></p>
+      <p class="sub-small sub-legal"><a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a></p>
     </div>
   </div>
 </div>
@@ -1998,17 +2056,18 @@ body.running .hw-pop { display: none; }
         <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M32 6 56 19v26L32 58 8 45V19z"></path><path d="M8 19l24 13 24-13M32 32v26"></path><path d="M16 23.4v26M24 27.8v26M40 27.8v26M48 23.4v26"></path><path d="M8 27.7l24 13 24-13M8 36.4l24 13 24-13" stroke-opacity="0.55"></path></svg>
         <h3>FREE</h3>
         <ul id="pwFreeList"></ul>
-        <p class="pw-price"><span>$</span><b>0</b><i>/forever</i></p>
+        <p class="pw-price"><span>$</span><b>0</b><i>/free</i></p>
         <button type="button" class="pw-ghost" id="pwFreeBtn">Your plan</button>
       </section>
       <section class="pw-card pw-pro" aria-label="Pro plan">
-        <span class="pw-badge">MOST POPULAR</span>
         <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M30 10 50 21v24L30 56 10 45V21z"></path><path d="M10 21l20 11 20-11M30 32v24"></path><path d="M17 24.8v24M23.5 28.4v24M36.5 28.4v24M43 24.8v24" stroke-opacity="0.55"></path><path class="pw-bolt" d="M53 3l-7 12h6l-3 10 10-14h-6z"></path></svg>
         <h3>PRO</h3>
         <ul id="pwProList"></ul>
         <p class="pw-price"><span>$</span><b id="pwProPrice">7.49</b><i id="pwProPer">/month</i></p>
         <p class="pw-note" id="pwProNote"></p>
+        <p class="pw-trial" id="pwTrial"></p>
         <button type="button" class="btn pw-go" id="pwGo">Go Pro</button>
+        <p class="pw-legal"><a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a></p>
       </section>
     </div>
     <p class="pw-small" id="pwSmall"></p>
@@ -2322,8 +2381,11 @@ body.running .hw-pop { display: none; }
     $('pwProPrice').previousElementSibling.hidden = true;   // the store's price comes with its own currency sign
     $('pwProPrice').textContent = promo ? pwMoney(base * (1 - promo.off / 100), cur) : sp ? sp.price : pwMoney(base, cur);
     $('pwProPer').textContent = pwYearly ? '/year' : '/month';
-    $('pwProNote').textContent = promo ? `For your first ${promo.months === 1 ? 'month' : promo.months + ' months'} (${promo.off}% off), then ${sp ? sp.price : pwMoney(base, cur)} a month`
-      : pwYearly ? `About ${pwMoney(base / 12, cur)} a month, billed once a year${pwPromo ? '. Your code is for the monthly plan' : ''}` : 'Billed every month';
+    $('pwProNote').textContent = (sp ? '' : `${pwCountry(REGION)} price. `) + (promo ? `For your first ${promo.months === 1 ? 'month' : promo.months + ' months'} (${promo.off}% off), then ${sp ? sp.price : pwMoney(base, cur)} every month until you cancel`
+      : pwYearly ? `About ${pwMoney(base / 12, cur)} a month, billed once a year until you cancel${pwPromo ? '. Your code is for the monthly plan' : ''}` : 'Billed every month until you cancel');
+    // the free week: on both plans, but a discount code replaces it (a Play offer has one phase)
+    const days = P ? proTrialDays() : 7;
+    $('pwTrial').textContent = isPro() ? '' : promo ? 'Your code replaces the free week.' : days ? `First ${days} days free. Cancel before then and you pay nothing.` : '';
     pwCodeDraw();
     $('pwFreeBtn').textContent = isPro() ? 'Free plan' : 'Your plan';
     if (!PRO_LIVE) {
@@ -2342,7 +2404,8 @@ body.running .hw-pop { display: none; }
   // off: percent off, months: how many months at that price (then the normal price), offer: the Play offer id.
   const PROMO = { CUBE20: { off: 20, months: 3, offer: 'cube20' } };
   let pwPromo = null;   // the code that's applied: its key in PROMO
-  const pwMoney = (v, cur) => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur || 'USD' }).format(v); } catch (e) { return '$' + v.toFixed(2); } };
+  const pwCountry = r => { try { return new Intl.DisplayNames(undefined, { type: 'region' }).of(r) || r; } catch (e) { return r; } };
+  const pwMoney = (v, cur) => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur || 'USD', ...(Number.isInteger(v) ? { minimumFractionDigits: 0 } : {}) }).format(v); } catch (e) { return '$' + v.toFixed(2); } };
   function pwCodeDraw() {
     const on = !isPro();
     $('pwCodeBox').hidden = !on;
@@ -2371,7 +2434,7 @@ body.running .hw-pop { display: none; }
     $('psTitle').textContent = title;
     const P = PRO_LIVE && PRO.plans, days = P ? proTrialDays() : 7;
     $('psPrice').textContent = P && P.monthly && P.annual ? `${P.monthly.price} a month, or ${P.annual.price} a year${days ? `. The first ${days} days are free.` : ''}`
-      : `${pwMoney(LOCAL_PRICE.m, LOCAL_PRICE.cur)} a month, or ${pwMoney(LOCAL_PRICE.y, LOCAL_PRICE.cur)} a year (save ${PRO_SAVE}%)${PRO_LIVE ? '. The first week is free.' : ''}`;
+      : `${pwMoney(LOCAL_PRICE.m, LOCAL_PRICE.cur)} a month, or ${pwMoney(LOCAL_PRICE.y, LOCAL_PRICE.cur)} a year (save ${PRO_SAVE}%), billed until you cancel. The first week is free.`;
     $('proSheet').hidden = false; dlgOpen($('proSheet'), $('psPlans'));
   }
   function closeSheet() { if ($('proSheet').hidden) return; $('proSheet').hidden = true; dlgClose($('proSheet')); }
@@ -3208,6 +3271,11 @@ body.running .hw-pop { display: none; }
     if (q) {
       const P = new URLSearchParams(q), ev = P.get('e'), scr = (P.get('s') || '').trim().slice(0, 400);
       if (P.get('move')) { try { history.replaceState(null, '', '#timer'); } catch (e) {} setTimeout(() => receiveMove(P.get('move')), 0); }
+      if (P.get('sitemove') && location.hostname !== 'bluex7710.github.io') {   // times sent on from Sub-X's old address
+        const z = P.get('sitemove'); P.delete('sitemove');
+        try { history.replaceState(null, '', '#' + (v || 'timer') + (P.toString() ? '?' + P : '')); } catch (e) {}
+        setTimeout(() => receiveSiteMove(z), 0);
+      }
       if (scr && EVENTS[ev]) {
         friendScr = { ev, scr };
         try { history.replaceState(null, '', '#timer'); } catch (e) {}
@@ -3272,7 +3340,7 @@ body.running .hw-pop { display: none; }
   let friendScr = null, dailyOn = null, dailyIdx = 0;   // friendScr = {ev, scr} from a shared link; dailyOn = the date of the daily being shown
   const today = () => { const d = new Date(), p2 = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
   const dailyDone = () => db.solves[db.event].filter(s => s.daily === today());
-  const SHARE_BASE = 'https://bluex7710.github.io/sub-x/';
+  const SHARE_BASE = 'https://subxcubing.com/';
   async function shareScramble() {
     const url = `${SHARE_BASE}#timer?e=${encodeURIComponent(EV())}&s=${encodeURIComponent(scramble)}`;
     const text = `Race me on this ${EVENTS[EV()].name} scramble in Sub-X: ${scramble}`;
@@ -8637,15 +8705,17 @@ body.running .hw-pop { display: none; }
   // rules in the Firebase project). A sync fetches it, merges it in like Restore does, and saves the result back.
   // It runs a few seconds after a change, when Sub-X comes back to the front, and after signing in.
   // The Android app signs in with Google's own sign-in (Google doesn't allow its web page inside apps).
-  // authDomain is this site: Firebase's sign-in helper is served from bluex7710.github.io/__/auth/ (the repo
+  // authDomain is this site: Firebase's sign-in helper is served from subxcubing.com/__/auth/ (vercel.json passes it on
+  // to sub-x-feb6b.firebaseapp.com; docs/__/firebase/init.json) and from bluex7710.github.io/__/auth/ (the repo
   // BlueX7710/bluex7710.github.io), so browsers that block third-party storage (all of iOS) can still sign in
-  const FB_CFG = { apiKey: 'AIzaSyAGbAs1nJ_Td0yP8jnQSmB2QG7NcDhquOQ', authDomain: 'bluex7710.github.io', projectId: 'sub-x-feb6b', appId: '1:230721435029:web:e8b7bae166cfd05081b29c' };
+  const SITE_HOST = 'subxcubing.com';
+  const FB_CFG = { apiKey: 'AIzaSyAGbAs1nJ_Td0yP8jnQSmB2QG7NcDhquOQ', authDomain: location.hostname === SITE_HOST ? SITE_HOST : 'bluex7710.github.io', projectId: 'sub-x-feb6b', appId: '1:230721435029:web:e8b7bae166cfd05081b29c' };
   const FB_URL = 'https://www.gstatic.com/firebasejs/12.19.0/';
   // iPhone/iPad browsers, which sign in by redirect, but only once the sign-in helper is served from this same site
   // (authDomain = this host): from another domain WebKit blocks its storage and a redirect never comes back
   const IOS_WEB = !NATIVE && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && FB_CFG.authDomain === location.hostname;
   const SYNC_KEY = 'subx-sync', PART = 900000;   // Firestore keeps up to 1 MB in a document, so big data goes in parts
-  const syncHere = NATIVE || ['bluex7710.github.io', 'localhost'].includes(location.hostname);
+  const syncHere = NATIVE || [SITE_HOST, 'bluex7710.github.io', 'localhost'].includes(location.hostname);
   var SY = { fb: null, user: null, busy: false, again: false, timer: 0, seen: null, pushed: '', err: '' };
   const syncState = () => { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { return {}; } };
   const setSyncState = o => { try { localStorage.setItem(SYNC_KEY, JSON.stringify({ ...syncState(), ...o })); } catch (e) {} };
@@ -8655,7 +8725,7 @@ body.running .hw-pop { display: none; }
     const a = app.initializeApp(FB_CFG);
     SY.fb = { auth, fs, A: auth.getAuth(a), D: fs.getFirestore(a) };
     auth.onAuthStateChanged(SY.fb.A, u => {
-      SY.user = u; setSyncState({ on: !!u }); syncUI(); proAuth(u);
+      SY.user = u; setSyncState({ on: !!u }); syncUI(); proAuth(u); if (typeof foDraw === 'function') foDraw();
       if (u) syncNow();
     });
     return SY.fb;
@@ -8883,7 +8953,7 @@ body.running .hw-pop { display: none; }
     play: 'https://play.google.com/store/apps/details?id=app.subx.cubetimer',
     cancelUrl: (location.hostname === 'localhost' && window.SUBX_CANCEL_URL) || '',   // the cancel server (server/cancel): its workers.dev address + '/cancel'. Empty: Cancel opens Google Play instead
     playSubs: 'https://play.google.com/store/account/subscriptions?sku=pro&package=app.subx.cubetimer',   // straight to Sub-X's subscription in the Play Store app
-    site: 'https://bluex7710.github.io/sub-x/#account?pro=1',   // where the GitHub app sends people to subscribe
+    site: 'https://subxcubing.com/#account?pro=1',   // where the GitHub app sends people to subscribe
   };
   const PRO_KEY = 'subx-pro';
   const proTest = location.hostname === 'localhost' ? window.SUBX_PRO_TEST || null : null;   // a pretend store, for tests
@@ -9013,6 +9083,101 @@ body.running .hw-pop { display: none; }
     if (!u) { PRO.st = null; PRO.uid = null; proSave(); proApply(); if (inApp() && PRO.app) proApp().catch(() => {}); return; }
     proRefresh(PRO.uid !== u.uid).then(() => { if (!$('paywall').hidden) proLoadPlans(); });
   }
+  // ---------- Daily face-off: when you finish the Daily 5 signed in, your five times go on the day's board
+  // (faceoff/<date>_<event>/results/<uid>, rules in server/firestore.rules) and you can face anyone on it, or a friend
+  // from a link, scramble by scramble. Off until the Play Store launch: set FACEOFF_LIVE, or open ?fotest=1 to try it.
+  const FACEOFF_LIVE = false;
+  if (/[?&]fotest=1\b/.test(location.search)) try { localStorage.setItem('subx-fotest', '1'); } catch (e) {}
+  const foOn = () => { if (!syncHere) return false; if (FACEOFF_LIVE) return true; try { return localStorage.getItem('subx-fotest') === '1'; } catch (e) { return false; } };
+  const FO = { board: null, vs: null, busy: false, err: '', rival: null };
+  { const v = new URLSearchParams(location.search).get('vs'); if (v && /^[A-Za-z0-9]{10,40}$/.test(v)) { FO.rival = v; if (foOn() && db.scrMode !== 'daily') { db.scrMode = 'daily'; save(); } } }
+  const foKey = () => `${today()}_${db.event}`;
+  const foName = () => { if (!db.foName) { db.foName = 'Cuber ' + String(1000 + Math.floor(Math.random() * 9000)); save(); } return db.foName; };
+  function foMine() {   // today's five Daily times in scramble order (ms, -1 = DNF), or null until all five are done
+    const dd = dailyDone(); if (dd.length < 5) return null;
+    const t = new Array(5).fill(null);
+    dd.forEach((s, k) => { const i = s.dn !== undefined ? s.dn : k; if (i >= 0 && i < 5 && t[i] === null) t[i] = eff(s) === Infinity ? -1 : Math.round(eff(s)); });
+    return t.some(v => v === null) ? null : t;
+  }
+  const foAo = t => { const v = t.map(x => x < 0 ? Infinity : x).sort((a, b) => a - b), m = v.slice(1, 4); return m.includes(Infinity) ? Infinity : Math.round(m.reduce((a, b) => a + b, 0) / 3); };
+  const foFmt = ms => ms < 0 || ms === Infinity || ms >= 999999999 ? 'DNF' : fmt(ms);
+  async function foSend() {
+    const t = foMine(); if (!t || !SY.user || !foOn()) return;
+    db.foSent = db.foSent || {}; if (db.foSent[foKey()] || FO.sending) return;
+    FO.sending = true;
+    try {
+      const { fs, D } = await fbLoad(), ao = foAo(t);
+      await fs.setDoc(fs.doc(D, 'faceoff', foKey(), 'results', SY.user.uid), { name: foName().slice(0, 20), times: t, ao5: ao === Infinity ? 999999999 : ao, at: Date.now() });
+      db.foSent[foKey()] = true; save(); toast("Your Daily 5 is on today's face-off board");
+    } catch (e) {
+      if (/permission/i.test(String(e && (e.code || e.message)))) { db.foSent[foKey()] = true; save(); }   // already posted today (results can't be changed)
+      else FO.err = 'Could not post your times. Check your connection.';
+    }
+    FO.sending = false; foDraw();
+  }
+  async function foLoadBoard() {
+    if (FO.busy) return; FO.busy = true; FO.err = ''; foDraw();
+    try {
+      const { fs, D } = await fbLoad();
+      const q = fs.query(fs.collection(D, 'faceoff', foKey(), 'results'), fs.orderBy('ao5'), fs.limit(50));
+      FO.board = (await fs.getDocs(q)).docs.map(d => ({ uid: d.id, ...d.data() }));
+    } catch (e) { FO.err = 'Could not load the board. Check your connection.'; }
+    FO.busy = false; foDraw();
+  }
+  async function foFace(uid) {
+    FO.vs = { uid, loading: true };
+    let r = FO.board && FO.board.find(x => x.uid === uid);
+    if (!r) try { const { fs, D } = await fbLoad(), d = await fs.getDoc(fs.doc(D, 'faceoff', foKey(), 'results', uid)); if (d.exists()) r = { uid, ...d.data() }; } catch (e) {}
+    FO.vs = r && Array.isArray(r.times) && r.times.length === 5 ? r : { uid, missing: true }; foDraw();
+  }
+  async function foChallenge() {
+    if (!SY.user) return;
+    const url = `${SHARE_BASE}?vs=${SY.user.uid}#timer`, text = `Face me on today's Sub-X Daily 5 (${today()}): the same five scrambles, best of five.`;
+    try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Sub-X face-off', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast('Link copied. Send it to a friend to face off today.'); } catch (e) { toast('Copy this link: ' + url); }
+  }
+  function foDraw() {
+    const P = $('foPanel'); if (!P) return;
+    P.hidden = !foOn() || db.scrMode !== 'daily'; if (P.hidden) return;
+    const t = foMine(), n = dailyDone().length, me = SY.user && SY.user.uid;
+    let h = `<h2>Daily face-off <b>${esc(today())}</b></h2>`;
+    if (!SY.user) h += '<p>Everyone gets the same five Daily scrambles today. Sign in on the Account page to put your times on the board and face off with other cubers.</p>';
+    else if (!t) h += `<p>Finish today's Daily 5 (${n} of 5 done) to post your times and face off on the same five scrambles.</p>`;
+    else {
+      const sent = db.foSent && db.foSent[foKey()];
+      if (!sent) setTimeout(foSend, 0);
+      if (FO.rival && FO.rival !== me && !FO.vs) setTimeout(() => foFace(FO.rival), 0);
+      h += `<div class="fo-row"><label class="sr-only" for="foName">Your name on the board</label><input class="field" id="foName" maxlength="20" value="${esc(foName())}"${sent ? ' disabled title="Your name is set for today"' : ''}><button type="button" class="pill-btn" id="foBoardBtn">${FO.board ? 'Refresh board' : "Today's board"}</button><button type="button" class="pill-btn" id="foChBtn">Challenge a friend</button></div>`;
+      if (FO.vs && FO.vs.loading) h += '<p>Loading…</p>';
+      else if (FO.vs) {
+        const r = FO.vs;
+        if (r.missing) h += "<p>Your friend hasn't finished today's Daily 5 yet. Check back later.</p>";
+        else {
+          let w = 0, l = 0;
+          const rows = r.times.map((x, i) => { const a = t[i] < 0 ? Infinity : t[i], b = x < 0 ? Infinity : x; if (a < b) w++; else if (b < a) l++; return `<tr><td>${i + 1}</td><td class="${a < b ? 'win' : ''}">${foFmt(t[i])}</td><td class="${b < a ? 'win' : ''}">${foFmt(x)}</td></tr>`; }).join('');
+          const nm = esc(String(r.name || 'Cuber'));
+          h += `<div class="fo-score">You ${w} – ${l} ${nm}</div><table class="fo-vs"><thead><tr><th>Scramble</th><th>You</th><th>${nm}</th></tr></thead><tbody>${rows}<tr><td>ao5</td><td>${foFmt(foAo(t))}</td><td>${foFmt(r.ao5)}</td></tr></tbody></table>`;
+        }
+        h += '<button type="button" class="text-btn" id="foBack">Back to the board</button>';
+      } else if (FO.board) {
+        const mine = FO.board.findIndex(x => x.uid === me);
+        h += `<p>${FO.board.length ? `${plural(FO.board.length, 'cuber')} so far${mine >= 0 ? `, you're #${mine + 1}` : ''}. Tap Face off to compare scramble by scramble.` : 'Nobody else yet today.'}</p>`;
+        h += `<ol class="fo-board">${FO.board.map((x, i) => `<li class="${x.uid === me ? 'me' : ''}"><span>${i + 1}</span><span>${esc(String(x.name || 'Cuber'))}</span><b>${foFmt(x.ao5)}</b>${x.uid === me ? '<span></span>' : `<button type="button" class="mini-btn" data-fo="${esc(x.uid)}">Face off</button>`}</li>`).join('')}</ol>`;
+      }
+    }
+    if (FO.busy) h += '<p>Loading…</p>';
+    if (FO.err) h += `<p class="drill-note err">${esc(FO.err)}</p>`;
+    P.innerHTML = h;
+  }
+  $('foPanel').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'foBoardBtn') { FO.vs = null; foLoadBoard(); }
+    else if (b.id === 'foChBtn') foChallenge();
+    else if (b.id === 'foBack') { FO.vs = null; FO.rival = null; if (!FO.board) foLoadBoard(); else foDraw(); }
+    else if (b.dataset.fo) foFace(b.dataset.fo);
+  });
+  $('foPanel').addEventListener('change', e => { if (e.target.id === 'foName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; foName(); save(); } });
+  setTimeout(() => { try { foDraw(); } catch (e) { console.error(e); } }, 0);
   async function proLoadPlans() {
     if (PRO.plans || PRO.loading) return;
     PRO.loading = true; PRO.plansErr = ''; if (!$('paywall').hidden) pwDraw();
@@ -9216,6 +9381,7 @@ body.running .hw-pop { display: none; }
     const pbSolve = best !== null ? list.find(s => eff(s) === best) : null;
     const pbWhen = pbSolve && pbSolve.t && !ex ? `<span class="delta">${new Date(pbSolve.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>` : blank;
     const more = n => ex ? blank : `<span class="delta">${n - L} more solve${n - L === 1 ? '' : 's'}</span>`;   // until this average exists
+    if (typeof foDraw === 'function') try { foDraw(); } catch (e) { console.error(e); }
     box.innerHTML = tile('Best single', fmt(best), isPb ? '<span class="delta down">new PB</span>' : pbWhen, true) +
       [5, 12, 100].map(n => tile('ao' + n, ao(n) === null ? '–' : fmt(ao(n)), ao(n) === null ? more(n) : ex ? blank : deltaHtml(ao(n), prevAo(n), `vs the ${n} before`, 'vs prev'))).join('') +
       tile('Mean', fmt(mean), `<span class="delta">${sd !== null ? 'spread ±' + (sd / 1000).toFixed(2) : '&nbsp;'}</span>`) +
@@ -9454,16 +9620,17 @@ body.running .hw-pop { display: none; }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
     // Once the service worker controls the page, warm its cache with everything offline use needs: the
-    // fonts of every look (latin only) and the smart-cube library. Done again whenever the cache version changes.
-    const OFFLINE_VER = 'subx-v4-sc';   // -sc: warm again for the new smart-cube library
+    // fonts of every look (the files in fonts/, listed in #fontFaces) and the smart-cube library. Done again
+    // whenever the cache version changes.
+    const OFFLINE_VER = 'subx-v4-lf';   // -lf: warm again for the fonts now served from this site
     const warmOffline = async () => {
       if (!navigator.onLine || db.offlineReady === OFFLINE_VER) return;
       try {
-        const link = document.querySelector('link[href^="https://fonts.googleapis.com/css2"]');
-        if (link) {
-          const css = await (await fetch(link.href)).text();
-          const urls = [...css.matchAll(/\/\* latin \*\/[^}]*?url\((https:[^)]+)\)/g)].map(m => m[1]);
-          await Promise.all(urls.map(u => fetch(u).catch(() => {})));
+        const faces = document.getElementById('fontFaces');
+        if (faces) {
+          const urls = [...new Set([...faces.textContent.matchAll(/url\((fonts\/[^)]+)\)/g)].map(m => m[1]))];
+          const got = await Promise.all(urls.map(u => fetch(u).then(r => r.ok, () => false)));
+          if (got.includes(false)) return;   // try again on the next visit
         }
         if (smartOk()) SM.lib = SM.lib || await import(GAN_URL);
         db.offlineReady = OFFLINE_VER; save();
@@ -9500,15 +9667,63 @@ body.running .hw-pop { display: none; }
   // iPhone/iPad Safari has no install prompt; show the Share-sheet hint instead.
   if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)) $('iosHint').hidden = false;
 
+  // ---------- the site moved: bluex7710.github.io/sub-x/ (GitHub Pages) -> subxcubing.com (Vercel) ----------
+  // Saved times live in each address's own storage, so the old address packs them into the link it sends you on with
+  // (in the part after #, which never reaches a server) and the new one merges them in, like a move link. Nothing is
+  // deleted at the old address: ?stay=1 still opens it there. The Android app keeps loading the old address until a
+  // release moves it, so the app (and any Sub-X app) is never sent on. On localhost the two addresses can be set for tests.
+  const testSite = k => { try { return ['localhost', '127.0.0.1'].includes(location.hostname) && localStorage.getItem(k); } catch (e) { return ''; } };
+  const OLD_SITE = testSite('subx-test-old') || 'https://bluex7710.github.io/sub-x/';
+  const NEW_SITE = testSite('subx-test-new') || 'https://' + SITE_HOST + '/';
+  const OLD_ORIGIN = new URL(OLD_SITE).origin;
+  const MOVE_CAP = 1500000;   // characters of packed times a link may carry (browsers take about 2 million)
+  // on the old address, in a browser, online, without ?stay: the page goes on to the new address (its link isn't read here)
+  const siteMoving = () => (location.origin + location.pathname).startsWith(OLD_SITE) && !NATIVE && !/SubX\//.test(navigator.userAgent) && navigator.onLine
+    && !new URLSearchParams(location.search).has('stay') && !new URLSearchParams(location.hash.split('?')[1] || '').has('stay');
+  async function siteMoveSend() {
+    const [v, q] = location.hash.slice(1).split('?'), P = new URLSearchParams(q || '');
+    let lay = null; try { lay = localStorage.getItem(LAY_KEY); } catch (e) {}
+    const text = JSON.stringify({ app: 'sub-x', version: 1, exported: new Date().toISOString(), data: db, lay, signedIn: !!syncState().on });
+    let z = '';
+    try { if (window.CompressionStream) z = await zip(text); } catch (e) {}
+    if (!z || z.length > MOVE_CAP) { siteMoveNotice(); try { readHash(); } catch (e) { console.error(e); } return; }
+    P.set('sitemove', z);
+    location.replace(NEW_SITE + '#' + (v || 'timer') + '?' + P.toString());
+  }
+  // too many times for a link (or a browser that can't pack them): say where Sub-X is now and how to take them along
+  function siteMoveNotice() {
+    const d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;padding:12px 14px;border-radius:12px;background:#1f2937;color:#fff;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4)';
+    d.innerHTML = `Sub-X has moved to <a href="${esc(NEW_SITE)}" style="color:#9ab4ff">${esc(new URL(NEW_SITE).host)}</a>. You have too many times to bring along automatically: in Account, use <b>Save backup</b> here, then <b>Restore</b> it there (or sign in on both).`;
+    document.body.append(d);
+  }
+  async function receiveSiteMove(z) {
+    // sent on by the old address itself (its referrer): no question. Any other way in: ask, like a move link
+    const fromOld = document.referrer.startsWith(OLD_ORIGIN + '/');
+    if (!fromOld && !confirm("This link adds Sub-X times to this device. Only continue if it came from your own Sub-X. Add them?")) return;
+    let j = null; try { j = JSON.parse(await unzip(z)); } catch (e) {}
+    if (!j || j.app !== 'sub-x' || !isObj(j.data) || !isObj(j.data.solves)) { toast(`Your times didn't come through. They're still at the old address: ${OLD_SITE}?stay=1`); return; }
+    let first = true; try { first = !localStorage.getItem('subx-moved-in'); } catch (e) {}
+    const before = JSON.stringify(db), { added, newSessions } = mergeData(j.data, first);   // settings come along the first time only
+    settingsUI();
+    if (save() === 'full') { dbBack(before); toast(`Your times don't fit in this browser's storage, so they're still at the old address: ${OLD_SITE}?stay=1`); return; }
+    try { localStorage.setItem('subx-moved-in', String(Date.now())); if (first && typeof j.lay === 'string' && !localStorage.getItem(LAY_KEY)) localStorage.setItem(LAY_KEY, j.lay); } catch (e) {}
+    fillSessions(); renderStats(); if (view === 'learn') renderLearn();
+    const again = j.signedIn && !syncState().on ? ' Sign in again here (Account) to keep syncing.' : '';
+    if (added || newSessions || first) toast(`Sub-X has moved to ${SITE_HOST}${added ? `: your ${added} solve${added === 1 ? '' : 's'} came along` : ''}.${again}`);
+  }
+
   // ---------- boot ----------
   $('ownScr').addEventListener('input', ownScrChanged);
   $('ownScr').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
-  $('scrMode').addEventListener('change', e => { db.scrMode = e.target.value; save(); cancel(); newScramble(); unfocus(e.target); drawerDone(); });
+  $('scrMode').addEventListener('change', e => { db.scrMode = e.target.value; save(); cancel(); newScramble(); unfocus(e.target); drawerDone(); if (typeof foDraw === 'function') foDraw(); });
   $('scrMode').value = ['own', 'daily'].includes(db.scrMode) || F2L_HANDS[db.scrMode] ? db.scrMode : 'gen';
   $('event').value = EV(); fillSessions(); $('insp').checked = db.inspection; $('voice').checked = db.voice; $('stepTap').checked = !!db.stepTap; $('goal').value = db.goal;
   // the first draw, each part on its own: a bad record in what was saved can't stop the app from opening
   for (const f of [() => setState('idle'), newScramble, renderStats]) try { f(); } catch (e) { console.error(e); }
-  try { readHash(); } catch (e) { console.error(e); }
+  if (siteMoving()) siteMoveSend().catch(e => console.error(e));
+  else try { readHash(); } catch (e) { console.error(e); }
 
   // ---------- achievements and streaks: worked out from what's already saved ----------
   const dayKey = t => { const d = new Date(t), p2 = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };

@@ -5,6 +5,7 @@ rules_version = '2';
 //   users/{uid}                 the synced backup (or its header when split)
 //   users/{uid}/parts/{n}       pieces of a large backup
 //   users/{uid}/feedback/{id}   feedback the person sent (only the developer reads it, in the console)
+//   faceoff/{day}/results/{uid} the Daily face-off board: <date>_<event>, one post per person per day, read by signed-in people
 service cloud.firestore {
   match /databases/{database}/documents {
     function me(uid) { return request.auth != null && request.auth.uid == uid; }
@@ -26,6 +27,20 @@ service cloud.firestore {
         allow read, delete: if me(uid);
         allow update: if false;
       }
+    }
+
+    // Daily face-off: anyone signed in reads the day's board; you post your own five times once and can't change them
+    match /faceoff/{day}/results/{uid} {
+      allow read: if request.auth != null && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_[a-z0-9]{2,8}$');
+      allow create: if me(uid)
+        && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_[a-z0-9]{2,8}$')
+        && request.resource.data.keys().hasOnly(['name', 'times', 'ao5', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
+        && request.resource.data.times is list && request.resource.data.times.size() == 5
+        && request.resource.data.ao5 is int && request.resource.data.ao5 >= 1000
+        && request.resource.data.at is int;
+      allow delete: if me(uid);
+      allow update: if false;
     }
 
     // everything else: closed
