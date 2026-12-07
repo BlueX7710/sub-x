@@ -36,7 +36,9 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
 - Daily face-off (website and app only, like the camera: `tools/sync.sh` rejects its hunks for the claude.ai copy, so leave them out): off until the Play Store launch. Turn it on with `FACEOFF_LIVE = true` in the page, after publishing `server/firestore.rules` (it adds `faceoff/{day}/results/{uid}`) in the Firebase console. `?fotest=1` turns it on for one device to test.
 - App versions: the app adds `SubX/<version>` to its user agent (`appendUserAgent` in
   `capacitor.config.json`). The site gives scrambles that cancel out to apps older than 1.4 (`OLD_APP` in
-  the page), so raising the minimum means a new release on GitHub first, then pushing the site.
+  the page), so raising the minimum means a new release on GitHub first, then pushing the site. Apps older than 1.8
+  (they still open bluex7710.github.io/sub-x) get a card they can't close telling them to install 1.9 (`OLD_APP_MIN`);
+  raise it to [1, 9] once 1.9 is on Google Play. Keep GitHub Pages serving `docs/`: 1.9 fetches old times from it.
 
 ## Rules the code keeps
 

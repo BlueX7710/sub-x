@@ -10221,6 +10221,32 @@ body.running .hw-pop { display: none; }
     d.innerHTML = `Sub-X has moved to <a href="${esc(NEW_SITE)}" style="color:#9ab4ff">${esc(new URL(NEW_SITE).host)}</a>. You have too many times to bring along automatically: in Account, use <b>Save backup</b> here, then <b>Restore</b> it there (or sign in on both).`;
     document.body.append(d);
   }
+  // Android apps from before 1.9 still open the old address, and they can't follow Sub-X to the new one (their WebView
+  // would only open it in the browser). So they stop here with a card that can't be closed: update the app (1.9 opens
+  // subxcubing.com and brings its times from the old address on its first start), or save a backup first. 1.8 only
+  // went to Google Play testers and isn't blocked until 1.9 is on Google Play: raise OLD_APP_MIN to [1, 9] then.
+  const OLD_APP_MIN = [1, 8];
+  function oldAppBlock() {
+    if (!NATIVE || !(location.origin + location.pathname).startsWith(OLD_SITE)) return false;
+    const m = navigator.userAgent.match(/SubX\/(\d+)\.(\d+)/);
+    if (m && +m[1] * 100 + +m[2] >= OLD_APP_MIN[0] * 100 + OLD_APP_MIN[1]) return false;
+    const d = document.createElement('div');
+    d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'oabT');
+    d.style.cssText = 'position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:#0D1117;color:#e6edf3;font:15px/1.5 system-ui,sans-serif';
+    const btn = 'display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:12px;border-radius:10px;font:600 15px system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer';
+    d.innerHTML = `<div style="max-width:420px;width:100%">
+      <h2 id="oabT" style="margin:0 0 8px;font-size:20px">Please update Sub-X</h2>
+      <p style="margin:0 0 6px">Sub-X has moved to <b>subxcubing.com</b>, and this version of the app can't follow it.</p>
+      <p style="margin:0 0 6px">Install Sub-X 1.9 over this one. Your times come along the first time you open it.</p>
+      <a href="https://github.com/BlueX7710/sub-x/releases/latest" target="_blank" rel="noopener" style="${btn};background:#2f81f7;color:#fff">Get Sub-X 1.9</a>
+      <button type="button" id="oabBk" style="${btn};background:transparent;color:#e6edf3;border:1px solid #30363d">Save a backup first</button>
+      <p style="margin:12px 0 0;font-size:13px;color:#8b949e">Installed from Google Play? Update it there instead.</p>
+    </div>`;
+    document.body.append(d);
+    d.querySelector('#oabBk').addEventListener('click', () => $('exportBtn').click());
+    d.querySelector('a').focus();
+    return true;
+  }
   async function receiveSiteMove(z) {
     // sent on by the old address itself (its referrer): no question. Any other way in: ask, like a move link
     const fromOld = document.referrer.startsWith(OLD_ORIGIN + '/');
@@ -10245,7 +10271,7 @@ body.running .hw-pop { display: none; }
   $('event').value = EV(); fillSessions(); $('insp').checked = db.inspection; $('voice').checked = db.voice; $('stepTap').checked = !!db.stepTap; $('goal').value = db.goal;
   // the first draw, each part on its own: a bad record in what was saved can't stop the app from opening
   for (const f of [() => setState('idle'), newScramble, renderStats]) try { f(); } catch (e) { console.error(e); }
-  const movingAway = appMoveStart() || siteMoving();   // this page is about to go to the other address
+  const movingAway = appMoveStart() || siteMoving() || oldAppBlock();   // this page is about to go to the other address, or an old app must update
   if (movingAway) { if (siteMoving()) siteMoveSend().catch(e => console.error(e)); }
   else try { readHash(); } catch (e) { console.error(e); }
 

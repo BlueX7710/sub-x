@@ -23,11 +23,11 @@ and the Play app buys the free-week offer (`trial-7d`) or the full-price plan, n
 The Play bundle is built: 1.9, version code 12 (`android-app/android/app/build/outputs/bundle/release/app-release.aab`).
 
 Owner steps, in order:
-1. **Ownership:** a parent or guardian owns or co-owns the Play developer, Paddle and RevenueCat accounts (ask an
-   Indonesian lawyer how to set it up). Don't take real money before this.
+1. **Ownership:** the owner is an adult (confirmed 7 Dec 2026) and owns the Play developer, Paddle and RevenueCat
+   accounts directly; no parent or guardian is needed.
 2. **Paddle:** both prices have a **7-day free trial** (Trials on, 7 days) and the regional price overrides from
    `REGION_PRICES`. Play Console: the same regional prices on `monthly` and `yearly`; `trial-7d` stays active on both.
-3. **RevenueCat:** done 7 Dec 2026: `PAY.web` has the Paddle setup's public key, so the website shows Paddle's prices and can start the free week. **Paddle still has the old prices ($2.99 / $29.99): change them to $7.49 / $79.99 plus the regional overrides, and check whether RevenueCat is connected to Paddle's sandbox or the live account.**
+3. **RevenueCat:** done 7 Dec 2026: `PAY.web` has the Paddle setup's public key, so the website shows Paddle's prices and can start the free week. Paddle **sandbox** prices set 7 Dec 2026: monthly `pri_01m811yh7k7d11xnfnq5yb0w76` $7.49 and yearly `pri_01m8120e2fwt1wwgg90kvrfgb5` $79.99, each with a 7-day free trial and 33 country prices from `REGION_PRICES`. Paddle has no MYR, IDR, PHP, PKR, EGP or NGN, so those countries pay in US dollars: Malaysia $5.49 / $58.99, Indonesia $2.99 / $31.99, Philippines $3.99 / $41.99, Pakistan $1.69 / $17.99, Egypt $1.39 / $14.99, Nigeria $1.29 / $13.99 (Argentina $2.99 / $31.99 as before). Russia is left out (Paddle doesn't sell there). Paddle **live** set the same way 7 Dec 2026: product `pro_01m97w8the2pj26y4vnn854kge`, monthly `pri_01m97wenasa9wekvjy8c36d0wg` $7.49 and yearly `pri_01m97wtf1fxnsy1sjfs9db0c95` $79.99 (Includes tax, 7-day free trial, the same 33 country prices). subxcubing.com was submitted in Paddle live → Website approval (7 Dec 2026, "In review"); Paddle only reviews it after the owner finishes **Verify your account** (Get started), and the Default payment link (Checkout settings) can be set to `https://subxcubing.com/` once it's approved. **RevenueCat is still connected to Paddle's sandbox: the owner connects the live Paddle account (secret API key) and maps these two prices to the `monthly` and `annual` packages before launch.**
 4. **Test** with sandbox keys and a license tester: start the free week on the website and in the app, check Pro
    unlocks, cancel, Restore purchases.
 5. **Play:** upload the version code 12 bundle to the closed test; once 12 testers have been opted in for 14 days,
