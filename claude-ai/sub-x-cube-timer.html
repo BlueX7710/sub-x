@@ -1329,6 +1329,8 @@ body.running .hw-pop { display: none; }
   .top > .streak:not([hidden]) ~ .set-btn { margin-left: 6px; }
   body.running .top > .streak { visibility: hidden; }
   body:has(#view-timer[hidden]) .top > .streak { display: none; }   /* only the Timer page has that row (the streak is in Achievements too) */
+  /* with no streak pill (Learn, Account, or no streak yet) the buttons still stand at the top right */
+  body:has(#view-timer[hidden]) .top > .set-btn, .top > .streak[hidden] ~ .set-btn { margin-left: auto; }   /* this copy has no smart-cube button */
 }
 @media (max-width: 760px) { .top > .streak .s-long { display: none; } .top > .streak { padding: 3px 10px 3px 4px; gap: 6px; } }
 @media (max-width: 335px) { .top .acct-btn { width: 34px; height: 34px; } .tabs a { padding: 6px 5px; letter-spacing: .02em; } .top { column-gap: 4px; } }
