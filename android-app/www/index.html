@@ -222,6 +222,37 @@ body.simple .kpis .delta { display: none; }
   body.full3 .side-l { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 }
 .side-l:empty, body:not(.full3) .side-l { display: none; }
+/* the pinned Session box: on a computer it stands beside the timer (left or right, drag its title), on a phone under it.
+   The numbers you chose sit inside it, so it's one box */
+.sess-home { display: none; }
+@media (min-width: 1100px) {
+  body.simple:not(.arranging) .stage-col > .sess-home:not(:empty) { display: flex; flex-direction: column; grid-column: 3; grid-row: 3 / span 4; align-self: stretch; min-width: 0; }
+  body.simple.sess-l:not(.arranging) .stage-col > .sess-home { grid-column: 1; }
+  body.simple.sess-l:not(.arranging) .stage-col > .simple-recent:not([hidden]) { grid-column: 3; }
+  body.simple:not(.arranging) .sess-home > .session-panel { margin: 5px 0; overflow: auto; }
+}
+@media (min-width: 1100px) {
+  body:not(.arranging) .on-timer > h2, body:not(.arranging) .on-timer > summary > h2 { cursor: grab; touch-action: none; user-select: none; }
+}
+.box-dragging { position: relative; z-index: 50; opacity: .92; box-shadow: 0 12px 40px rgb(0 0 0 / .45); cursor: grabbing; pointer-events: none; }
+body.box-drag, body.box-drag * { cursor: grabbing !important; user-select: none; }
+body.box-drag :is(.side, .side-l, .sess-home) { overflow: visible !important; }
+.on-timer .pin-btn { display: inline-flex; }
+.sess-swap { display: none; order: -2; width: 32px; height: 32px; margin-right: 4px; padding: 0; border: 0; border-radius: 50%; background: var(--sunk); color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; flex: none; align-items: center; justify-content: center; }
+.sess-swap:hover, .sess-swap:focus-visible { color: var(--ink); }
+.session-panel.pinned-side .sess-swap { display: inline-flex; }
+@media (min-width: 1100px) {
+  body:not(.arranging) .stage-col > .stage, body.simple:not(.arranging) .stage-col > .stage { min-height: var(--stage-fill, 54vh); }
+  body:not(.arranging) .timer-view > .side, body.full3:not(.arranging) .side-l { position: sticky; top: 12px; max-height: var(--side-h, calc(100vh - 24px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
+  body.simple:not(.arranging) .stage-col > .sess-home:not(:empty) { contain: size; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; gap: 12px; }
+}
+.session-panel.pinned-side .pin-btn { order: -1; }
+.kpis.in-sess { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-width: none; width: auto; margin: 12px 0 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+body.simple:not(.arranging) .kpis.in-sess .kpi, .kpis.in-sess .kpi { flex: none; max-height: none; min-height: 0; padding: 8px 10px; border: 1px solid var(--line) !important; border-radius: 10px; background: var(--sunk); text-align: left; align-items: flex-start; justify-content: flex-start; }
+body.simple:not(.arranging) .kpis.in-sess .kpi b, .kpis.in-sess .kpi b { font-size: 20px; }
+body.simple:not(.arranging) .kpis.in-sess .kpi small, .kpis.in-sess .kpi small { font-size: 11px; }
+body.simple .kpis.in-sess .delta { display: block; font-size: 11px; }
+.kpis.in-sess .kpi-edit { grid-column: 1 / -1; margin: 0; }
 @media (max-width: 520px) { body.simple .kpis .kpi { padding: 8px 4px; } body.simple .stage { min-height: clamp(220px, 34vh, 400px); padding-block: 12px; } body.simple .clock { font-size: clamp(76px, 22vw, 120px); } .stage > .lay-seg button { padding: 0 9px; font-size: 11px; letter-spacing: .02em; } body.simple .scramble-card { padding-block: 4px; } body.simple .scramble-card .net { width: 110px; } }
 .bar-toggle::after { content: "▾"; display: inline-block; margin-left: 6px; transition: transform .15s; }
 .bar .bar-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); border-color: transparent; }
@@ -1948,6 +1979,7 @@ body.running .hw-pop { display: none; }
       </section>
       <section class="simple-recent" id="simpleRecent" aria-labelledby="srTitle"><h2 id="srTitle">Recent solves</h2><ol id="srList"></ol></section>
       <section class="kpis" id="kpis" aria-label="Session numbers" hidden></section>
+      <div class="sess-home" id="sessHome"></div>
       <div class="under-panels box-home" id="underPanels"></div>
       <section class="panel fo-panel" id="foPanel" aria-label="Daily face-off" hidden></section>
     </div>
@@ -3651,6 +3683,7 @@ body.running .hw-pop { display: none; }
     return document.body.classList.contains('simple') ? ['best', 'ao5', 'ao12', 'mean'] : ['best', 'ao5', 'ao12', 'ao100', 'mean', 'count'];
   }
   // until you choose, the Session box is pinned: the numbers under the timer are that box (unpin it and they go)
+  function offSideKeys() { return Array.isArray(db.offSide) ? db.offSide.filter(k => typeof k === 'string') : []; }
   function pinnedKeys() { return Array.isArray(db.pinned) ? db.pinned.filter(k => typeof k === 'string') : ['session']; }
   // the numbers a box under the timer already shows, so the tiles leave them out (no number twice under the timer)
   function underCovered(L) {
@@ -3766,7 +3799,7 @@ body.running .hw-pop { display: none; }
     ['goal', '#goalPanel', 'Goal splits'], ['trend', '#trend', 'Trend'], ['spread', '#spreadPanel', 'Time spread'], ['steps', '#splitsPanel', 'CFOP steps'],
     ['cases', '#casesPanel', 'Last layer cases'], ['solves', '#solves', 'Solves'], ['cal', '#calPanel', 'Practice calendar'], ['ach', '#achPanel', 'Achievements']]
     .map(([k, sel, name]) => { const e = document.querySelector('.side ' + sel); return { k, name, el: e && e.closest('.side > *') }; }).filter(b => b.el);
-  for (const k of ['boxOrder', 'under', 'pinned']) if (db[k] !== undefined && !(Array.isArray(db[k]) && db[k].every(x => typeof x === 'string'))) delete db[k];
+  for (const k of ['boxOrder', 'under', 'pinned', 'offSide']) if (db[k] !== undefined && !(Array.isArray(db[k]) && db[k].every(x => typeof x === 'string'))) delete db[k];
   // the order on screen now: your saved one (boxes it doesn't name keep their usual place after it), or the usual one from the CSS
   function boxKeys() {
     if (db.boxOrder) { const known = db.boxOrder.filter(k => BOXES.some(b => b.k === k)); return known.concat(BOXES.map(b => b.k).filter(k => !known.includes(k))); }
@@ -4654,7 +4687,7 @@ body.running .hw-pop { display: none; }
     Object.assign(db, JSON.parse(before)); linkTrHist(); settingsUI(); save(); fillSessions(); renderStats(); if (view === 'learn') renderLearn();
   }
   // settings a Restore takes from its file (not the ones that belong to this device, like Pro testing or the last backup)
-  const SETTINGS = ['boxOrder', 'under', 'pinned', 'goal', 'inspection', 'voice', 'skin', 'stepTap', 'trendN', 'coach', 'l3', 'lessonPref', 'lessonShut', 'defMethod', 'fold', 'learnMode', 'trPic', 'casesSet', 'casesSort', 'casesFilter', 'compCut', 'compLim', 'bfPairs', 'bfSide', 'tpsDrill', 'zbSet', 'zbPage', 'pllrSec', 'pllrPool', 'pllrPic', 'pllrNames'];
+  const SETTINGS = ['boxOrder', 'under', 'pinned', 'goal', 'inspection', 'voice', 'skin', 'stepTap', 'trendN', 'coach', 'l3', 'lessonPref', 'lessonShut', 'defMethod', 'fold', 'learnMode', 'trPic', 'casesSet', 'casesSort', 'casesFilter', 'compCut', 'compLim', 'bfPairs', 'bfSide', 'tpsDrill', 'zbSet', 'zbPage', 'pllrSec', 'pllrPool', 'pllrPic', 'pllrNames', 'sessSide', 'offSide', 'boxSide'];
   // the controls show the settings again after a Restore or its Undo, so the next change doesn't write the old ones back
   function settingsUI() {
     const set = (id, p, v) => { const el = $(id); if (el) el[p] = v; };
@@ -8710,6 +8743,8 @@ body.running .hw-pop { display: none; }
   // Full on a computer: move the left-hand panels into a column of their own, left of the timer, and back again
   const sideL = document.createElement('aside'); sideL.className = 'side side-l'; sideL.setAttribute('aria-label', 'More panels');
   document.querySelector('.timer-view').insertBefore(sideL, document.querySelector('.timer-view > .stage-col'));
+  // which column a box stands in on a computer (Full): where you dragged it, or its usual side
+  const leftBox = b => b.k === 'session' ? db.sessSide === 'l' : isObj(db.boxSide) && db.boxSide[b.k] ? db.boxSide[b.k] === 'l' : isLeftPanel(b.el);
   const isLeftPanel = el => el.matches('.session-panel, #goalPanel, #spreadPanel, #calPanel') || !!el.querySelector('#trend');
   // Every box has one home, worked out here: under the timer when you pinned it, in Solves & stats while that's open,
   // the left column in Full on a computer, or the side. Arranging (Settings → Arrange boxes) shows them all in the side.
@@ -8717,18 +8752,45 @@ body.running .hw-pop { display: none; }
     const side = document.querySelector('.timer-view > .side:not(.side-l)'), wide = matchMedia('(min-width: 1100px)').matches;
     const arr = document.body.classList.contains('arranging'), three = wide && !document.body.classList.contains('simple') && !arr;
     const sheet = !$('statSheet').hidden, pins = arr ? [] : pinnedKeys(), homes = new Map();
+    // the pinned Session box: beside the timer on a computer (the side you dragged it to), under it on a phone
+    const sessPin = pins.includes('session'), simple = document.body.classList.contains('simple');
+    const sessHome = sessPin && wide ? (simple ? $('sessHome') : db.sessSide === 'l' ? sideL : side) : null;
+    document.body.classList.toggle('sess-l', db.sessSide === 'l' && wide && simple && pins.some(k => BOXES.some(b => b.k === k)));   // nothing pinned: Recent solves stays left
+    // every box on the timer page has a ×: it goes to Solves & stats (db.offSide) until you pin it again. On a computer
+    // pinned boxes stand in the side columns, not under the timer. An unpinned Session box (the stats) always leaves.
+    const off = arr ? [] : offSideKeys();
     for (const b of BOXES) {
-      const home = pins.includes(b.k) ? $('underPanels') : sheet ? $('statBody') : three && isLeftPanel(b.el) ? sideL : side;
+      const pinned = pins.includes(b.k), gone = !arr && !pinned && (b.k === 'session' || off.includes(b.k));
+      const home = b.k === 'session' && sessHome ? sessHome
+        : pinned ? (wide ? (simple ? $('sessHome') : leftBox(b) ? sideL : side) : $('underPanels'))
+        : sheet || gone ? $('statBody') : three && leftBox(b) ? sideL : side;
       if (!homes.has(home)) homes.set(home, []);
-      homes.get(home).push(b.el);
+      homes.get(home)[b.k === 'session' && sessHome && !db.boxOrder ? 'unshift' : 'push'](b.el);   // at the top of its column, until you move boxes
+      if (b.k === 'session') b.el.classList.toggle('pinned-side', !!sessHome);
+      b.el.classList.toggle('on-timer', home !== $('statBody') && !arr);
     }
+    // the numbers you chose sit inside the pinned Session box (one box, one ×); unpinned, they wait hidden by the timer
+    const kp = $('kpis'), sp = document.querySelector('.session-panel');
+    if (sessPin) { if (kp.parentNode !== sp || sp.lastElementChild !== kp) sp.append(kp); }
+    else if (kp.parentNode !== $('underPanels').parentNode) $('underPanels').before(kp);
+    kp.classList.toggle('in-sess', sessPin);
     for (const [home, els] of homes) {
       const now = [...home.children].filter(x => els.includes(x));
       if (now.length !== els.length || now.some((x, i) => x !== els[i])) for (const el of els) home.appendChild(el);
     }
     document.body.classList.toggle('full3', three);
-    pinButtons();
+    pinButtons(); fillMeasure();
   }
+  // computers: the timer box reaches the bottom of the window, and the side columns scroll on their own beside it
+  function fillMeasure() {
+    const tv = document.querySelector('.timer-view'), st = $('stage'), R = document.documentElement.style;
+    if (!tv || !tv.offsetParent || document.body.classList.contains('timing')) return;
+    const y = scrollY, tvTop = tv.getBoundingClientRect().top + y, stTop = st.getBoundingClientRect().top + y;
+    R.setProperty('--side-h', Math.max(300, Math.round(innerHeight - tvTop - 16)) + 'px');
+    R.setProperty('--stage-fill', Math.max(320, Math.round(innerHeight - stTop - 16)) + 'px');
+  }
+  addEventListener('resize', fillMeasure);
+  if (window.ResizeObserver) new ResizeObserver(() => fillMeasure()).observe($('scrCard'));
   matchMedia('(min-width: 1100px)').addEventListener('change', placeSides); window.subxPlaceSides = placeSides;
   // ---------- Solves & stats: every box in one pop-up, and you choose what's under the timer ----------
   // The button in the bar opens a sheet with all the boxes (session, trend, solves…). Each has a pin: a pinned box
@@ -8782,6 +8844,7 @@ body.running .hw-pop { display: none; }
           if (next.some((k, i) => k !== keys[i])) { db.boxOrder = next; boxApply(); }
         }
         db.pinned = on;
+        db.offSide = offSideKeys().filter(k => !on.includes(k));   // a box you pin comes back to the timer page
       },
     },
   };
@@ -8894,11 +8957,11 @@ body.running .hw-pop { display: none; }
       const on = pin.includes(b.k);
       let p = h.querySelector('.pin-btn');
       if (!p) { p = document.createElement('button'); p.type = 'button'; p.className = 'pin-btn'; const r = h.querySelector(':scope > .h2-right'); if (r) r.prepend(p); else h.append(p); }
-      const x = b.el.parentNode === $('underPanels');   // under the timer it's a plain ×
+      const x = b.el.classList.contains('on-timer');   // on the timer page it's a plain ×: it takes the box away
       p.dataset.k = b.k; p.classList.toggle('on', on); p.classList.toggle('x', x); p.setAttribute('aria-pressed', String(on));
       p.innerHTML = x ? '<span aria-hidden="true">×</span>' : PIN_SVG + `<span>${on ? 'Unpin' : 'Pin'}</span>`;
-      p.setAttribute('aria-label', on ? `Take ${b.name} off the timer` : `Pin ${b.name} under the timer`);
-      p.title = on ? 'Take it off the timer (it stays in Solves & stats)' : 'Keep it under the timer';
+      p.setAttribute('aria-label', x ? `Take ${b.name} off the timer page` : on ? `Take ${b.name} off the timer` : `Pin ${b.name} to the timer page`);
+      p.title = x ? 'Take it off the timer page (it stays in Solves & stats, pin it to bring it back)' : on ? 'Take it off the timer page (it stays in Solves & stats)' : 'Keep it on the timer page';
     }
   }
   document.addEventListener('click', e => {
@@ -8906,14 +8969,69 @@ body.running .hw-pop { display: none; }
     e.preventDefault(); e.stopPropagation();   // in a folded box's summary it would fold it too
     const k = b.dataset.k, on = GRP.b.on(), sheet = b.closest('#statSheet');
     const pins = sheet ? [...sheet.querySelectorAll('.pin-btn')] : [], next = pins[pins.indexOf(b) + 1] || pins[pins.indexOf(b) - 1];
-    GRP.b.set(on.includes(k) ? on.filter(v => v !== k) : on.concat(k)); save(); placeSides(); if (moving) moveDraw();
+    const offPage = !sheet && b.classList.contains('x'), off = offSideKeys().filter(v => v !== k);
+    if (offPage) { GRP.b.set(on.filter(v => v !== k)); db.offSide = off.concat(k); }   // × on the timer page: it goes away
+    else { GRP.b.set(on.includes(k) ? on.filter(v => v !== k) : on.concat(k)); db.offSide = off; }   // pinning brings it back
+    save(); placeSides(); if (moving) moveDraw();
     try { renderStats(); } catch (x) { console.error(x); }
     // the box leaves the sheet for the timer page (or comes back): the focus stays on a pin you can reach
     const again = document.querySelector(`.pin-btn[data-k="${CSS.escape(k)}"]`);
     const f = again && again.offsetParent && !again.closest('[inert]') ? again : next && next.isConnected ? next : sheet ? $('statClose') : $('kpiEdit') || $('statBtn');
     if (f) f.focus({ preventScroll: true });
-    say(on.includes(k) ? `${boxName(k)} taken away from under the timer` : `${boxName(k)} pinned under the timer`);
+    say(offPage || on.includes(k) ? `${boxName(k)} taken off the timer page` : `${boxName(k)} pinned to the timer page`);
   }, true);
+  // the pinned Session box on a computer: drag its title to the left or right of the timer, or tap ⇄
+  let swapLabel = null;
+  {
+    const sp = document.querySelector('.session-panel'), h = sp.querySelector(':scope > h2');
+    const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'sess-swap'; sw.innerHTML = '<span aria-hidden="true">⇄</span>';
+    (h.querySelector(':scope > .h2-right') || h).prepend(sw);   // ⇄ then × (CSS order), like the × of a box under the timer
+    swapLabel = () => { const to = db.sessSide === 'l' ? 'right' : 'left'; sw.setAttribute('aria-label', `Move Session to the ${to} of the timer`); sw.title = `Move to the ${to} (or drag the title)`; };
+    const sideTo = s => { if ((db.sessSide === 'l') === (s === 'l')) return; db.sessSide = s; save(); placeSides(); swapLabel(); say(`Session moved to the ${s === 'l' ? 'left' : 'right'}`); };
+    swapLabel();
+    sw.addEventListener('click', e => { e.stopPropagation(); sideTo(db.sessSide === 'l' ? 'r' : 'l'); sw.focus({ preventScroll: true }); });
+  }
+  // computers: every box on the timer page can be dragged by its title to the left or right column, and up or down in it.
+  // Where it lands is kept: its side (db.boxSide, the Session box's db.sessSide) and the boxes' order (db.boxOrder).
+  {
+    let dr = null;
+    const canDrag = () => matchMedia('(min-width: 1100px)').matches && !document.body.classList.contains('arranging') && !document.body.classList.contains('timing');
+    document.addEventListener('pointerdown', e => {
+      if (e.button > 0 || !canDrag() || e.target.closest('button, a, select, input, .fold')) return;
+      const b = BOXES.find(x => x.el.classList.contains('on-timer') && boxHead(x.el) && boxHead(x.el).contains(e.target)); if (!b) return;
+      dr = { b, x: e.clientX, y: e.clientY, id: e.pointerId, live: false };
+    });
+    addEventListener('pointermove', e => {
+      if (!dr || e.pointerId !== dr.id) return;
+      if (!dr.live) { if (Math.hypot(e.clientX - dr.x, e.clientY - dr.y) < 6) return; dr.live = true; dr.b.el.classList.add('box-dragging'); document.body.classList.add('box-drag'); }
+      e.preventDefault();
+      dr.b.el.style.transform = `translate(${e.clientX - dr.x}px, ${e.clientY - dr.y}px)`;
+    });
+    const drop = e => {
+      if (!dr || e.pointerId !== dr.id) return;
+      const { b, live } = dr; dr = null;
+      b.el.classList.remove('box-dragging'); document.body.classList.remove('box-drag'); b.el.style.transform = '';
+      if (!live) return;
+      addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });   // the drag isn't a tap (a folded box stays as it was)
+      if (e.type === 'pointercancel') return;
+      const left = e.clientX < innerWidth / 2, simple = document.body.classList.contains('simple');
+      // the column it lands in, and the box it goes before there (by height)
+      const col = simple ? $('sessHome') : left ? document.querySelector('.side-l') : document.querySelector('.timer-view > .side:not(.side-l)');
+      const there = BOXES.filter(x => x !== b && x.el.parentNode === col && x.el.offsetParent).sort((p, q) => p.el.getBoundingClientRect().top - q.el.getBoundingClientRect().top);
+      const before = there.find(x => { const r = x.el.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+      const keys = boxKeys().filter(k => k !== b.k);
+      if (before) keys.splice(keys.indexOf(before.k), 0, b.k);
+      else if (there.length) keys.splice(keys.indexOf(there[there.length - 1].k) + 1, 0, b.k);
+      else keys.push(b.k);
+      db.boxOrder = keys; boxApply();
+      if (simple || b.k === 'session') db.sessSide = left ? 'l' : 'r';   // in Simple the pinned boxes share one column
+      else (db.boxSide = isObj(db.boxSide) ? db.boxSide : {})[b.k] = left ? 'l' : 'r';
+      save(); placeSides();
+      if (typeof swapLabel === 'function') swapLabel();
+      say(`${b.name} moved to the ${left ? 'left' : 'right'}`);
+    };
+    addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  }
   // Move boxes: every box folds to its title, so they're easy to move: drag a title, or use ↑ ↓
   const moveBtn = $('boxMoveBtn');
   const sheetKeys = () => boxKeys().filter(k => boxByK(k).el.parentNode === $('statBody'));
