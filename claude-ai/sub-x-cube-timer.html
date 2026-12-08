@@ -679,6 +679,8 @@ body.timing .under-panels { visibility: hidden; }
 .dash-table .case-btn { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .dash-tag { font-family: var(--font-display); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 1px 7px; border: 1px solid var(--line); color: var(--muted); }
 .dash-tag.slow { border-color: var(--hold); color: var(--hold); }
+button.dash-tag { background: none; cursor: pointer; line-height: 1.4; }
+button.dash-tag.slow:hover, button.dash-tag.slow:focus-visible { background: color-mix(in srgb, var(--hold) 16%, transparent); }
 .dash-tag.fast { border-color: var(--ready); color: var(--ready); }
 .dash-h3 { margin: 14px 0 8px; font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); }
 .dash-h3 small { text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-weight: 400; margin-left: 6px; }
@@ -3065,7 +3067,9 @@ body.running .hw-pop { display: none; }
     drill = { name: c.name, alg: c.alg, times: db.drillTimes[c.id] || (db.drillTimes[c.id] = []) };
     justSolved = false; renderLastActions();
     newScramble(); setState('idle'); showTime('0.00');
+    if (typeof statShut === 'function' && !$('statSheet').hidden) statShut();   // from a box in Solves & stats: straight to the timer
     location.hash = 'timer';
+    $('scrCard').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });   // the drill's setup moves, from a box further down
   }
 
   // ---------- session panel ----------

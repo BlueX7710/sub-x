@@ -744,6 +744,8 @@ body.timing .under-panels { visibility: hidden; }
 .dash-table .case-btn { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .dash-tag { font-family: var(--font-display); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 1px 7px; border: 1px solid var(--line); color: var(--muted); }
 .dash-tag.slow { border-color: var(--hold); color: var(--hold); }
+button.dash-tag { background: none; cursor: pointer; line-height: 1.4; }
+button.dash-tag.slow:hover, button.dash-tag.slow:focus-visible { background: color-mix(in srgb, var(--hold) 16%, transparent); }
 .dash-tag.fast { border-color: var(--ready); color: var(--ready); }
 .dash-h3 { margin: 14px 0 8px; font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); }
 .dash-h3 small { text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-weight: 400; margin-left: 6px; }
@@ -3655,7 +3657,9 @@ body.running .hw-pop { display: none; }
     drill = { name: c.name, alg: c.alg, step, times: db.drillTimes[c.id] || (db.drillTimes[c.id] = []) };
     justSolved = false; renderLastActions();
     newScramble(); setState('idle'); showTime('0.00');
+    if (typeof statShut === 'function' && !$('statSheet').hidden) statShut();   // from a box in Solves & stats: straight to the timer
     location.hash = 'timer';
+    $('scrCard').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });   // the drill's setup moves, from a box further down
   }
 
   // ---------- session panel ----------
@@ -10233,7 +10237,7 @@ body.running .hw-pop { display: none; }
     const skips = runs.filter(r => dashLL === 'pll' ? r.pllSkip : r.ollSkip).length;
     const mid = rows.length ? rows.reduce((a, r) => a + r.avg, 0) / rows.length : 0;
     $('llSkips').innerHTML = `<span>Cases seen <b>${rows.length} of ${all}</b></span><span>${dashLL.toUpperCase()} skips <b>${skips} in ${runs.length}</b></span>${rows.length ? `<span>Average look <b>${fmt(rows.reduce((a, r) => a + r.look, 0) / rows.length)}</b></span>` : ''}`;
-    $('llTable').querySelector('tbody').innerHTML = rows.length ? rows.slice(0, 8).map(r => `<tr><th scope="row"><button type="button" class="case-btn" data-p3d="${r.c.id}" title="Watch in 3D">${esc(r.c.name)}</button></th><td>${r.seen}</td><td>${fmt(r.avg)}</td><td>${fmt(r.look)}</td><td>${fmt(r.best)}</td><td>${rows.length >= 4 && r.avg > mid * 1.15 ? '<span class="dash-tag slow">Drill</span>' : rows.length >= 4 && r.avg < mid * .85 ? '<span class="dash-tag fast">Strong</span>' : ''}</td></tr>`).join('') +
+    $('llTable').querySelector('tbody').innerHTML = rows.length ? rows.slice(0, 8).map(r => `<tr><th scope="row"><button type="button" class="case-btn" data-p3d="${r.c.id}" title="Watch in 3D">${esc(r.c.name)}</button></th><td>${r.seen}</td><td>${fmt(r.avg)}</td><td>${fmt(r.look)}</td><td>${fmt(r.best)}</td><td>${rows.length >= 4 && r.avg > mid * 1.15 ? `<button type="button" class="dash-tag slow" data-drill="${r.c.id}" aria-label="Drill ${esc(r.c.name)} on the timer" title="Drill it on the timer">Drill</button>` : rows.length >= 4 && r.avg < mid * .85 ? '<span class="dash-tag fast">Strong</span>' : ''}</td></tr>`).join('') +
       (rows.length > 8 ? `<tr><td colspan="6" style="text-align:left;font-family:var(--font-body);color:var(--muted)">Your 8 slowest of ${rows.length}. Tap a case to watch it in 3D.</td></tr>` : '')
       : `<tr><td colspan="6" style="text-align:left;font-family:var(--font-body);color:var(--muted)">No ${dashLL.toUpperCase()} cases from your smart-cube solves yet.</td></tr>`;
   }
