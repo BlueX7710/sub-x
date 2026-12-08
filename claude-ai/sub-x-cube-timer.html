@@ -3061,7 +3061,8 @@ body.running .hw-pop { display: none; }
     if (Array.isArray(db.under)) return db.under.filter((k, i, a) => UNDER.some(u => u[0] === k) && a.indexOf(k) === i);
     return document.body.classList.contains('simple') ? ['best', 'ao5', 'ao12', 'mean'] : ['best', 'ao5', 'ao12', 'ao100', 'mean', 'count'];
   }
-  function pinnedKeys() { return Array.isArray(db.pinned) ? db.pinned.filter(k => typeof k === 'string') : []; }
+  // until you choose, the Session box is pinned: the numbers under the timer are that box (unpin it and they go)
+  function pinnedKeys() { return Array.isArray(db.pinned) ? db.pinned.filter(k => typeof k === 'string') : ['session']; }
   // the numbers a box under the timer already shows, so the tiles leave them out (no number twice under the timer)
   function underCovered(L) {
     if (!pinnedKeys().includes('session')) return [];
@@ -6513,6 +6514,9 @@ body.running .hw-pop { display: none; }
       count: () => tile('Solves', String(L), `<span class="delta">${dnf ? dnf + ' DNF' : 'no DNFs'}</span>`),
     };
     const chosen = underKeys().filter(k => T[k]), cov = underCovered(L), keys = chosen.filter(k => !cov.includes(k)), n = keys.length;
+    // no stats under the timer unless the Session box is pinned there (it and these numbers are one thing), and no
+    // empty row when the pinned box already shows every number you chose
+    box.hidden = !pinnedKeys().includes('session') || !n; if (box.hidden) return;
     box.style.setProperty('--kn3', Math.max(1, Math.min(n, 3))); box.style.setProperty('--kn4', Math.max(1, Math.min(n, 4)));
     box.innerHTML = keys.map(k => T[k]()).join('')
       + `<button type="button" class="kpi-edit${n ? '' : ' only'}" id="kpiEdit" aria-haspopup="dialog">${n || chosen.length ? PEN_SVG + ' Choose stats' : '+ Add stats under the timer'}</button>`;
@@ -6737,7 +6741,8 @@ body.running .hw-pop { display: none; }
   </div>`;
   document.body.append(qp);
   const GRP = {
-    s: { on: underKeys, all: () => UNDER.map(u => u[0]), set: on => { db.under = on; } },
+    // the stats belong to the Session box: adding one while it isn't pinned pins it, so the stat shows under the timer
+    s: { on: underKeys, all: () => UNDER.map(u => u[0]), set: on => { const more = on.some(k => !underKeys().includes(k)); db.under = on; if (more && !pinnedKeys().includes('session')) db.pinned = pinnedKeys().concat('session'); } },
     b: {
       on: () => { const p = pinnedKeys(); return boxKeys().filter(k => p.includes(k)); },
       all: () => boxKeys(),
