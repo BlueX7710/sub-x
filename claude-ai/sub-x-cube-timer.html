@@ -80,6 +80,7 @@
   color-scheme: dark;
 }
 html, body { height: 100%; }
+:root { --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)); }   /* the phone's status bar in the app */
 body {
   background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -805,7 +806,7 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 @media (max-width: 600px) {
   /* one row that scrolls sideways and stays at the top, the current page kept in the middle */
   #learnChips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 14px; padding: 4px 16px; scroll-padding-inline: 16px;
-    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    position: sticky; top: var(--sat); z-index: 5; background: var(--bg); box-shadow: 0 calc(-1 * var(--sat)) 0 var(--bg);   /* below the phone's status bar in the app, with the strip above it filled */
     --fl: 24px; --fr: 24px; mask-image: linear-gradient(90deg, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
   #learnChips .chip-label { display: none; }
   #view-learn * { scroll-margin-top: 56px; }
@@ -1287,7 +1288,7 @@ body.racing { overflow: hidden; }
   :root .top > .tabs > a svg { display: block; box-sizing: border-box; width: 60px; height: 32px; padding: 5px 18px; border-radius: 999px; transition: background-color .2s, color .2s; }
   :root .top > .tabs > a[aria-current="page"] { color: var(--ink); background: none; box-shadow: none; }
   :root .top > .tabs > a[aria-current="page"] svg { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
-  body { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  body { height: auto; min-height: 100%; padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }   /* a body fixed to the screen height let long pages end under the bottom bar */
   .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
   body.timing .top > .tabs { opacity: 0; pointer-events: none; }
 }

@@ -2,7 +2,7 @@
 
 **Prices now: see "Regional prices (5 Dec 2026)" below (US $7.49 / $79.99, Indonesia Rp50,000). The $2.99 figures in the older notes here are out of date.** 26 Nov 2026 notes: $2.99 a month or $31.99 a year, plus discount codes. Yearly is 10% off twelve months ($35.88 → $32.29,
 rounded down to $31.99), and the paywall has a "Have a code?" box for the monthly plan. Nothing about this turns payments on: the website still has no key, and every Pro feature stays
-free until `PRO_OPEN_UNTIL` (31 Jan 2027).
+free until `PRO_OPEN_UNTIL` (1 Jan 2027; a card trial follows once Paddle live and Play 1.9 are up).
 
 - **The codes** are in `PROMO` in `docs/index.html`: `{ CODE: { off: percent, months: how many, offer: Play offer id } }`.
   Now: `CUBE20` = 20% off the first 3 months ($2.39, then $2.99). Typing a code shows the lower price on the paywall.
@@ -32,7 +32,7 @@ Owner steps, in order:
    unlocks, cancel, Restore purchases.
 5. **Play:** upload the version code 12 bundle to the closed test; once 12 testers have been opted in for 14 days,
    release to production. Change the Data safety account-deletion link to https://subxcubing.com/privacy#delete-account.
-6. **Pick the end of the free period:** `PRO_OPEN_UNTIL` is 31 Jan 2027 (every Pro feature free for everyone until then).
+6. **Pick the end of the free period:** `PRO_OPEN_UNTIL` is 1 Jan 2027 (every Pro feature free for everyone until then).
 
 ## What's free and what's Pro
 
