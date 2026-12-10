@@ -2926,8 +2926,11 @@ body.running .hw-pop { display: none; }
     if (v === 'learn') renderLearn();
   }
   // a shared scramble arrives as #timer?e=333&s=R%20U...
+  // A short share link, subxcubing.com/s/<id>: Vercel serves the page there, and it becomes #s=<id>
+  { const m = location.pathname.match(/^\/s\/([A-Za-z0-9]{7})\/?$/); if (m) try { history.replaceState(null, '', '/#s=' + m[1]); } catch (e) {} }
   function readHash() {
     let [v, q] = location.hash.slice(1).split('?');
+    if (/^s=[A-Za-z0-9]{7}$/.test(v || '')) { openShortLink(v.slice(2)); try { history.replaceState(null, '', '#timer'); } catch (e) {} v = 'timer'; }
     if (/^c=/.test(v || '')) { const P = unpackLink(v.slice(2)); v = 'timer'; q = P ? P.toString() : ''; }   // a short share link
     if (q) {
       const P = new URLSearchParams(q), ev = P.get('e'), scr = (P.get('s') || '').trim().slice(0, 400);
@@ -3032,6 +3035,9 @@ body.running .hw-pop { display: none; }
       return P;
     } catch (e) { return null; }
   }
+  // This page has no Firebase, so a shared solve uses the packed #c= link (the website and app save short /s/ links)
+  async function shortLink(code) { return `${SHARE_BASE}#c=${code}`; }
+  function openShortLink(id) { toast('Open this link on subxcubing.com to see the shared solve.'); }
   async function shareScramble() {
     const url = `${SHARE_BASE}#c=${packLink({ e: EV(), s: scramble })}`;
     const text = `Race me on this ${EVENTS[EV()].name} scramble in Sub-X: ${scramble}`;
@@ -3048,7 +3054,8 @@ body.running .hw-pop { display: none; }
   let shareFor = null;
   function solveLink(s, withMoves) {
     const ev = EV(), rp = withMoves && EVENTS[ev] && EVENTS[ev].n === 3 && yourMoves(s) ? replayOf(s) : null, mv = !!(rp && rp.alg);
-    return { url: `${SHARE_BASE}#c=${packLink({ e: ev, s: s.scr, f: fmtSolve(s), m: mv ? rp.alg : '', times: mv ? rp.times : null })}`, moves: mv };
+    const code = packLink({ e: ev, s: s.scr, f: fmtSolve(s), m: mv ? rp.alg : '', times: mv ? rp.times : null });
+    return { url: `${SHARE_BASE}#c=${code}`, code, moves: mv };
   }
   const liveVideo = () => !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream;
   const fastVideo = () => !!(window.VideoEncoder && window.VideoFrame);
@@ -3066,14 +3073,14 @@ body.running .hw-pop { display: none; }
   }
   function shareShut() { if (vidJob) { vidJob.cancel = true; vidJob = null; } if ($('shareSheet').hidden) return; $('shareSheet').hidden = true; dlgClose($('shareSheet')); }
   $('shareClose').addEventListener('click', shareShut);
-  $('shareSheet').addEventListener('click', e => {
+  $('shareSheet').addEventListener('click', async e => {
     if (e.target === e.currentTarget) { shareShut(); return; }
     if (e.target.closest('#vidCancel')) { shareShut(); return; }
     if (e.target.closest('#vidShare')) { const f = vidJob && vidJob.file, s2 = vidJob && vidJob.s; shareShut(); if (f) shareOut({ title: 'Sub-X', text: `My ${fmtSolve(s2)} ${EVENTS[EV()].name} solve, made with Sub-X: ${SHARE_BASE}`, file: f }); return; }
     const b = e.target.closest('[data-shareopt]'), s = shareFor; if (!b || !s) return;
     const k = b.dataset.shareopt, name = EVENTS[EV()].name; shareShut();
     if (k === 'video') { solveVideo(s); return; }
-    const L = solveLink(s, k === 'watch');
+    const L = solveLink(s, k === 'watch'); L.url = await shortLink(L.code);
     const text = k === 'watch' ? `My ${fmtSolve(s)} ${name} solve in Sub-X. Watch it in 3D:` : `I did this ${name} scramble in ${fmtSolve(s)} on Sub-X. Can you beat it?`;
     shareOut({ title: 'Sub-X', text, url: L.url, done: k === 'watch' ? 'Link copied. Whoever opens it can watch your solve in 3D.' : 'Link copied. Whoever opens it gets this scramble and your time to beat.' });
   });

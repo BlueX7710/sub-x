@@ -50,6 +50,18 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Short share links: anyone (signed in or not) adds one and opens one by its 7-letter name; nobody lists, changes
+    // or deletes them. Each is a small packed solve (packLink in docs/index.html), at most 4,000 characters.
+    match /s/{id} {
+      allow get: if id.matches('^[A-Za-z0-9]{7}$');
+      allow list: if false;
+      allow create: if id.matches('^[A-Za-z0-9]{7}$')
+        && request.resource.data.keys().hasOnly(['c', 'at'])
+        && request.resource.data.c is string && request.resource.data.c.size() > 0 && request.resource.data.c.size() <= 4000
+        && request.resource.data.at is int;
+      allow update, delete: if false;
+    }
+
     // everything else: closed
     match /{path=**} {
       allow read, write: if false;

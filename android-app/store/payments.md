@@ -1,6 +1,6 @@
 # Sub-X Pro: setting up payments
 
-**Prices now: see "Regional prices (5 Dec 2026)" below (US $7.49 / $79.99, Indonesia Rp50,000). The $2.99 figures in the older notes here are out of date.** 26 Nov 2026 notes: $2.99 a month or $31.99 a year, plus discount codes. Yearly is 10% off twelve months ($35.88 → $32.29,
+**Prices now (10 Dec 2026): US $4.99 / $53.99, euro €4.99 / €53.99, UK £3.99, Canada C$6.99, Australia A$7.49, New Zealand NZ$8.49, Singapore S$6.48; no country above about $4.99. Everything cheaper is unchanged from "Regional prices (5 Dec 2026)" below (Indonesia Rp50,000). Paddle and Play Console still need these new prices set (the $7.49 figures below are the old ones). The $2.99 figures in the older notes here are out of date.** 26 Nov 2026 notes: $2.99 a month or $31.99 a year, plus discount codes. Yearly is 10% off twelve months ($35.88 → $32.29,
 rounded down to $31.99), and the paywall has a "Have a code?" box for the monthly plan. Nothing about this turns payments on: the website still has no key, and every Pro feature stays
 free until `PRO_OPEN_UNTIL` (1 Jan 2027; a card trial follows once Paddle live and Play 1.9 are up).
 

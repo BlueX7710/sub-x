@@ -2277,7 +2277,7 @@ body.running .hw-pop { display: none; }
         <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M30 10 50 21v24L30 56 10 45V21z"></path><path d="M10 21l20 11 20-11M30 32v24"></path><path d="M17 24.8v24M23.5 28.4v24M36.5 28.4v24M43 24.8v24" stroke-opacity="0.55"></path><path class="pw-bolt" d="M53 3l-7 12h6l-3 10 10-14h-6z"></path></svg>
         <h3>PRO</h3>
         <ul id="pwProList"></ul>
-        <p class="pw-price"><span>$</span><b id="pwProPrice">7.49</b><i id="pwProPer">/month</i></p>
+        <p class="pw-price"><span>$</span><b id="pwProPrice">4.99</b><i id="pwProPer">/month</i></p>
         <p class="pw-note" id="pwProNote"></p>
         <p class="pw-trial" id="pwTrial"></p>
         <label class="pw-age" id="pwAgeRow" hidden><input type="checkbox" id="pwAge"> <span>I'm 18 or older, or my parent or guardian agrees to this purchase.</span></label>
@@ -2558,22 +2558,22 @@ body.running .hw-pop { display: none; }
   // Payments go through RevenueCat (see "Pro payments" further down): Google Play Billing in the Play app, a Paddle
   // checkout on the website (card, PayPal, Apple Pay). The locks come on (PRO_LIVE) once a store key is filled in; until then everything is free.
   // Before that, ?protest=1 gives a testing switch on the Account page, and Go Pro turns on a pretend Pro on that device.
-  // Prices: US $7.49 a month or $79.99 a year (about 10% off 12 months; other countries in REGION_PRICES), with a free week, set in Google
+  // Prices: US $4.99 a month or $53.99 a year (about 10% off 12 months; other countries in REGION_PRICES), with a free week, set in Google
   // Play Console and RevenueCat. Discount codes for the monthly plan are in PROMO ("Have a code?"). The store's own
   // prices (in the buyer's currency) are shown once they load, these are only the fallback.
   // Live, Pro comes from the store and is never read from saved data, so a backup, a restore or a sync can't turn it on.
   let PRO_LIVE = false;
-  const PRICE_M = 7.49, PRICE_Y = 79.99, PRO_SAVE = Math.floor((1 - PRICE_Y / (PRICE_M * 12)) * 100);
+  const PRICE_M = 4.99, PRICE_Y = 53.99, PRO_SAVE = Math.floor((1 - PRICE_Y / (PRICE_M * 12)) * 100);
   // Regional prices (5 Dec 2026), shaped like Netflix's: Indonesia is Rp50,000 a month, and every other country pays
   // what Netflix charges there compared with Indonesia (the US about 2.5 times as much), as a round local price.
   // Yearly is about 10% off twelve months. Set per country in Play Console (Monetize, Subscriptions, pro, each base
   // plan, prices) and as Paddle price overrides (android-app/store/payments.md). Once the store's prices load they're
   // used instead; until then the paywall shows these by the device's region. [currency, monthly, yearly]; anywhere
-  // not listed pays US dollars.
+  // not listed pays US dollars. 10 Dec 2026: capped at US $4.99 / €4.99 a month; no country pays more than about $4.99.
   const REGION_PRICES = {
-    US: ['USD', 7.49, 79.99], GB: ['GBP', 5.49, 58.99], CA: ['CAD', 7.99, 85.99], AU: ['AUD', 8.49, 89.99], NZ: ['NZD', 9.49, 99.99],
-    DE: ['EUR', 5.99, 63.99], FR: ['EUR', 5.99, 63.99], ES: ['EUR', 5.99, 63.99], IT: ['EUR', 5.99, 63.99], NL: ['EUR', 5.99, 63.99],
-    PL: ['PLN', 19.99, 214.99], JP: ['JPY', 680, 7300], KR: ['KRW', 5900, 63000], SG: ['SGD', 8.48, 89.98], HK: ['HKD', 38, 408],
+    US: ['USD', 4.99, 53.99], GB: ['GBP', 3.99, 42.99], CA: ['CAD', 6.99, 74.99], AU: ['AUD', 7.49, 79.99], NZ: ['NZD', 8.49, 89.99],
+    DE: ['EUR', 4.99, 53.99], FR: ['EUR', 4.99, 53.99], ES: ['EUR', 4.99, 53.99], IT: ['EUR', 4.99, 53.99], NL: ['EUR', 4.99, 53.99],
+    PL: ['PLN', 19.99, 214.99], JP: ['JPY', 680, 7300], KR: ['KRW', 5900, 63000], SG: ['SGD', 6.48, 69.98], HK: ['HKD', 38, 408],
     CN: ['CNY', 32, 338], TW: ['TWD', 170, 1790], MY: ['MYR', 22.9, 245.9], TH: ['THB', 179, 1890], ID: ['IDR', 50000, 539000],
     PH: ['PHP', 229, 2450], VN: ['VND', 95000, 1019000], IN: ['INR', 219, 2349], PK: ['PKR', 469, 4999], BR: ['BRL', 17.9, 189.9],
     MX: ['MXN', 99, 1049], AR: ['USD', 2.99, 31.99], CO: ['COP', 15900, 169900], CL: ['CLP', 4190, 44900], PE: ['PEN', 14.9, 159.9],
@@ -3507,8 +3507,11 @@ body.running .hw-pop { display: none; }
     if (v === 'timer' && typeof SM !== 'undefined' && SM.T && SM.T.done) { smartShow(); smartReadyGo(); }   // scrambled before you went
   }
   // a shared scramble arrives as #timer?e=333&s=R%20U...
+  // A short share link, subxcubing.com/s/<id>: Vercel serves the page there, and it becomes #s=<id>
+  { const m = location.pathname.match(/^\/s\/([A-Za-z0-9]{7})\/?$/); if (m) try { history.replaceState(null, '', '/#s=' + m[1]); } catch (e) {} }
   function readHash() {
     let [v, q] = location.hash.slice(1).split('?');
+    if (/^s=[A-Za-z0-9]{7}$/.test(v || '')) { openShortLink(v.slice(2)); try { history.replaceState(null, '', '#timer'); } catch (e) {} v = 'timer'; }
     if (/^c=/.test(v || '')) { const P = unpackLink(v.slice(2)); v = 'timer'; q = P ? P.toString() : ''; }   // a short share link
     if (q) {
       const P = new URLSearchParams(q), ev = P.get('e'), scr = (P.get('s') || '').trim().slice(0, 400);
@@ -3618,6 +3621,25 @@ body.running .hw-pop { display: none; }
       return P;
     } catch (e) { return null; }
   }
+  // Really short links for a shared solve: the packed code is saved in Firestore as s/<7 letters> (anyone can read
+  // one by its name and add a new one, never change or list them: server/firestore.rules) and the link is
+  // subxcubing.com/s/<id>. Offline, or if saving takes over 4 s, the share uses the packed #c= link instead.
+  async function shortLink(code) {
+    const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(7));
+    const id = Array.from(r, x => ABC[x % ABC.length]).join('');
+    try {
+      const save = (async () => { const { fs, D } = await fbLoad(); await fs.setDoc(fs.doc(D, 's', id), { c: code, at: Date.now() }); })();
+      await Promise.race([save, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))]);
+      return `${SHARE_BASE}s/${id}`;
+    } catch (e) { return `${SHARE_BASE}#c=${code}`; }
+  }
+  async function openShortLink(id) {
+    try {
+      const { fs, D } = await fbLoad(), d = await fs.getDoc(fs.doc(D, 's', id));
+      if (d.exists() && typeof d.data().c === 'string') { location.hash = '#c=' + d.data().c; return; }
+      toast("This shared link wasn't found. It may have been mistyped.");
+    } catch (e) { toast("Couldn't open the shared solve. Check your connection and try the link again."); }
+  }
   async function shareScramble() {
     const url = `${SHARE_BASE}#c=${packLink({ e: EV(), s: scramble })}`;
     const text = `Race me on this ${EVENTS[EV()].name} scramble in Sub-X: ${scramble}`;
@@ -3634,7 +3656,8 @@ body.running .hw-pop { display: none; }
   let shareFor = null;
   function solveLink(s, withMoves) {
     const ev = EV(), rp = withMoves && EVENTS[ev] && EVENTS[ev].n === 3 && yourMoves(s) ? replayOf(s) : null, mv = !!(rp && rp.alg);
-    return { url: `${SHARE_BASE}#c=${packLink({ e: ev, s: s.scr, f: fmtSolve(s), m: mv ? rp.alg : '', times: mv ? rp.times : null })}`, moves: mv };
+    const code = packLink({ e: ev, s: s.scr, f: fmtSolve(s), m: mv ? rp.alg : '', times: mv ? rp.times : null });
+    return { url: `${SHARE_BASE}#c=${code}`, code, moves: mv };
   }
   const liveVideo = () => !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream;
   const fastVideo = () => !!(window.VideoEncoder && window.VideoFrame);
@@ -3652,14 +3675,14 @@ body.running .hw-pop { display: none; }
   }
   function shareShut() { if (vidJob) { vidJob.cancel = true; vidJob = null; } if ($('shareSheet').hidden) return; $('shareSheet').hidden = true; dlgClose($('shareSheet')); }
   $('shareClose').addEventListener('click', shareShut);
-  $('shareSheet').addEventListener('click', e => {
+  $('shareSheet').addEventListener('click', async e => {
     if (e.target === e.currentTarget) { shareShut(); return; }
     if (e.target.closest('#vidCancel')) { shareShut(); return; }
     if (e.target.closest('#vidShare')) { const f = vidJob && vidJob.file, s2 = vidJob && vidJob.s; shareShut(); if (f) shareOut({ title: 'Sub-X', text: `My ${fmtSolve(s2)} ${EVENTS[EV()].name} solve, made with Sub-X: ${SHARE_BASE}`, file: f }); return; }
     const b = e.target.closest('[data-shareopt]'), s = shareFor; if (!b || !s) return;
     const k = b.dataset.shareopt, name = EVENTS[EV()].name; shareShut();
     if (k === 'video') { solveVideo(s); return; }
-    const L = solveLink(s, k === 'watch');
+    const L = solveLink(s, k === 'watch'); L.url = await shortLink(L.code);
     const text = k === 'watch' ? `My ${fmtSolve(s)} ${name} solve in Sub-X. Watch it in 3D:` : `I did this ${name} scramble in ${fmtSolve(s)} on Sub-X. Can you beat it?`;
     shareOut({ title: 'Sub-X', text, url: L.url, done: k === 'watch' ? 'Link copied. Whoever opens it can watch your solve in 3D.' : 'Link copied. Whoever opens it gets this scramble and your time to beat.' });
   });
@@ -8025,7 +8048,7 @@ body.running .hw-pop { display: none; }
   // the app then shows what the link points to, like a shared solve, instead of just its home page
   if (NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
     const AppP = window.Capacitor.Plugins.App;
-    const openLink = url => { try { const h = new URL(url).hash; if (h && h.length > 1 && h !== location.hash) location.hash = h; } catch (e) {} };
+    const openLink = url => { try { const U = new URL(url), m = U.pathname.match(/^\/s\/([A-Za-z0-9]{7})\/?$/), h = m ? '#s=' + m[1] : U.hash; if (h && h.length > 1 && h !== location.hash) location.hash = h; } catch (e) {} };
     try { AppP.addListener('appUrlOpen', e => e && e.url && openLink(e.url)); } catch (e) {}
     try { AppP.getLaunchUrl().then(r => r && r.url && openLink(r.url)).catch(() => {}); } catch (e) {}
   }
