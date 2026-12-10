@@ -9422,6 +9422,9 @@ body.running .hw-pop { display: none; }
     $('delGo').textContent = SY.delBusy ? 'Deleting…' : SY.delSure ? 'Tap again to delete for good' : 'Delete my account';
   }
   function delShut() { if ($('delSheet').hidden || SY.delBusy) return; SY.delSure = false; $('delSheet').hidden = true; dlgClose($('delSheet')); }
+  // A time limit for calls to outside servers, so a frozen server can't leave a button spinning forever
+  const waitMax = ms => { try { return AbortSignal.timeout(ms); } catch (e) { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; } };
+  const slowMsg = e => e && (e.name === 'TimeoutError' || e.name === 'AbortError') ? 'the server took too long, try again' : String((e && e.message) || e);
   async function delAccount() {
     if (!SY.user || !SY.fb || SY.delBusy) return;
     if (!SY.delSure) { SY.delSure = true; delDraw(); return; }   // two taps, so it can't happen by accident
@@ -9429,7 +9432,7 @@ body.running .hw-pop { display: none; }
     const { fs, D, auth, A } = SY.fb, uid = SY.user.uid, ref = (...p) => fs.doc(D, 'users', uid, ...p);
     try {
       if (PAY.cancelUrl) {
-        const r = await fetch(PAY.cancelUrl.replace(/\/cancel$/, '/delete'), { method: 'POST', headers: { Authorization: 'Bearer ' + await SY.user.getIdToken() } });
+        const r = await fetch(PAY.cancelUrl.replace(/\/cancel$/, '/delete'), { method: 'POST', headers: { Authorization: 'Bearer ' + await SY.user.getIdToken() }, signal: waitMax(15000) }).catch(e => { throw new Error(slowMsg(e)); });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.ok) throw new Error(j.message || 'the server said ' + r.status);
       }
@@ -9846,7 +9849,7 @@ body.running .hw-pop { display: none; }
     PRO.busy = true; subDraw();
     try {
       const token = proTest ? proTest.idToken : await SY.user.getIdToken();
-      const r = await fetch(PAY.cancelUrl, { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+      const r = await fetch(PAY.cancelUrl, { method: 'POST', headers: { Authorization: 'Bearer ' + token }, signal: waitMax(15000) }).catch(e => { throw new Error(slowMsg(e)); });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.message || 'the server said ' + r.status);
       PRO.st = Object.assign({}, PRO.st, { renew: false, trial: false }); proSave();
@@ -10277,7 +10280,7 @@ body.running .hw-pop { display: none; }
         const faces = document.getElementById('fontFaces');
         if (faces) {
           const urls = [...new Set([...faces.textContent.matchAll(/url\((fonts\/[^)]+)\)/g)].map(m => m[1]))];
-          const got = await Promise.all(urls.map(u => fetch(u).then(r => r.ok, () => false)));
+          const got = await Promise.all(urls.map(u => fetch(u, { signal: waitMax(20000) }).then(r => r.ok, () => false)));
           if (got.includes(false)) return;   // try again on the next visit
         }
         if (smartOk()) SM.lib = SM.lib || await import(GAN_URL);
@@ -10288,7 +10291,7 @@ body.running .hw-pop { display: none; }
     // A page left open in the background doesn't reload by itself, so coming back asks the site whether it has
     // changed (its ETag does with each push). After 5 minutes away on an idle timer it reloads; otherwise it offers to.
     let pageTag = null, hiddenAt = 0;
-    const siteTag = async () => { try { return (await fetch(location.pathname, { method: 'HEAD', cache: 'no-cache' })).headers.get('etag'); } catch (e) { return null; } };
+    const siteTag = async () => { try { return (await fetch(location.pathname, { method: 'HEAD', cache: 'no-cache', signal: waitMax(8000) })).headers.get('etag'); } catch (e) { return null; } };
     siteTag().then(t => { pageTag = t; });
     document.addEventListener('visibilitychange', async () => {
       if (document.visibilityState !== 'visible') { hiddenAt = Date.now(); return; }

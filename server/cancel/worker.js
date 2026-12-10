@@ -12,14 +12,17 @@
 // Setup steps: server/cancel/README.md.
 
 const PROJECT = 'sub-x-feb6b';   // the Firebase project Sub-X signs in with
-const ALLOWED = ['https://bluex7710.github.io', 'http://localhost:5301'];   // the website and the app (it loads the website)
+const ALLOWED = ['https://subxcubing.com', 'https://bluex7710.github.io', 'http://localhost:5301'];   // the website and the app (it loads the website)
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const RC = 'https://api.revenuecat.com/v1';
+// Every call out has a 10-second limit, so a slow Google or RevenueCat can't hold the request open (the page waits 15 s)
+const call = (url, opts = {}) => fetch(url, { ...opts, signal: AbortSignal.timeout(10000) })
+  .catch(e => { throw new Error(e && e.name === 'TimeoutError' ? 'the store took too long to answer, try again' : String((e && e.message) || e)); });
 
 let keys = null, keysUntil = 0;
 async function googleKeys() {
   if (keys && Date.now() < keysUntil) return keys;
-  const r = await fetch(JWKS);
+  const r = await call(JWKS);
   if (!r.ok) throw new Error('could not load Google keys');
   const age = /max-age=(\d+)/.exec(r.headers.get('cache-control') || '');
   keys = (await r.json()).keys; keysUntil = Date.now() + (age ? +age[1] * 1000 : 3600e3);
@@ -47,7 +50,7 @@ async function verify(token) {
 async function cancelFor(uid, env) {
   const auth = { Authorization: 'Bearer ' + env.RC_SECRET, 'Content-Type': 'application/json' };
   const who = encodeURIComponent(uid);
-  const r = await fetch(`${RC}/subscribers/${who}`, { headers: auth });
+  const r = await call(`${RC}/subscribers/${who}`, { headers: auth });
   if (!r.ok) throw new Error('could not read the subscription (' + r.status + ')');
   const subs = ((await r.json()).subscriber || {}).subscriptions || {}, now = Date.now();
   // the Play subscription that is still on and still renewing
@@ -58,7 +61,7 @@ async function cancelFor(uid, env) {
     if (any) return { status: 200, body: { ok: true, already: true, until: any.expires_date } };
     return { status: 404, body: { error: 'none', message: 'No subscription to cancel on this account.' } };
   }
-  const c = await fetch(`${RC}/subscribers/${who}/subscriptions/${encodeURIComponent(s.store_transaction_id)}/cancel`, { method: 'POST', headers: auth });
+  const c = await call(`${RC}/subscribers/${who}/subscriptions/${encodeURIComponent(s.store_transaction_id)}/cancel`, { method: 'POST', headers: auth });
   if (!c.ok) throw new Error('the store refused (' + c.status + ')');
   return { status: 200, body: { ok: true, until: s.expires_date } };
 }
@@ -66,7 +69,7 @@ async function cancelFor(uid, env) {
 async function deleteFor(uid, env) {
   const auth = { Authorization: 'Bearer ' + env.RC_SECRET, 'Content-Type': 'application/json' };
   const who = encodeURIComponent(uid);
-  const r = await fetch(`${RC}/subscribers/${who}`, { headers: auth });
+  const r = await call(`${RC}/subscribers/${who}`, { headers: auth });
   if (r.ok) {
     const subs = ((await r.json()).subscriber || {}).subscriptions || {}, now = Date.now();
     const web = Object.values(subs).find(x => x.store !== 'play_store' && x.store !== 'promotional' && Date.parse(x.expires_date) > now && !x.unsubscribe_detected_at);
@@ -74,7 +77,7 @@ async function deleteFor(uid, env) {
     const c = await cancelFor(uid, env);   // a renewing Play subscription stops; none is fine
     if (c.status >= 500) return c;
   } else if (r.status !== 404) throw new Error('could not read the subscription (' + r.status + ')');
-  const d = await fetch(`${RC}/subscribers/${who}`, { method: 'DELETE', headers: auth });
+  const d = await call(`${RC}/subscribers/${who}`, { method: 'DELETE', headers: auth });
   if (!d.ok && d.status !== 404) throw new Error('could not delete the subscription record (' + d.status + ')');
   return { status: 200, body: { ok: true } };
 }
