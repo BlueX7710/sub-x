@@ -1,0 +1,16 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.subx.cubetimer",
+      "sha256_cert_fingerprints": [
+        "3F:6A:47:51:0C:CF:9B:28:24:C7:EC:AA:36:D5:B7:7F:50:C6:AE:05:72:4D:4E:AC:12:60:76:BD:4E:C8:3C:26",
+        "57:5F:9C:63:D6:CF:22:88:9F:9B:75:0A:2C:38:32:B2:DF:AF:A7:70:28:0F:E0:29:9C:16:1F:50:09:3A:B9:09",
+        "2C:39:34:37:45:F8:EA:4A:92:90:FB:29:32:89:4D:F7:9A:98:A2:A2:90:BD:3F:E5:1B:39:FE:62:1A:94:E7:F2",
+        "98:61:7B:63:A8:81:DF:8C:40:56:CC:F7:24:7F:F5:F7:B2:33:F3:21:6B:1B:E6:FE:E7:29:34:03:99:13:F1:E3",
+        "D2:4C:25:1F:76:AF:94:66:AE:4F:18:94:DB:3F:40:D5:5B:41:69:B3:A2:82:3E:AC:3C:CF:A0:BB:FB:58:91:36"
+      ]
+    }
+  }
+]

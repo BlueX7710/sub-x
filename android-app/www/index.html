@@ -1001,7 +1001,10 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 .share-opt b { font-family: var(--font-display); font-size: 18px; letter-spacing: .02em; }
 .share-opt span { color: var(--muted); font-size: 14px; }
 @media (hover: hover) { .share-opt:hover { border-color: var(--accent); } }
-.p3d.recording .p3d-ctl, .p3d.recording .p3d-x { opacity: .4; pointer-events: none; }
+.p3d.recording .p3d-ctl { opacity: .4; pointer-events: none; }
+.vid-msg { margin: 0 0 10px; color: var(--ink); }
+.vid-bar { height: 8px; border-radius: 4px; background: var(--sunk); overflow: hidden; margin-bottom: 14px; }
+.vid-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 .plan-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 30px; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .plan-prog { display: flex; align-items: center; gap: 10px; }
 .plan-prog .plan-bar { flex: 1; }
@@ -3072,7 +3075,7 @@ body.running .hw-pop { display: none; }
     cancelAnimationFrame(P3.raf); P3.raf = requestAnimationFrame(p3dTick);
     dlgOpen($('p3d'), $('p3dPlay'));
   }
-  function closePlayer() { if (P3.rec) { if (P3.rec.busy) return; } $('p3d').hidden = true; P3.open = false; P3.playing = false; P3.anim = null; cancelAnimationFrame(P3.raf); dlgClose($('p3d')); }
+  function closePlayer() { if (P3.rec) { const R = P3.rec; R.cancel = true; R.busy = false; if (R.rec.state === 'recording') R.rec.stop(); } $('p3d').hidden = true; P3.open = false; P3.playing = false; P3.anim = null; cancelAnimationFrame(P3.raf); dlgClose($('p3d')); }
   function p3dSize() { const cv = $('p3dCanvas'), d = window.devicePixelRatio || 1, w = cv.clientWidth || 360; cv.width = cv.height = Math.round(w * d); }
   function p3dStep(dir) {
     if (P3.anim) return;
@@ -3505,7 +3508,8 @@ body.running .hw-pop { display: none; }
   }
   // a shared scramble arrives as #timer?e=333&s=R%20U...
   function readHash() {
-    const [v, q] = location.hash.slice(1).split('?');
+    let [v, q] = location.hash.slice(1).split('?');
+    if (/^c=/.test(v || '')) { const P = unpackLink(v.slice(2)); v = 'timer'; q = P ? P.toString() : ''; }   // a short share link
     if (q) {
       const P = new URLSearchParams(q), ev = P.get('e'), scr = (P.get('s') || '').trim().slice(0, 400);
       if (P.get('move')) { try { history.replaceState(null, '', '#timer'); } catch (e) {} setTimeout(() => receiveMove(P.get('move')), 0); }
@@ -3582,8 +3586,40 @@ body.running .hw-pop { display: none; }
   const today = () => { const d = new Date(), p2 = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
   const dailyDone = () => db.solves[db.event].filter(s => s.daily === today());
   const SHARE_BASE = 'https://subxcubing.com/';
+  // Short share links: #c=<code>, where the code is the event, the time, the scramble and the moves packed into
+  // bytes (one byte a move, the gaps between moves in hundredths, mostly one byte each), written as base64url.
+  // It unpacks to the same e, s, f, m, mt the long links carry, so both kinds still open.
+  const LINK_TOK = (() => { const out = []; for (const b of ['U', 'D', 'L', 'R', 'F', 'B', 'Uw', 'Dw', 'Lw', 'Rw', 'Fw', 'Bw', 'u', 'd', 'l', 'r', 'f', 'b', 'M', 'E', 'S', 'x', 'y', 'z']) for (const x of ['', "'", '2', "2'"]) out.push(b + x); return out; })();
+  function packLink({ e, s, f = '', m = '', times = null }) {
+    const B = [], te = new TextEncoder();
+    const vi = n => { n = Math.max(0, Math.floor(n)); while (n > 127) { B.push((n & 127) | 128); n = Math.floor(n / 128); } B.push(n); };
+    const st = x => { const b = te.encode(x); vi(b.length); B.push(...b); };
+    const toks = x => { const tk = Cube.tokens(x), ix = tk.map(k => LINK_TOK.indexOf(k)); return ix.every(i => i >= 0) ? ix : null; };
+    const sc = toks(s), mv = m ? toks(m) : null, tm = mv && times && times.length === mv.length;
+    B.push((sc ? 1 : 0) | (mv ? 2 : 0) | (tm ? 4 : 0));
+    st(e); st(f);
+    if (sc) { vi(sc.length); B.push(...sc); } else st(s);
+    if (mv) { vi(mv.length); B.push(...mv); }
+    if (tm) times.forEach((x, k) => vi(Math.round((x - (k ? times[k - 1] : 0)) / 10)));
+    let bin = ''; for (const x of B) bin += String.fromCharCode(x);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unpackLink(code) {
+    try {
+      const bin = atob(code.replace(/-/g, '+').replace(/_/g, '/')), B = Uint8Array.from(bin, ch => ch.charCodeAt(0)), td = new TextDecoder();
+      let i = 0;
+      const vi = () => { let n = 0, mul = 1, b; do { if (i >= B.length) throw 0; b = B[i++]; n += (b & 127) * mul; mul *= 128; } while (b & 128); return n; };
+      const st = () => { const n = vi(); if (i + n > B.length) throw 0; const x = td.decode(B.subarray(i, i + n)); i += n; return x; };
+      const toks = () => { const n = vi(); if (n > 1000 || i + n > B.length) throw 0; const x = Array.from(B.subarray(i, i + n), k => LINK_TOK[k]); i += n; if (x.some(k => !k)) throw 0; return x.join(' '); };
+      const fl = B[i++], P = new URLSearchParams();
+      P.set('e', st()); const f = st(); if (f) P.set('f', f);
+      P.set('s', fl & 1 ? toks() : st());
+      if (fl & 2) { const m = toks(); P.set('m', m); if (fl & 4) { const n = Cube.tokens(m).length, g = []; for (let k = 0; k < n; k++) g.push((vi() * 10).toString(36)); P.set('mt', g.join('.')); } }
+      return P;
+    } catch (e) { return null; }
+  }
   async function shareScramble() {
-    const url = `${SHARE_BASE}#timer?e=${encodeURIComponent(EV())}&s=${encodeURIComponent(scramble)}`;
+    const url = `${SHARE_BASE}#c=${packLink({ e: EV(), s: scramble })}`;
     const text = `Race me on this ${EVENTS[EV()].name} scramble in Sub-X: ${scramble}`;
     try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Sub-X scramble', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(text + '\n' + url); toast('Link copied. Send it to a friend: they get this scramble.'); }
@@ -3597,28 +3633,29 @@ body.running .hw-pop { display: none; }
   // On Android (app or browser) each goes out through the phone's share menu: WhatsApp, Instagram and the rest.
   let shareFor = null;
   function solveLink(s, withMoves) {
-    const ev = EV(), P = new URLSearchParams({ e: ev, s: s.scr, f: fmtSolve(s) });
-    const rp = withMoves && EVENTS[ev] && EVENTS[ev].n === 3 && yourMoves(s) ? replayOf(s) : null;
-    if (rp && rp.alg) {
-      P.set('m', rp.alg);
-      if (rp.times && rp.times.length) P.set('mt', rp.times.map((t, k) => Math.max(0, Math.round(t - (k ? rp.times[k - 1] : 0))).toString(36)).join('.'));
-    }
-    return { url: `${SHARE_BASE}#timer?${P.toString().replace(/\+/g, '%20')}`, moves: !!(rp && rp.alg) };
+    const ev = EV(), rp = withMoves && EVENTS[ev] && EVENTS[ev].n === 3 && yourMoves(s) ? replayOf(s) : null, mv = !!(rp && rp.alg);
+    return { url: `${SHARE_BASE}#c=${packLink({ e: ev, s: s.scr, f: fmtSolve(s), m: mv ? rp.alg : '', times: mv ? rp.times : null })}`, moves: mv };
   }
-  const canVideo = s => EVENTS[EV()] && EVENTS[EV()].n === 3 && !!(s.mv && s.mt && s.mt.length) && !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream;
+  const liveVideo = () => !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream;
+  const fastVideo = () => !!(window.VideoEncoder && window.VideoFrame);
+  const canVideo = s => EVENTS[EV()] && EVENTS[EV()].n === 3 && !!(s.mv && s.mt && s.mt.length) && (liveVideo() || fastVideo());
+  let vidJob = null;
   function shareSolve(s) {
     shareFor = s;
     const watch = EVENTS[EV()] && EVENTS[EV()].n === 3 && !!yourMoves(s), opts = [];
     if (canVideo(s)) opts.push(['video', 'Video of my solve', 'Your solve in 3D with the timer running. Send it on WhatsApp or post it.']);
     if (watch) opts.push(['watch', 'Link to watch my solve', 'Opens Sub-X and plays your solve in 3D, move by move.']);
     opts.push(['dare', 'Challenge a friend', `A link to this scramble: can they beat your ${fmtSolve(s)}?`]);
+    $('shareTitle').textContent = 'Share';
     $('shareBody').innerHTML = opts.map(([k, t, d]) => `<button type="button" class="share-opt" data-shareopt="${k}"><b>${t}</b><span>${esc(d)}</span></button>`).join('');
     $('shareSheet').hidden = false; dlgOpen($('shareSheet'));
   }
-  function shareShut() { if ($('shareSheet').hidden) return; $('shareSheet').hidden = true; dlgClose($('shareSheet')); }
+  function shareShut() { if (vidJob) { vidJob.cancel = true; vidJob = null; } if ($('shareSheet').hidden) return; $('shareSheet').hidden = true; dlgClose($('shareSheet')); }
   $('shareClose').addEventListener('click', shareShut);
   $('shareSheet').addEventListener('click', e => {
     if (e.target === e.currentTarget) { shareShut(); return; }
+    if (e.target.closest('#vidCancel')) { shareShut(); return; }
+    if (e.target.closest('#vidShare')) { const f = vidJob && vidJob.file, s2 = vidJob && vidJob.s; shareShut(); if (f) shareOut({ title: 'Sub-X', text: `My ${fmtSolve(s2)} ${EVENTS[EV()].name} solve, made with Sub-X: ${SHARE_BASE}`, file: f }); return; }
     const b = e.target.closest('[data-shareopt]'), s = shareFor; if (!b || !s) return;
     const k = b.dataset.shareopt, name = EVENTS[EV()].name; shareShut();
     if (k === 'video') { solveVideo(s); return; }
@@ -3655,6 +3692,137 @@ body.running .hw-pop { display: none; }
   // with the time running, then recorded. MP4 where the phone can make it (WhatsApp needs it), WebM otherwise.
   const REC_W = 720, REC_H = 1280;
   function solveVideo(s) {
+    if (fastVideo()) { fastSolveVideo(s); return; }
+    if (liveVideo()) liveSolveVideo(s); else toast("This device can't make videos. Share the link instead.");
+  }
+  // the whole card for one moment of the video, onto the video's canvas
+  function drawVideoCard(c, s, phase, ms, moveNo, nMoves, cube) {
+    const cs = getComputedStyle(document.documentElement), W = REC_W, H = REC_H;
+    const ink = '#F4F6FA', muted = '#9AA4B5', accent = (cs.getPropertyValue('--accent').trim() || '#5B8CFF');
+    c.fillStyle = '#0E1117'; c.fillRect(0, 0, W, H);
+    c.textBaseline = 'alphabetic';
+    c.font = '700 56px "Barlow Condensed", system-ui, sans-serif'; c.textAlign = 'left';
+    const lw = c.measureText('Sub-').width, lx = W / 2 - (lw + c.measureText('X').width) / 2;
+    c.fillStyle = ink; c.fillText('Sub-', lx, 120); c.fillStyle = accent; c.fillText('X', lx + lw, 120); c.textAlign = 'center';
+    c.fillStyle = phase === 'end' ? accent : ink; c.font = '600 150px "Chivo Mono", ui-monospace, monospace';
+    c.fillText(phase === 'end' ? fmtSolve(s) : fmt(ms), W / 2, 300);
+    c.fillStyle = muted; c.font = '500 30px Barlow, system-ui, sans-serif';
+    c.fillText(phase === 'intro' ? 'Scrambled · white on the bottom' : phase === 'end' ? `${EVENTS[EV()].name} · ${nMoves} moves · ${tpsOf(Solver.count(yourMoves(s) || []), s.ms)} TPS` : `Move ${Math.max(1, moveNo)} of ${nMoves}`, W / 2, 352);
+    c.drawImage(cube, 40, 400, W - 80, W - 80);
+    c.font = '500 28px "Chivo Mono", ui-monospace, monospace'; c.fillStyle = muted;
+    const words = s.scr.split(' '), lines = []; let line = '';
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > W - 100) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line);
+    lines.slice(0, 3).forEach((l, i) => c.fillText(l, W / 2, 1110 + i * 38));
+    c.fillStyle = ink; c.font = '600 30px Barlow, system-ui, sans-serif'; c.fillText('subxcubing.com', W / 2, H - 40);
+  }
+  // A small MP4 file around H.264 pictures: one track, 30 frames a second, no B-frames
+  function mp4Of(samples, avcC, W, H) {
+    const n = samples.length, DT = 1000, TS = 30000, durMs = Math.round(n * 1000 / 30);
+    const u32 = v => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255], u16 = v => [(v >> 8) & 255, v & 255];
+    const str = t => [...t].map(ch => ch.charCodeAt(0));
+    const box = (type, ...parts) => { const body = parts.flatMap(p => p instanceof Uint8Array ? Array.from(p) : p); return [...u32(body.length + 8), ...str(type), ...body]; };
+    const full = (type, v, f, ...parts) => box(type, [v, (f >> 16) & 255, (f >> 8) & 255, f & 255], ...parts);
+    const matrix = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].flatMap(u32);
+    const keys = samples.map((x, i) => x.key ? i + 1 : 0).filter(Boolean);
+    const moov = off => box('moov',
+      full('mvhd', 0, 0, u32(0), u32(0), u32(1000), u32(durMs), u32(0x10000), u16(0x100), new Array(10).fill(0), matrix, new Array(24).fill(0), u32(2)),
+      box('trak',
+        full('tkhd', 0, 3, u32(0), u32(0), u32(1), u32(0), u32(durMs), new Array(8).fill(0), u16(0), u16(0), u16(0), u16(0), matrix, u32(W << 16), u32(H << 16)),
+        box('mdia',
+          full('mdhd', 0, 0, u32(0), u32(0), u32(TS), u32(n * DT), u16(0x55C4), u16(0)),
+          full('hdlr', 0, 0, u32(0), str('vide'), new Array(12).fill(0), str('VideoHandler'), [0]),
+          box('minf',
+            full('vmhd', 0, 1, new Array(8).fill(0)),
+            box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1))),
+            box('stbl',
+              full('stsd', 0, 0, u32(1), box('avc1', new Array(6).fill(0), u16(1), new Array(16).fill(0), u16(W), u16(H), u32(0x480000), u32(0x480000), u32(0), u16(1), new Array(32).fill(0), u16(0x18), u16(0xFFFF), box('avcC', avcC))),
+              full('stts', 0, 0, u32(1), u32(n), u32(DT)),
+              full('stss', 0, 0, u32(keys.length), keys.flatMap(u32)),
+              full('stsc', 0, 0, u32(1), u32(1), u32(n), u32(1)),
+              full('stsz', 0, 0, u32(0), u32(n), samples.flatMap(x => u32(x.b.length))),
+              full('stco', 0, 0, u32(1), u32(off)))))));
+    const ftyp = box('ftyp', str('isom'), u32(512), str('isomiso2avc1mp41'));
+    const mlen = moov(0).length, dataLen = samples.reduce((a, x) => a + x.b.length, 0);
+    const head = new Uint8Array([...ftyp, ...moov(ftyp.length + mlen + 8), ...u32(dataLen + 8), ...str('mdat')]);
+    return new Blob([head, ...samples.map(x => x.b)], { type: 'video/mp4' });
+  }
+  // The quick way: every frame is drawn and encoded straight away, so a 20 s solve takes a few seconds, with
+  // nothing to watch. The sheet shows how far it is and can be closed at any time, which stops it.
+  async function fastSolveVideo(s) {
+    const rp = replayOf(s), moves = Cube.tokens(rp.alg || ''), times = rp.times && rp.times.length === moves.length ? rp.times : null;
+    if (!moves.length || !times) { if (liveVideo()) liveSolveVideo(s); return; }
+    if (vidJob) vidJob.cancel = true;
+    const job = vidJob = { s, cancel: false };
+    $('shareTitle').textContent = 'Your video';
+    $('shareBody').innerHTML = '<p class="vid-msg" id="vidMsg">Making your video…</p><div class="vid-bar"><i id="vidBar"></i></div><button type="button" class="share-opt" id="vidCancel"><b>Cancel</b></button>';
+    $('shareSheet').hidden = false; dlgOpen($('shareSheet'));
+    let cfg = null;
+    for (const codec of ['avc1.42E01F', 'avc1.42001F', 'avc1.42E028', 'avc1.42E032']) {
+      const c = { codec, width: REC_W, height: REC_H, bitrate: 4e6, framerate: 30, avc: { format: 'avc' } };
+      try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) {}
+    }
+    if (job.cancel) return;
+    if (!cfg) { shareShut(); if (liveVideo()) liveSolveVideo(s); else toast("This device can't make videos. Share the link instead."); return; }
+    // when each move turns: at the moment it was done, never before the one before it has finished
+    const plan = []; let free = 0;
+    moves.forEach((m, i) => {
+      const start = Math.max(free, times[i]), gap = i + 1 < moves.length ? times[i + 1] - times[i] : Infinity;
+      const dur = Math.min(380, Math.max(60, gap * .9)); plan.push({ tok: m, mv: Cube.parse(m, 3), start, end: start + dur }); free = start + dur;
+    });
+    const INTRO = 1000, OUTRO = 2200, solveLen = free, total = INTRO + solveLen + OUTRO, N = Math.ceil(total * 30 / 1000);
+    const card = document.createElement('canvas'); card.width = REC_W; card.height = REC_H;
+    const cube = document.createElement('canvas'), CW = REC_W - 80; cube.width = cube.height = CW;
+    const cc = card.getContext('2d'), qc = cube.getContext('2d');
+    const css = getComputedStyle(document.documentElement), body = css.getPropertyValue('--plastic').trim() || '#16181C';
+    const st = Cube.apply(Cube.solved(3), 3, s.scr + ' z2'); let k = 0;
+    const samples = []; let desc = null, err = null;
+    const enc = new VideoEncoder({
+      output: (ch, meta) => {
+        const d = meta && meta.decoderConfig && meta.decoderConfig.description;
+        if (d && !desc) desc = d instanceof ArrayBuffer ? new Uint8Array(d.slice(0)) : new Uint8Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength));
+        const b = new Uint8Array(ch.byteLength); ch.copyTo(b); samples.push({ b, key: ch.type === 'key' });
+      },
+      error: e => { err = e; }
+    });
+    try {
+      enc.configure(cfg);
+      for (let f = 0; f < N; f++) {
+        if (job.cancel || err) break;
+        const T = f * 1000 / 30, phase = T < INTRO ? 'intro' : T < INTRO + solveLen ? 'solve' : 'end', tt = T - INTRO;
+        while (k < plan.length && plan[k].end <= tt) { Cube.apply(st, 3, plan[k].tok); k++; }
+        let turning = null;
+        if (phase === 'solve' && k < plan.length && plan[k].start <= tt && plan[k].mv) {
+          const P = plan[k], t = Math.min(1, (tt - P.start) / (P.end - P.start)), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          turning = { pick: P.mv.pick, ax: P.mv.ax, angle: P.mv.q * P.mv.times * (Math.PI / 2) * e };
+        }
+        const polys = Cube3D.frame(st, { yaw: LL_VIEW.yaw, pitch: LL_VIEW.pitch, turning, body, colorOf: q => PAL_WCA[q.col] });
+        const sc = CW / 10.8;
+        qc.clearRect(0, 0, CW, CW); qc.lineJoin = 'round'; qc.lineWidth = Math.max(1, CW / 400);
+        for (const p of polys) {
+          qc.beginPath(); p.pts.forEach(([x, y], i) => i ? qc.lineTo(CW / 2 + x * sc, CW / 2 + y * sc) : qc.moveTo(CW / 2 + x * sc, CW / 2 + y * sc));
+          qc.closePath(); qc.fillStyle = qc.strokeStyle = p.fill; qc.fill(); qc.stroke();
+        }
+        drawVideoCard(cc, s, phase, phase === 'intro' ? 0 : Math.min(s.ms, tt), k, moves.length, cube);
+        const frame = new VideoFrame(card, { timestamp: Math.round(f * 1e6 / 30), duration: Math.round(1e6 / 30) });
+        enc.encode(frame, { keyFrame: f % 60 === 0 }); frame.close();
+        while (enc.encodeQueueSize > 6 && !job.cancel && !err) await new Promise(r => setTimeout(r, 4));
+        if (f % 8 === 0) { $('vidBar').style.width = Math.round(f / N * 100) + '%'; $('vidMsg').textContent = `Making your video… ${Math.round(f / N * 100)}%`; await new Promise(r => setTimeout(r, 0)); }
+      }
+      if (!job.cancel && !err) await enc.flush();
+    } catch (e) { err = err || e; }
+    try { enc.close(); } catch (e) {}
+    if (job.cancel || vidJob !== job) return;
+    if (err || !desc || !samples.length) { shareShut(); if (liveVideo()) liveSolveVideo(s); else toast("Couldn't make the video. Share the link instead."); return; }
+    const d = new Date(s.t), p2 = n => String(n).padStart(2, '0');
+    job.file = new File([mp4Of(samples, desc, REC_W, REC_H)], `sub-x-solve-${fmtSolve(s).replace(/[^0-9a-z]+/gi, '-')}-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.mp4`, { type: 'video/mp4' });
+    // the app can open the share menu straight away; a browser only does it from a tap, so it gets a button
+    if (typeof NATIVE !== 'undefined' && NATIVE) { const f = job.file; shareShut(); shareOut({ title: 'Sub-X', text: `My ${fmtSolve(s)} ${EVENTS[EV()].name} solve, made with Sub-X: ${SHARE_BASE}`, file: f }); return; }
+    $('shareBody').innerHTML = '<p class="vid-msg">Your video is ready.</p><button type="button" class="share-opt" id="vidShare"><b>Share video</b><span>Send it on WhatsApp or post it.</span></button>';
+    $('vidShare').focus();
+  }
+  // The old way, where a phone can't encode on its own: the replay plays and is recorded as it goes.
+  function liveSolveVideo(s) {
     const rp = replayOf(s); if (!rp.alg) return;
     const type = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } });
     if (!type) { toast("This device can't make videos. Share the link instead."); return; }
@@ -3676,31 +3844,14 @@ body.running .hw-pop { display: none; }
   }
   // one frame of the video: called from the player's own drawing loop
   function recFrame(now) {
-    const R = P3.rec, c = R.ctx, cs = getComputedStyle(document.documentElement), W = REC_W, H = REC_H;
-    const ink = '#F4F6FA', muted = '#9AA4B5', accent = (cs.getPropertyValue('--accent').trim() || '#5B8CFF');
+    const R = P3.rec, c = R.ctx;
     // the steps: a second on the scramble, the solve as it was done, then two seconds on the result
     if (R.phase === 'intro' && now - R.t > 1000) { R.phase = 'solve'; P3.playing = true; P3.t0 = now; p3dStep(1); }
     if (R.phase === 'solve' && !P3.playing && !P3.anim && P3.idx >= P3.moves.length) { R.phase = 'end'; R.t = now; }
     if (R.phase === 'end' && now - R.t > 2200 && R.rec.state === 'recording') { R.busy = false; R.rec.stop(); }
     const ms = R.phase === 'intro' ? 0 : R.phase === 'end' ? R.s.ms : Math.min(R.s.ms, now - P3.t0);
-    c.fillStyle = '#0E1117'; c.fillRect(0, 0, W, H);
-    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    c.font = '700 56px "Barlow Condensed", system-ui, sans-serif'; c.textAlign = 'left';
-    const lw = c.measureText('Sub-').width, lx = W / 2 - (lw + c.measureText('X').width) / 2;
-    c.fillStyle = ink; c.fillText('Sub-', lx, 120); c.fillStyle = accent; c.fillText('X', lx + lw, 120); c.textAlign = 'center';
-    c.fillStyle = R.phase === 'end' ? accent : ink; c.font = '600 150px "Chivo Mono", ui-monospace, monospace';
-    c.fillText(R.phase === 'end' ? fmtSolve(R.s) : fmt(ms), W / 2, 300);
-    c.fillStyle = muted; c.font = '500 30px Barlow, system-ui, sans-serif';
-    c.fillText(R.phase === 'intro' ? 'Scrambled · white on the bottom' : R.phase === 'end' ? `${EVENTS[EV()].name} · ${P3.moves.length} moves · ${tpsOf(Solver.count(yourMoves(R.s) || []), R.s.ms)} TPS` : `Move ${Math.max(1, P3.idx)} of ${P3.moves.length}`, W / 2, 352);
-    c.drawImage($('p3dCanvas'), 40, 400, W - 80, W - 80);
-    // the scramble, wrapped
-    c.font = '500 28px "Chivo Mono", ui-monospace, monospace'; c.fillStyle = muted;
-    const words = R.s.scr.split(' '), lines = []; let line = '';
-    for (const w of words) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > W - 100) { lines.push(line); line = w; } else line = t; }
-    if (line) lines.push(line);
-    lines.slice(0, 3).forEach((l, i) => c.fillText(l, W / 2, 1110 + i * 38));
-    c.fillStyle = ink; c.font = '600 30px Barlow, system-ui, sans-serif'; c.fillText('subxcubing.com', W / 2, H - 40);
-    if (R.phase !== 'end') $('p3dStatus').textContent = 'Making your video… keep this open.';
+    drawVideoCard(c, R.s, R.phase, ms, P3.idx, P3.moves.length, $('p3dCanvas'));
+    if (R.phase !== 'end') $('p3dStatus').textContent = 'Making your video… close to cancel.';
   }
   // the solve part of a shared link, checked: a time as Sub-X shows it, real moves, and a time for each
   function sharedSolveOf(P) {
@@ -7870,6 +8021,14 @@ body.running .hw-pop { display: none; }
 
   // Inside the Android app (Capacitor): no browser downloads, and Bluetooth goes through a plugin
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  // A Sub-X link tapped in WhatsApp or anywhere opens the app (app 1.9+, verified by .well-known/assetlinks.json);
+  // the app then shows what the link points to, like a shared solve, instead of just its home page
+  if (NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+    const AppP = window.Capacitor.Plugins.App;
+    const openLink = url => { try { const h = new URL(url).hash; if (h && h.length > 1 && h !== location.hash) location.hash = h; } catch (e) {} };
+    try { AppP.addListener('appUrlOpen', e => e && e.url && openLink(e.url)); } catch (e) {}
+    try { AppP.getLaunchUrl().then(r => r && r.url && openLink(r.url)).catch(() => {}); } catch (e) {}
+  }
   // camera recording was removed: free the space old recordings took up on this device
   try { indexedDB.deleteDatabase('subx-recordings'); } catch (e) {}
 
