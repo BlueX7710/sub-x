@@ -995,6 +995,13 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
   .case h3 { font-size: 18px; }
 }
 .plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+#shareSheet, .p3d-overlay { z-index: 40; }   /* above Solves & stats, which they open from */
+.share-body { display: flex; flex-direction: column; gap: 10px; }
+.share-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--sunk); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.share-opt b { font-family: var(--font-display); font-size: 18px; letter-spacing: .02em; }
+.share-opt span { color: var(--muted); font-size: 14px; }
+@media (hover: hover) { .share-opt:hover { border-color: var(--accent); } }
+.p3d.recording .p3d-ctl, .p3d.recording .p3d-x { opacity: .4; pointer-events: none; }
 .plan-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 30px; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .plan-prog { display: flex; align-items: center; gap: 10px; }
 .plan-prog .plan-bar { flex: 1; }
@@ -2153,6 +2160,12 @@ body.running .hw-pop { display: none; }
   </main>
 
 </div>
+<div class="set-overlay" id="shareSheet" hidden role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="set-sheet">
+    <div class="set-head"><h2 id="shareTitle">Share</h2><button type="button" class="set-x" id="shareClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="set-body share-body" id="shareBody"></div>
+  </div>
+</div>
 <div class="p3d-overlay" id="p3d" hidden role="dialog" aria-modal="true" aria-labelledby="p3dTitle">
   <div class="p3d">
     <div class="p3d-head"><h3 id="p3dTitle"></h3><button type="button" class="p3d-x" id="p3dClose" aria-label="Close">×</button></div>
@@ -3046,6 +3059,7 @@ body.running .hw-pop { display: none; }
     P3.times = c.times && c.times.length === P3.moves.length ? c.times : null;
     const sp = $('p3dSpeed'), realOpt = sp.querySelector('option[value="real"]');
     if (P3.times && !realOpt) sp.insertAdjacentHTML('beforeend', '<option value="real">As you solved it</option>');
+    if (realOpt || P3.times) sp.querySelector('option[value="real"]').textContent = c.friend ? 'As they solved it' : 'As you solved it';
     if (!P3.times && realOpt) realOpt.remove();
     P3.real = !!P3.times; sp.value = P3.real ? 'real' : String(P3.speed);
     Object.assign(P3, c.view || (c.mode === 'f2l' || c.mode === 'sb' ? F2L_VIEW : LL_VIEW));
@@ -3058,7 +3072,7 @@ body.running .hw-pop { display: none; }
     cancelAnimationFrame(P3.raf); P3.raf = requestAnimationFrame(p3dTick);
     dlgOpen($('p3d'), $('p3dPlay'));
   }
-  function closePlayer() { $('p3d').hidden = true; P3.open = false; P3.playing = false; P3.anim = null; cancelAnimationFrame(P3.raf); dlgClose($('p3d')); }
+  function closePlayer() { if (P3.rec) { if (P3.rec.busy) return; } $('p3d').hidden = true; P3.open = false; P3.playing = false; P3.anim = null; cancelAnimationFrame(P3.raf); dlgClose($('p3d')); }
   function p3dSize() { const cv = $('p3dCanvas'), d = window.devicePixelRatio || 1, w = cv.clientWidth || 360; cv.width = cv.height = Math.round(w * d); }
   function p3dStep(dir) {
     if (P3.anim) return;
@@ -3086,6 +3100,7 @@ body.running .hw-pop { display: none; }
       } else turning = { pick: A.mv.pick, ax: A.mv.ax, angle: A.dir * A.mv.q * A.mv.times * (Math.PI / 2) * e };
     }
     p3dDraw(turning);
+    if (P3.rec) recFrame(now);
     P3.raf = requestAnimationFrame(p3dTick);
   }
   function p3dDraw(turning) {
@@ -3103,15 +3118,16 @@ body.running .hw-pop { display: none; }
   }
   function p3dUI() {
     $('p3dMoves').innerHTML = P3.moves.map((m, i) => { const g = gapBefore(i), pause = g >= PAUSE_MS;
-      return `<span class="${P3.anim && P3.anim.i === i ? 'cur' : i < P3.idx ? 'done' : ''}${pause ? ' pause' : ''}"${pause ? ` data-p="${(g / 1000).toFixed(1)} s" title="You paused ${(g / 1000).toFixed(1)} s before this move"` : ''}>${esc(m)}</span>`; }).join('');
+      return `<span class="${P3.anim && P3.anim.i === i ? 'cur' : i < P3.idx ? 'done' : ''}${pause ? ' pause' : ''}"${pause ? ` data-p="${(g / 1000).toFixed(1)} s" title="${P3.c.friend ? 'They' : 'You'} paused ${(g / 1000).toFixed(1)} s before this move"` : ''}>${esc(m)}</span>`; }).join('');
     const end = P3.idx >= P3.moves.length;
     $('p3dPlay').textContent = P3.playing ? 'Pause' : end ? 'Replay' : 'Play';
-    const cur = P3.anim ? P3.anim.i : P3.idx - 1, pausedHere = P3.real && cur > 0 && gapBefore(cur) >= PAUSE_MS ? ` · you paused ${(gapBefore(cur) / 1000).toFixed(1)} s before this move` : '';
-    $('p3dStatus').textContent = P3.idx === 0 && !P3.anim ? (P3.times ? 'This is the scramble with white on the bottom. Press Play to watch it at the speed you solved it; the red marks are your pauses.' : P3.c.id === 'tps' ? 'A solved cube. Press Play, or ▶ for one move at a time.' : P3.c.mode === 'cross' ? `This is your scramble, with white on top so you can see the ${P3.c.id === 'xcross' ? 'cross and pair' : 'cross'} go in. Press Play, or ▶ for one move at a time.` : P3.c.setup && (P3.c.mode === 'solve' || P3.c.mode === 'roux') ? 'This is the scramble with white on the bottom. Press Play, or ▶ for one move at a time.' : P3.c.id === 'bf' || P3.c.mode === 'sb' || P3.c.mode === 'lse' ? 'This is the setup. Press Play, or ▶ for one move at a time.' : 'This is the case. Press Play, or ▶ for one move at a time.')
+    const cur = P3.anim ? P3.anim.i : P3.idx - 1, pausedHere = P3.real && cur > 0 && gapBefore(cur) >= PAUSE_MS ? ` · ${P3.c.friend ? 'they' : 'you'} paused ${(gapBefore(cur) / 1000).toFixed(1)} s before this move` : '';
+    $('p3dStatus').textContent = P3.idx === 0 && !P3.anim ? (P3.times ? `This is the scramble with white on the bottom. Press Play to watch it at the speed ${P3.c.friend ? 'they' : 'you'} solved it; the red marks are ${P3.c.friend ? 'their' : 'your'} pauses.` : P3.c.id === 'tps' ? 'A solved cube. Press Play, or ▶ for one move at a time.' : P3.c.mode === 'cross' ? `This is your scramble, with white on top so you can see the ${P3.c.id === 'xcross' ? 'cross and pair' : 'cross'} go in. Press Play, or ▶ for one move at a time.` : P3.c.setup && (P3.c.mode === 'solve' || P3.c.mode === 'roux') ? 'This is the scramble with white on the bottom. Press Play, or ▶ for one move at a time.' : P3.c.id === 'bf' || P3.c.mode === 'sb' || P3.c.mode === 'lse' ? 'This is the setup. Press Play, or ▶ for one move at a time.' : 'This is the case. Press Play, or ▶ for one move at a time.')
       : end && !P3.anim ? (P3.c.id === 'tps' ? 'Done: the sequence brings the cube back to solved.' : P3.c.mode === 'f2l' ? (P3.c.pairs === 2 ? 'Done: both pairs are in their slots.' : 'Done: the pair is in its slot.') : P3.c.id === 'xcross' ? 'Done: the cross and the pair are solved (white on top here).' : P3.c.mode === 'cross' ? 'Done: the white cross is solved (white on top here).' : P3.c.mode === 'solve' ? 'Done: the cube is solved.' : P3.c.mode === 'roux' ? 'Done: the first block is built.' : P3.c.mode === 'sb' ? 'Done: both blocks are built.' : P3.c.mode === 'lse' ? 'Done: the cube is solved.' : 'Done: the case is solved.')
       : `Move ${cur + 1} of ${P3.moves.length}` + (P3.real && cur >= 0 ? ` · ${fmt(P3.times[cur])}` : '') + pausedHere;
   }
   $('p3dPlay').addEventListener('click', () => {
+    if (P3.rec) return;   // a video is being made
     if (P3.playing) { P3.playing = false; p3dUI(); return; }
     if (P3.idx >= P3.moves.length && !P3.anim) p3dReset();
     P3.playing = true; P3.t0 = performance.now() - (P3.times ? P3.times[P3.idx] : 0); p3dUI(); p3dStep(1);
@@ -3129,6 +3145,7 @@ body.running .hw-pop { display: none; }
   document.addEventListener('keydown', e => {
     if (!P3.open) return;
     if (e.key === 'Escape') closePlayer();
+    else if (P3.rec) return;
     else if (e.key === 'ArrowRight') { P3.playing = false; p3dStep(1); }
     else if (e.key === 'ArrowLeft') { P3.playing = false; p3dStep(-1); }
     else return;
@@ -3138,12 +3155,14 @@ body.running .hw-pop { display: none; }
   for (const type of ['keydown', 'keyup']) window.addEventListener(type, e => {
     if (!P3.open || e.code !== 'Space') return;
     e.stopImmediatePropagation();
+    if (P3.rec) { e.preventDefault(); return; }
     if (e.target.closest && e.target.closest('select, input')) return;
     if (spaceForFocus() && document.activeElement !== $('p3dPlay')) return;   // a button reached with the keyboard gets the Space
     e.preventDefault();
     if (type === 'keydown' && !e.repeat) $('p3dPlay').click();
   }, true);
   window.addEventListener('resize', () => { if (P3.open) p3dSize(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('shareSheet').hidden && DLG[DLG.length - 1]?.el === $('shareSheet')) { e.preventDefault(); shareShut(); } });
   {
     const cv = $('p3dCanvas');
     cv.addEventListener('pointerdown', e => { P3.drag = { x: e.clientX, y: e.clientY, yaw: P3.yaw, pitch: P3.pitch }; cv.setPointerCapture(e.pointerId); });
@@ -3497,6 +3516,9 @@ body.running .hw-pop { display: none; }
       }
       if (scr && EVENTS[ev]) {
         friendScr = { ev, scr };
+        const sv = sharedSolveOf(P);
+        if (sv && EVENTS[ev].n !== 3) delete sv.alg;   // only a 3×3 solve has a 3D replay
+        if (sv) { friendScr.solve = sv; if (sv.alg) setTimeout(watchShared, 600); }   // a shared solve plays in 3D straight away
         try { history.replaceState(null, '', '#timer'); } catch (e) {}
         if (EV() !== ev) { const last = db.lastSess[ev]; switchSession(last && (last === ev || db.sessions[last]) ? last : ev); } else newScramble();
       }
@@ -3567,6 +3589,136 @@ body.running .hw-pop { display: none; }
     try { await navigator.clipboard.writeText(text + '\n' + url); toast('Link copied. Send it to a friend: they get this scramble.'); }
     catch (e) { toast('Copy this link: ' + url); }
   }
+  // A shared solve: the link carries the time, the scramble and, from a smart cube, every move with when it was
+  // done, so the friend who opens it can watch it in 3D as it happened and try the same scramble.
+  // #timer?e=333&s=<scramble>&f=<time as shown>&m=<moves, white on the bottom>&mt=<ms per move, base 36, as gaps>
+  // Share: one sheet with what can be shared. A smart-cube solve can be a video (its 3D replay with the time
+  // running), or a link that plays it in 3D; any solve can be a challenge link with just its scramble.
+  // On Android (app or browser) each goes out through the phone's share menu: WhatsApp, Instagram and the rest.
+  let shareFor = null;
+  function solveLink(s, withMoves) {
+    const ev = EV(), P = new URLSearchParams({ e: ev, s: s.scr, f: fmtSolve(s) });
+    const rp = withMoves && EVENTS[ev] && EVENTS[ev].n === 3 && yourMoves(s) ? replayOf(s) : null;
+    if (rp && rp.alg) {
+      P.set('m', rp.alg);
+      if (rp.times && rp.times.length) P.set('mt', rp.times.map((t, k) => Math.max(0, Math.round(t - (k ? rp.times[k - 1] : 0))).toString(36)).join('.'));
+    }
+    return { url: `${SHARE_BASE}#timer?${P.toString().replace(/\+/g, '%20')}`, moves: !!(rp && rp.alg) };
+  }
+  const canVideo = s => EVENTS[EV()] && EVENTS[EV()].n === 3 && !!(s.mv && s.mt && s.mt.length) && !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream;
+  function shareSolve(s) {
+    shareFor = s;
+    const watch = EVENTS[EV()] && EVENTS[EV()].n === 3 && !!yourMoves(s), opts = [];
+    if (canVideo(s)) opts.push(['video', 'Video of my solve', 'Your solve in 3D with the timer running. Send it on WhatsApp or post it.']);
+    if (watch) opts.push(['watch', 'Link to watch my solve', 'Opens Sub-X and plays your solve in 3D, move by move.']);
+    opts.push(['dare', 'Challenge a friend', `A link to this scramble: can they beat your ${fmtSolve(s)}?`]);
+    $('shareBody').innerHTML = opts.map(([k, t, d]) => `<button type="button" class="share-opt" data-shareopt="${k}"><b>${t}</b><span>${esc(d)}</span></button>`).join('');
+    $('shareSheet').hidden = false; dlgOpen($('shareSheet'));
+  }
+  function shareShut() { if ($('shareSheet').hidden) return; $('shareSheet').hidden = true; dlgClose($('shareSheet')); }
+  $('shareClose').addEventListener('click', shareShut);
+  $('shareSheet').addEventListener('click', e => {
+    if (e.target === e.currentTarget) { shareShut(); return; }
+    const b = e.target.closest('[data-shareopt]'), s = shareFor; if (!b || !s) return;
+    const k = b.dataset.shareopt, name = EVENTS[EV()].name; shareShut();
+    if (k === 'video') { solveVideo(s); return; }
+    const L = solveLink(s, k === 'watch');
+    const text = k === 'watch' ? `My ${fmtSolve(s)} ${name} solve in Sub-X. Watch it in 3D:` : `I did this ${name} scramble in ${fmtSolve(s)} on Sub-X. Can you beat it?`;
+    shareOut({ title: 'Sub-X', text, url: L.url, done: k === 'watch' ? 'Link copied. Whoever opens it can watch your solve in 3D.' : 'Link copied. Whoever opens it gets this scramble and your time to beat.' });
+  });
+  // out through the phone's share menu: the app's own (Android's), the browser's on a phone, else copied or saved
+  async function shareOut({ title, text, url, file, done }) {
+    const Cap = typeof NATIVE !== 'undefined' && NATIVE && window.Capacitor && window.Capacitor.Plugins;
+    try {
+      if (Cap && Cap.Share) {
+        if (file) {
+          const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(file); });
+          const { uri } = await Cap.Filesystem.writeFile({ path: file.name, data, directory: 'CACHE' });
+          await Cap.Share.share({ title, text, files: [uri], dialogTitle: 'Share your solve' });
+        } else await Cap.Share.share({ title, text, url, dialogTitle: 'Share' });
+        return;
+      }
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        if (file) { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ title, text, files: [file] }); return; } }
+        else { await navigator.share({ title, text, url }); return; }
+      }
+    } catch (e) { if (e && (e.name === 'AbortError' || /cancel/i.test(String(e.message || e)))) return; }
+    if (file) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      toast('Video saved to your downloads.'); return;
+    }
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast(done || 'Link copied.'); }
+    catch (e) { toast('Copy this link: ' + url); }
+  }
+  // The video: the 3D replay plays at the speed it was done and each frame is drawn onto a tall (9:16) picture
+  // with the time running, then recorded. MP4 where the phone can make it (WhatsApp needs it), WebM otherwise.
+  const REC_W = 720, REC_H = 1280;
+  function solveVideo(s) {
+    const rp = replayOf(s); if (!rp.alg) return;
+    const type = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } });
+    if (!type) { toast("This device can't make videos. Share the link instead."); return; }
+    openPlayer({ id: 'sol', name: `Your ${fmtSolve(s)} solve`, alg: rp.alg, mode: 'solve', setup: s.scr + ' z2', times: rp.times });
+    const cv = document.createElement('canvas'); cv.width = REC_W; cv.height = REC_H;
+    const stream = cv.captureStream(30), rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4e6 }), parts = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    P3.rec = { cv, ctx: cv.getContext('2d'), s, rec, busy: true, phase: 'intro', t: performance.now(), type };
+    $('p3d').querySelector('.p3d').classList.add('recording');
+    rec.onstop = () => {
+      const R = P3.rec; P3.rec = null; $('p3d').querySelector('.p3d').classList.remove('recording');
+      if (!R || R.cancel || !parts.length) { p3dUI(); return; }
+      const mp4 = /mp4/.test(type), d = new Date(R.s.t), p2 = n => String(n).padStart(2, '0');
+      const file = new File(parts, `sub-x-solve-${fmtSolve(R.s).replace(/[^0-9a-z]+/gi, '-')}-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.${mp4 ? 'mp4' : 'webm'}`, { type: mp4 ? 'video/mp4' : 'video/webm' });
+      $('p3dStatus').textContent = 'Your video is ready.';
+      shareOut({ title: 'Sub-X', text: `My ${fmtSolve(R.s)} ${EVENTS[EV()].name} solve, made with Sub-X: ${SHARE_BASE}`, file });
+    };
+    rec.start(500);
+  }
+  // one frame of the video: called from the player's own drawing loop
+  function recFrame(now) {
+    const R = P3.rec, c = R.ctx, cs = getComputedStyle(document.documentElement), W = REC_W, H = REC_H;
+    const ink = '#F4F6FA', muted = '#9AA4B5', accent = (cs.getPropertyValue('--accent').trim() || '#5B8CFF');
+    // the steps: a second on the scramble, the solve as it was done, then two seconds on the result
+    if (R.phase === 'intro' && now - R.t > 1000) { R.phase = 'solve'; P3.playing = true; P3.t0 = now; p3dStep(1); }
+    if (R.phase === 'solve' && !P3.playing && !P3.anim && P3.idx >= P3.moves.length) { R.phase = 'end'; R.t = now; }
+    if (R.phase === 'end' && now - R.t > 2200 && R.rec.state === 'recording') { R.busy = false; R.rec.stop(); }
+    const ms = R.phase === 'intro' ? 0 : R.phase === 'end' ? R.s.ms : Math.min(R.s.ms, now - P3.t0);
+    c.fillStyle = '#0E1117'; c.fillRect(0, 0, W, H);
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.font = '700 56px "Barlow Condensed", system-ui, sans-serif'; c.textAlign = 'left';
+    const lw = c.measureText('Sub-').width, lx = W / 2 - (lw + c.measureText('X').width) / 2;
+    c.fillStyle = ink; c.fillText('Sub-', lx, 120); c.fillStyle = accent; c.fillText('X', lx + lw, 120); c.textAlign = 'center';
+    c.fillStyle = R.phase === 'end' ? accent : ink; c.font = '600 150px "Chivo Mono", ui-monospace, monospace';
+    c.fillText(R.phase === 'end' ? fmtSolve(R.s) : fmt(ms), W / 2, 300);
+    c.fillStyle = muted; c.font = '500 30px Barlow, system-ui, sans-serif';
+    c.fillText(R.phase === 'intro' ? 'Scrambled · white on the bottom' : R.phase === 'end' ? `${EVENTS[EV()].name} · ${P3.moves.length} moves · ${tpsOf(Solver.count(yourMoves(R.s) || []), R.s.ms)} TPS` : `Move ${Math.max(1, P3.idx)} of ${P3.moves.length}`, W / 2, 352);
+    c.drawImage($('p3dCanvas'), 40, 400, W - 80, W - 80);
+    // the scramble, wrapped
+    c.font = '500 28px "Chivo Mono", ui-monospace, monospace'; c.fillStyle = muted;
+    const words = R.s.scr.split(' '), lines = []; let line = '';
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > W - 100) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line);
+    lines.slice(0, 3).forEach((l, i) => c.fillText(l, W / 2, 1110 + i * 38));
+    c.fillStyle = ink; c.font = '600 30px Barlow, system-ui, sans-serif'; c.fillText('subxcubing.com', W / 2, H - 40);
+    if (R.phase !== 'end') $('p3dStatus').textContent = 'Making your video… keep this open.';
+  }
+  // the solve part of a shared link, checked: a time as Sub-X shows it, real moves, and a time for each
+  function sharedSolveOf(P) {
+    const f = (P.get('f') || '').trim();
+    if (!/^(DNF(\([0-9:.]{1,10}\))?|[0-9:.]{1,10}\+?)$/.test(f)) return null;
+    const out = { time: f };
+    const m = Cube.tokens((P.get('m') || '').slice(0, 3000));
+    if (m.length && m.length <= 600 && m.every(t => MOVE_RE.test(t))) {
+      out.alg = m.join(' ');
+      const g = (P.get('mt') || '').split('.').map(x => parseInt(x, 36));
+      if (g.length === m.length && g.every(x => Number.isFinite(x) && x >= 0 && x < 6e5)) { let t = 0; out.times = g.map(x => (t += x)); }
+    }
+    return out;
+  }
+  function watchShared() {
+    const f = friendScr; if (!f || !f.solve || !f.solve.alg) return;
+    openPlayer({ id: 'sol', name: `Your friend's ${f.solve.time} solve`, friend: true, alg: f.solve.alg, mode: 'solve', setup: f.scr + ' z2', times: f.solve.times || null });
+  }
   function newScramble() {
     dailyOn = null;
     if (drill) {
@@ -3603,9 +3755,9 @@ body.running .hw-pop { display: none; }
       ownScrChanged();
     } else if (friendScr && friendScr.ev === EV()) {
       scramble = friendScr.scr;
-      const mine = friendScr.beat;   // a saved solve of your own, done again from Learn → My solves
-      $('scrLabel').innerHTML = `<strong>${mine ? 'Your saved solve · ' + esc(mine) : 'Scramble from a friend'}</strong><button class="mini-btn" id="dropFriend" type="button">Back to scrambles</button>`;
-      $('drillNote').hidden = false; $('drillNote').textContent = mine ? `The scramble of your saved ${mine} solve. Scramble the same way and try to beat it. The solve is saved like any other.` : 'Someone shared this scramble with you. Solve it and compare times. The solve is saved like any other.';
+      const mine = friendScr.beat, theirs = friendScr.solve;   // beat: a saved solve of your own, done again from Learn → My solves; solve: a friend's shared solve
+      $('scrLabel').innerHTML = `<strong>${mine ? 'Your saved solve · ' + esc(mine) : theirs ? "A friend's solve · " + esc(theirs.time) : 'Scramble from a friend'}</strong>${theirs && theirs.alg ? '<button class="mini-btn" id="watchShared" type="button">Watch it in 3D</button>' : ''}<button class="mini-btn" id="dropFriend" type="button">Back to scrambles</button>`;
+      $('drillNote').hidden = false; $('drillNote').textContent = mine ? `The scramble of your saved ${mine} solve. Scramble the same way and try to beat it. The solve is saved like any other.` : theirs ? `A friend did this scramble in ${theirs.time}${theirs.alg ? ' and you can watch how' : ''}. Scramble the same way and try to beat it. The solve is saved like any other.` : 'Someone shared this scramble with you. Solve it and compare times. The solve is saved like any other.';
       $('scrCard').classList.add('drill');
       drawNetFor(scramble);
     } else if (db.scrMode === 'daily' && dailyDone().length < 5) {
@@ -4016,7 +4168,7 @@ body.running .hw-pop { display: none; }
       if (openIdx === i) {
         const solBtn = solvable(s) ? `<button type="button" class="pill-btn" data-sol="${i}" aria-pressed="${solIdx === i}">${solIdx === i ? 'Hide solution' : 'Solution'}</button>` : '', tt = turnsText(s);
         html += `<div class="solve-detail"><p>${esc(s.scr)}</p><p class="meta">${shortDate(s.t)}${s.ex ? ' · example' : ''}</p>${s.splits ? `<p class="meta">${splitsText(s)}</p>` : tt ? `<p class="meta">${tt}</p>` : ''}` +
-          (ex ? (solBtn ? `<div class="row">${solBtn}</div>` : '') : `<div class="row">${penButtons(s, i)}${saveBtn(s, i)}${solBtn}${delButton(i)}</div>`) +
+          (ex ? (solBtn ? `<div class="row">${solBtn}</div>` : '') : `<div class="row">${penButtons(s, i)}${saveBtn(s, i)}<button type="button" class="pill-btn" data-share="${i}">Share</button>${solBtn}${delButton(i)}</div>`) +
           (solIdx === i && solBtn ? solutionHtml(s, i, ex) : '') + '</div>';
       }
       html += '</li>';
@@ -4453,6 +4605,7 @@ body.running .hw-pop { display: none; }
     else if (b.id === 'newScr') newScramble();
     else if (b.id === 'shareScr') shareScramble();
     else if (b.id === 'dropFriend') { friendScr = null; newScramble(); }
+    else if (b.id === 'watchShared') watchShared();
     else if (b.id === 'copyScr') { try { navigator.clipboard.writeText(scramble).then(() => toast('Scramble copied'), selectScr); } catch (err) { selectScr(); } }
     else if (b.id === 'compEnd') compEnd();
     else if (b.id === 'compAgain') { $('compCut').value = db.compCut || ''; $('compLim').value = db.compLim || ''; compStart(); }
@@ -4471,6 +4624,7 @@ body.running .hw-pop { display: none; }
       if (bad.length) { toast('Not recognized: ' + bad.join(' ') + ". Use moves like R U' F2."); return; }
       s.my = txt; save(); renderList(solvesFor(db.event), goalMs());
     }
+    else if (b.dataset.share !== undefined) { const s = solvesFor(db.event)[+b.dataset.share]; if (s) shareSolve(s); }
     else if (b.dataset.save !== undefined) { const s = db.solves[db.event][+b.dataset.save]; if (s) { toggleSaved(s); renderList(solvesFor(db.event), goalMs()); renderLastActions(); } }
     else if (b.dataset.sv) savedAction(b.dataset.sv);
     else if (b.dataset.plan) planAction(b.dataset.plan);
