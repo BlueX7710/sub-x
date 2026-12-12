@@ -20,7 +20,7 @@ Everything to paste into the Play Console, and the steps that need the owner.
 
 ## Store listing
 
-**App name** (30 max): `Sub-X: Cube Timer & Trainer`
+**App name** (30 max): `Sub-X: CFOP & Roux Cube Timer` (renamed 11 Dec 2026: another developer published an unrelated app called "Sub-X: Cube Timer & Trainer", `com.subx.mobile`, on 28 Nov)
 
 **Short description** (80 max):
 `Speedcubing timer with CFOP and Roux trainers, smart cube splits and comp sim.`
@@ -56,7 +56,7 @@ KEEP GOING
 
 SUB-X PRO
 • Full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and smart-cube splits
-• US $4.99 a month or $53.99 a year (local prices in other countries, Rp50,000 a month in Indonesia), and the first week is free. Cancel any time in Google Play.
+• US $4.99 a month or $49.99 a year (local prices in other countries), and the first week is free. Cancel any time in Google Play.
 
 Your times stay on your device unless you sign in to sync them.
 ```
@@ -70,7 +70,7 @@ Don't use "Rubik's" in the name or as a main keyword: it's a trademark.
 **Release notes (1.8):**
 ```
 • Sub-X Pro: full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and smart-cube splits.
-  US $4.99 a month or $53.99 a year (local prices in other countries, Rp50,000 a month in Indonesia), and the first week is free
+  US $4.99 a month or $49.99 a year (local prices in other countries, Rp50,000 a month in Indonesia), and the first week is free
 • The timer, every event, ao5/ao12, the beginner method and 2-look OLL and PLL stay free
 ```
 

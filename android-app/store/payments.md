@@ -1,6 +1,6 @@
 # Sub-X Pro: setting up payments
 
-**Prices now (10 Dec 2026): US $4.99 / $53.99, euro €4.99 / €53.99, UK £3.99, Canada C$6.99, Australia A$7.49, New Zealand NZ$8.49, Singapore S$6.48; no country above about $4.99. Everything cheaper is unchanged from "Regional prices (5 Dec 2026)" below (Indonesia Rp50,000). Paddle and Play Console still need these new prices set (the $7.49 figures below are the old ones). The $2.99 figures in the older notes here are out of date.** 26 Nov 2026 notes: $2.99 a month or $31.99 a year, plus discount codes. Yearly is 10% off twelve months ($35.88 → $32.29,
+**Prices now (12 Dec 2026): US $4.99 / $49.99, euro €4.99 / €49.99. A year costs about ten months ("save 16%") in every country; the yearly figures further down this file are the old ones, `REGION_PRICES` has the current table. Monthly: UK £3.99, Canada C$6.99, Australia A$7.49, New Zealand NZ$8.49, Singapore S$6.48; the countries in `REGION_PRICES` are all about $4.99 or less. Everything cheaper is unchanged from "Regional prices (5 Dec 2026)" below (Indonesia Rp50,000). **Play Console: done 12 Dec 2026** for those countries, monthly and yearly (edit each row: the bulk "Set price" box adds VAT on top). Still above $4.99 in Play, waiting for the owner to pick prices: Switzerland, Liechtenstein, Denmark, Norway, Sweden, Israel, Qatar, UAE, Saudi Arabia, Macao, Gibraltar, and the US-dollar ones at $5.99 (Bahrain, Bermuda, British Virgin Islands, Cayman Islands, Kuwait, Oman, Turks & Caicos). **Paddle live and sandbox: done 12 Dec 2026** (base $4.99 / $49.99 and 33 countries; where Paddle lacks the currency the yearly price is in US dollars: Malaysia $54.99 (still $5.49 a month), Philippines $39.99, Indonesia and Argentina $29.99, Pakistan $16.99, Egypt $13.99, Nigeria $12.99). RevenueCat still reads the sandbox. The $7.49 figures below are the old prices. The $2.99 figures in the older notes here are out of date.** 26 Nov 2026 notes: $2.99 a month or $31.99 a year, plus discount codes. Yearly is 10% off twelve months ($35.88 → $32.29,
 rounded down to $31.99), and the paywall has a "Have a code?" box for the monthly plan. Nothing about this turns payments on: the website still has no key, and every Pro feature stays
 free until `PRO_OPEN_UNTIL` (1 Jan 2027; a card trial follows once Paddle live and Play 1.9 are up).
 
@@ -15,6 +15,14 @@ free until `PRO_OPEN_UNTIL` (1 Jan 2027; a card trial follows once Paddle live a
 - Go Pro with a code buys that offer through Play. If the offer isn't set up, it says "this code isn't set up in
   Google Play yet" and charges nothing. On the website (Paddle, not live yet) codes only show the price for now.
 - **Not yet tried with a real Play offer.**
+
+## Google Play status (checked 12 Dec 2026)
+
+- 1.9 (version code 12) is **public in production** since 11 Dec. The description with the new prices was sent for review on 12 Dec.
+- Ready: `monthly` and `yearly` active in 175 countries, each with an active `trial-7d`; RevenueCat hands the Play app both plans.
+- Left for the owner: choose a **payout method** (Play Console → Payments profile → How you get paid: none selected);
+  turn on **real-time developer notifications** (Monetization setup; the topic name comes from RevenueCat's Play Store app
+  page); buy once with the license-tester account. No purchase has ever been made. `cube20` offer: not set up.
 
 ## Launch checklist (7 Dec 2026)
 
@@ -235,7 +243,7 @@ plugin running on a phone (app 1.8 builds, but it has not been run).
 
 Shaped like Netflix's regional prices: **Indonesia Rp50,000 a month (Rp539,000 a year)**, and every other country pays
 what Netflix charges there compared with Indonesia. That makes the US **$7.49 a month / $79.99 a year**, the UK
-£5.49, the euro countries €5.99, India ₹219 and so on. Yearly is about 10% off twelve months. The full table is
+£5.49, the euro countries €5.99, India ₹219 and so on. Yearly was about 10% off twelve months then (16% since 12 Dec 2026). The full table is
 `REGION_PRICES` in `docs/index.html` (the paywall shows it by the device's language region until the store's own
 prices load). The discount code CUBE20 takes 20% off whatever the local monthly price is.
 

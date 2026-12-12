@@ -826,6 +826,15 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 .bgn-step p, .bgn-step li { margin: 4px 0; line-height: 1.5; }
 .bgn-step ol { margin: 4px 0; padding-left: 20px; }
 .bgn-goal { color: var(--muted); }
+.bgn-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 8px; margin: 10px 0 0; }
+.bgn-case { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: start; background: var(--sunk); border-radius: 8px; padding: 10px; }
+.bgn-case svg { width: 84px; height: 84px; display: block; }
+.bgn-case p { margin: 2px 0 8px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.bgn-ex-title { margin: 0; font-family: var(--font-display); font-size: 21px; }
+.bgn-ex { margin: 12px 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.bgn-ex li { background: var(--sunk); border-radius: 8px; padding: 10px; }
+.bgn-ex li > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bgn-moves { margin: 6px 0 0; font-family: var(--font-mono); font-size: 14px; line-height: 1.6; word-spacing: .2em; overflow-wrap: anywhere; }
 .bgn-alg { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: var(--sunk); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
 .bgn-alg b { font-family: var(--font-display); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .bgn-alg code { font-family: var(--font-mono); font-size: 17px; word-spacing: .2em; }
@@ -1863,7 +1872,7 @@ body.running .hw-pop { display: none; }
       <button type="button" class="pill-btn p3d-ico p3d-step" id="p3dFwd" aria-label="Step forward" title="Step forward">▶</button>
       <select id="p3dSpeed" aria-label="Speed"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select>
     </div>
-    <label class="toggle" id="p3dAllWrap" for="p3dAll"><input type="checkbox" id="p3dAll"> Show last-layer colors</label>
+    <label class="toggle" id="p3dAllWrap" for="p3dAll"><input type="checkbox" id="p3dAll"> <span id="p3dAllLbl">Show last-layer colors</span></label>
     <p class="p3d-hint">Drag to look around the cube. Yellow on top, green in front. Space plays and pauses.</p>
   </div>
 </div>
@@ -2207,7 +2216,7 @@ body.running .hw-pop { display: none; }
   const okStats = v => !!v && typeof v === 'object' && Array.isArray(v.rec) && Array.isArray(v.sol) && v.rec.length === v.sol.length && v.rec.concat(v.sol).every(Number.isFinite);
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   {
-    for (const k of ['learned', 'learnedAt', 'learnE', 'memoPick', 'bgn', 'lessonSeen', 'lessonPref', 'fold', 'lastSess', 'sessions', 'ach', 'srs', 'trHist', 'caseStats', 'drillTimes']) if (db[k] !== undefined && !isObj(db[k])) db[k] = {};
+    for (const k of ['learned', 'learnedAt', 'learnE', 'memoPick', 'bgn', 'bgnE', 'lessonSeen', 'lessonPref', 'fold', 'lastSess', 'sessions', 'ach', 'srs', 'trHist', 'caseStats', 'drillTimes']) if (db[k] !== undefined && !isObj(db[k])) db[k] = {};
     for (const [k, s] of Object.entries(db.sessions)) if (!isObj(s)) { delete db.sessions[k]; delete db.solves[k]; }
     for (const [k, l] of Object.entries(db.solves)) db.solves[k] = Array.isArray(l) ? l.filter(s => cleanSolve(s)) : [];
     const now = Date.now();
@@ -2452,10 +2461,10 @@ body.running .hw-pop { display: none; }
     return { frame, svg };
   })();
   // F2L: grey out the last-layer pieces (any piece with a yellow sticker) so the pair stands out
-  function markGrey(st) {
+  function markGrey(st, keep) {   // keep(colors on the piece, this sticker's): a beginner step says which stickers stay colored
     const cols = new Map();
     for (const k of st) cols.set(k.p.join(), (cols.get(k.p.join()) || '') + k.col);
-    for (const k of st) k.grey = cols.get(k.p.join()).includes('U');
+    for (const k of st) k.grey = keep ? !keep(cols.get(k.p.join()), k.col) : cols.get(k.p.join()).includes('U');
     return st;
   }
   const F2L_VIEW = { yaw: -0.62, pitch: 0.5 }, LL_VIEW = { yaw: -0.62, pitch: 0.8 };
@@ -2475,7 +2484,7 @@ body.running .hw-pop { display: none; }
   const PAUSE_MS = 500;
   const gapBefore = i => P3.times && i > 0 ? P3.times[i] - P3.times[i - 1] : 0;
   function p3dReset() {
-    P3.st = markGrey(Cube.apply(Cube.solved(3), 3, P3.c.setup || Cube.invert(P3.c.alg)));
+    P3.st = markGrey(Cube.apply(Cube.solved(3), 3, P3.c.setup || Cube.invert(P3.c.alg)), P3.c.keep);
     P3.idx = 0; P3.anim = null; P3.playing = false; p3dUI();
   }
   function openPlayer(c) {
@@ -2489,8 +2498,9 @@ body.running .hw-pop { display: none; }
     P3.real = !!P3.times; sp.value = P3.real ? 'real' : String(P3.speed);
     Object.assign(P3, c.view || (c.mode === 'f2l' || c.mode === 'sb' ? F2L_VIEW : LL_VIEW));
     $('p3dTitle').textContent = c.name + (c.mode === 'pll' ? ' perm' : '');
-    $('p3dAllWrap').hidden = c.mode !== 'f2l' && c.mode !== 'sb';
-    const held = c.mode === 'cross' || c.id === 'tps' ? 'White on top, green in front.' : c.mode === 'solve' || c.mode === 'roux' ? 'White on the bottom, green in front.' : c.mode === 'lse' ? 'Set up from yellow on top, green in front (M turns move the centers).' : 'Yellow on top, green in front.';
+    $('p3dAllWrap').hidden = c.mode !== 'f2l' && c.mode !== 'sb' && !c.keep;
+    $('p3dAllLbl').textContent = c.keep ? 'Show all colors' : 'Show last-layer colors';
+    const held = c.held ? c.held : c.mode === 'cross' || c.id === 'tps' ? 'White on top, green in front.' : c.mode === 'solve' || c.mode === 'roux' ? 'White on the bottom, green in front.' : c.mode === 'lse' ? 'Set up from yellow on top, green in front (M turns move the centers).' : 'Yellow on top, green in front.';
     $('p3d').querySelector('.p3d-hint').textContent = `Drag to look around the cube. ${held}${matchMedia('(pointer: coarse)').matches ? '' : ' Space plays and pauses.'}`;
     $('p3d').hidden = false; P3.open = true;
     p3dReset(); p3dSize();
@@ -2531,7 +2541,7 @@ body.running .hw-pop { display: none; }
   function p3dDraw(turning) {
     const cv = $('p3dCanvas'), ctx = cv.getContext('2d'), W = cv.width, cs = getComputedStyle(document.documentElement);
     const body = cs.getPropertyValue('--plastic').trim() || '#16181C', grey = cs.getPropertyValue('--ll-off').trim() || '#9AA2AF';
-    const greyOn = (P3.c.mode === 'f2l' || P3.c.mode === 'sb') && !P3.allColors;
+    const greyOn = (P3.c.mode === 'f2l' || P3.c.mode === 'sb' || !!P3.c.keep) && !P3.allColors;
     const polys = Cube3D.frame(P3.st, { yaw: P3.yaw, pitch: P3.pitch, turning, body, colorOf: k => greyOn && k.grey ? grey : (['cross', 'solve', 'roux'].includes(P3.c.mode) ? PAL_WCA : PAL_LL)[k.col] });
     const s = W / 10.8;
     ctx.clearRect(0, 0, W, W); ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1, W / 400);
@@ -2629,7 +2639,7 @@ body.running .hw-pop { display: none; }
     Cube.apply(st, 3, setup);
     const idx = c => (c + 2) / 2, c = 24, o = 17, s = 8;
     // COLL: the corners in full color; the edges only show that they are oriented
-    const fill = k => mode === 'oll' ? (k.col === 'U' ? PAL_LL.U : 'var(--ll-off)') : mode === 'coll' && (k.p[0] === 0) !== (k.p[2] === 0) && k.n[1] !== 1 ? 'var(--ll-off)' : PAL_LL[k.col];
+    const fill = k => mode === 'eo' ? (k.col === 'U' && (!k.p[0] || !k.p[2]) ? PAL_LL.U : 'var(--ll-off)') : mode === 'oll' ? (k.col === 'U' ? PAL_LL.U : 'var(--ll-off)') : mode === 'coll' && (k.p[0] === 0) !== (k.p[2] === 0) && k.n[1] !== 1 ? 'var(--ll-off)' : PAL_LL[k.col];
     let out = `<rect x="${o - 2}" y="${o - 2}" width="${c * 3 + 4}" height="${c * 3 + 4}" rx="4" fill="var(--plastic)"/>`;
     for (const k of st) {
       if (k.p[1] !== 2) continue;
@@ -4200,7 +4210,7 @@ body.running .hw-pop { display: none; }
     else if (b.dataset.p3d) { const c = caseById(b.dataset.p3d); if (c) openPlayer(c); }
     else if (b.dataset.drill !== undefined) { const c = caseById(b.dataset.drill); if (c) startDrill(c); }
     else if (b.dataset.learn !== undefined) { const id = b.dataset.learn; setLearned(id, !db.learned[id]); save(); renderLearn(); }
-    else if (b.dataset.lset) goLearn(pageOf(b.dataset.lset));
+    else if (b.dataset.lset) goLearn(pageOf(b.dataset.lset), b.dataset.in);
     else if (b.dataset.method) { learnMethod = b.dataset.method; learnSet = pageOf(stepOf(lastStep[learnMethod] || METHODS[learnMethod].steps[0][0])); renderLearn(); }
     else if (b.dataset.lmode) { db.learnMode = b.dataset.lmode; save(); learnSet = lastStep[learnMethod] = pageOf(stepOf(learnSet)); renderLearn(); }
     else if (b.dataset.ex) exAction(b.dataset.ex);
@@ -4480,8 +4490,15 @@ body.running .hw-pop { display: none; }
       if (!!db.learned[k] !== was) changed++;
     }
     for (const [k, v] of Object.entries(O(data.learnedAt))) if (Number.isFinite(v) && !(db.learnedAt[k] <= v)) db.learnedAt[k] = v;   // the first time it was learned
-    // the beginner steps done, the cases picked to memorize and the lessons seen: on either side counts
-    for (const [key, val] of [['bgn', true], ['memoPick', 1], ['lessonSeen', 1]]) {
+    // the beginner steps done: the side that marked or unmarked a step last wins (neither knows when: done on either is done)
+    db.bgn = O(db.bgn); db.bgnE = O(db.bgnE);
+    for (const k of new Set(Object.keys(O(data.bgn)).concat(Object.keys(O(data.bgnE))))) {
+      const e = Number.isFinite(O(data.bgnE)[k]) ? data.bgnE[k] : 0, mineE = db.bgnE[k] || 0, was = !!db.bgn[k], theirs = !!O(data.bgn)[k];
+      if (e > mineE) { db.bgn[k] = theirs; db.bgnE[k] = e; } else if (!e && !mineE && theirs) db.bgn[k] = true;
+      if (!!db.bgn[k] !== was) changed++;
+    }
+    // the cases picked to memorize and the lessons seen: on either side counts
+    for (const [key, val] of [['memoPick', 1], ['lessonSeen', 1]]) {
       const inc = O(data[key]); if (!Object.keys(inc).length) continue;
       db[key] = O(db[key]); for (const [k, v] of Object.entries(inc)) if (v && !db[key][k]) { db[key][k] = val; changed++; }
     }
@@ -4907,15 +4924,34 @@ body.running .hw-pop { display: none; }
     { group: 'Look 1 · Orient the corners', items: OLL[1].items, mode: 'oll' },
     { group: 'Look 2 · Swap the corners', items: PLL.flatMap(g => g.items).filter(c => c.id === 'pll:t' || c.id === 'pll:y'), mode: 'pll' },
   ];
+  // 2-look PLL: the corners first, then the edges. The same cases as in PLL (so learned marks and times are shared), with
+  // how to hold each. Followed on every PLL position in the cube model: two algorithms at most always finish the cube.
+  const TWO_LOOK_PLL = ['pll:t', 'pll:y', 'pll:ua', 'pll:ub', 'pll:h', 'pll:z'];
+  const pll2 = (id, tip) => ({ ...PLL.flatMap(g => g.items).find(c => c.id === id), tip });
+  const PLL2_GROUPS = [
+    { group: 'Step 1 · Place the corners', pic: 'coll', note: 'Look only at the corners. Headlights are two corners on one side with the same color. Headlights on all four sides? The corners are done: go to step 2.', items: [
+      pll2('pll:t', 'Headlights on one side: hold them on the left.'),
+      pll2('pll:y', 'No headlights on any side: do it from any side.'),
+    ] },
+    { group: 'Step 2 · Place the edges', note: 'Now every side has headlights. Look for a finished side, all one color. All four finished? Turn the top to line it up and you are done.', items: [
+      pll2('pll:ua', 'One finished side: hold it facing you. The back edge is the color of the headlights on the left.'),
+      pll2('pll:ub', 'One finished side: hold it facing you. The back edge is the color of the headlights on the right.'),
+      pll2('pll:h', 'No finished side, and every edge matches the opposite side: do it from any side.'),
+      pll2('pll:z', 'No finished side, and the edges swap with their neighbors: hold it so the front edge is the color of the headlights on the left.'),
+    ] },
+  ];
+  // the cases of a set: those with its id prefix, or the six 2-look ones
+  const inCaseSet = (key, c) => key === 'pll2' ? TWO_LOOK_PLL.includes(c.id) : c.id.startsWith(key + ':');
   const SETS = {
     f2lb: { title: 'F2L in the other slots', lead: 'The same 41 cases in the other three slots, solved without turning the cube. Each picture looks at its slot.', more: 'Front-left (FL) is the mirror image of front-right (R U R\' becomes L\' U\' L), back-right (BR) the mirror the other way (R\' U\' R), and back-left (BL) is front-right turned round (R becomes L, F becomes B). Gray stickers are last-layer pieces that do not matter yet.', groups: F2L_BACK, mode: 'f2l' },
     f2l: { title: 'F2L', lead: 'The 41 cases for the front-right slot, with yellow on top. Gray stickers do not matter yet.', more: 'For the other slots, turn the cube so the slot is front-right, or learn them in Other slots. Gray stickers are last-layer pieces.', groups: F2L, mode: 'f2l' },
-    bgn: { title: 'Learn to solve', lead: 'Seven steps and six short algorithms for your first solve. Hold the cube with yellow on top the whole way through.' },
+    bgn: { title: 'Learn to solve', lead: 'Seven steps and seven short algorithms for your first solve. Hold the cube with yellow on top the whole way through.' },
     words: { title: 'Words cubers use', lead: "What the timer's numbers and the method names mean." },
     notation: { title: 'Notation', lead: 'How to read an algorithm: each letter turns one face a quarter turn clockwise, as you look at that face.' },
     oll: { title: '2-look OLL', lead: 'Ten algorithms, and the first three share one trigger.', groups: OLL, mode: 'oll' },
     ollf: { title: 'Full OLL', lead: 'All 57 cases, grouped by the shape on top. Each makes the top yellow in one algorithm.', more: 'Learn 2-look OLL first: its 7 corner cases are OLL 21 to 27 here.', groups: OLL_FULL, mode: 'oll' },
-    pll: { title: 'PLL', lead: 'All 21 cases. New to PLL? Start with 2-look PLL in the lesson below.', groups: PLL, mode: 'pll' },
+    pll2: { title: '2-look PLL', lead: 'Six algorithms finish the cube: one for the corners, then one for the edges.', more: 'These six are part of the full 21, so a case you mark learned here is learned in PLL too.', groups: PLL2_GROUPS, mode: 'pll' },
+    pll: { title: 'PLL', lead: 'All 21 cases. New to PLL? Start with 2-look PLL.', groups: PLL, mode: 'pll' },
     coll: { title: 'COLL', lead: '40 cases, grouped by the shape of the yellow corners. Gray edges do not matter yet.', groups: COLL, mode: 'coll' },
     collt: { title: 'COLL trainer', lead: 'One COLL case at a time: see how long you take to recognize it and to solve it.', more: 'Recognize each case from the corners, then solve them. Turn on random edges to practice all 472 ZBLL cases the 2-look way: COLL, then an edge PLL.' },
     ollt: { title: 'OLL trainer', lead: 'One OLL case at a time: see how long you take to recognize it and to solve it.' },
@@ -4952,7 +4988,7 @@ body.running .hw-pop { display: none; }
   // Learn is organized by method; Learn opens on your default one, at its first step
   const METHODS = {
     beginner: { name: 'Beginner', steps: [['bgn', 'Learn to solve'], ['notation', 'Notation'], ['words', 'Words']] },
-    cfop: { name: 'CFOP', steps: [['today', 'Today'], ['cross', 'Cross'], ['xcross', 'X-cross'], ['f2l', 'F2L cases'], ['f2lb', 'Other slots'], ['f2lt', 'F2L trainer'], ['f2lbf', 'Blind F2L'], ['oll', '2-look OLL'], ['ollf', 'Full OLL'], ['ollt', 'OLL trainer'], ['pll', 'PLL'], ['pllt', 'PLL trainer'], ['pllr', 'PLL recognition'], ['coll', 'COLL'], ['collt', 'COLL trainer'], ['tps', 'TPS'], ['saved', 'My solves'], ['notation', 'Notation'], ['words', 'Words']] },
+    cfop: { name: 'CFOP', steps: [['today', 'Today'], ['cross', 'Cross'], ['xcross', 'X-cross'], ['f2l', 'F2L cases'], ['f2lb', 'Other slots'], ['f2lt', 'F2L trainer'], ['f2lbf', 'Blind F2L'], ['oll', '2-look OLL'], ['ollf', 'Full OLL'], ['ollt', 'OLL trainer'], ['pll2', '2-look PLL'], ['pll', 'PLL'], ['pllt', 'PLL trainer'], ['pllr', 'PLL recognition'], ['coll', 'COLL'], ['collt', 'COLL trainer'], ['tps', 'TPS'], ['saved', 'My solves'], ['notation', 'Notation'], ['words', 'Words']] },
     roux: { name: 'Roux', steps: [['today', 'Today'], ['fb', 'First block'], ['sb', 'Second block'], ['cmll', 'CMLL'], ['lse', 'LSE'], ['tps', 'TPS'], ['saved', 'My solves'], ['notation', 'Notation'], ['words', 'Words']] },
   };
   // each Roux step has a Teach page (the lesson and a worked example) and a Train page (a trainer)
@@ -4960,9 +4996,9 @@ body.running .hw-pop { display: none; }
   const learnMode = () => db.learnMode === 'train' ? 'train' : 'teach';
   const stepOf = page => Object.keys(ROUX_PAGES).find(s => ROUX_PAGES[s].teach === page || ROUX_PAGES[s].train === page) || page;
   const pageOf = step => ROUX_PAGES[step] ? ROUX_PAGES[step][learnMode()] : step;
-  const LESSON = { cross: CFOP_STEPS[0], xcross: CFOP_STEPS[0], f2l: CFOP_STEPS[1], f2lb: CFOP_STEPS[1], f2lt: CFOP_STEPS[1], f2lbf: CFOP_STEPS[1], oll: CFOP_STEPS[2], ollf: CFOP_STEPS[2], ollt: CFOP_STEPS[2], pll: CFOP_STEPS[3], pllt: CFOP_STEPS[3], coll: CFOP_STEPS[4], collt: CFOP_STEPS[4], fb: ROUX_STEPS[0], sb: ROUX_STEPS[1], cmll: ROUX_STEPS[2], lse: ROUX_STEPS[3] };
+  const LESSON = { cross: CFOP_STEPS[0], xcross: CFOP_STEPS[0], f2l: CFOP_STEPS[1], f2lb: CFOP_STEPS[1], f2lt: CFOP_STEPS[1], f2lbf: CFOP_STEPS[1], oll: CFOP_STEPS[2], ollf: CFOP_STEPS[2], ollt: CFOP_STEPS[2], pll2: CFOP_STEPS[3], pll: CFOP_STEPS[3], pllt: CFOP_STEPS[3], coll: CFOP_STEPS[4], collt: CFOP_STEPS[4], fb: ROUX_STEPS[0], sb: ROUX_STEPS[1], cmll: ROUX_STEPS[2], lse: ROUX_STEPS[3] };
   // the Learn buttons, grouped by the step they belong to
-  const CHIP_GROUP = { cross: 'Cross', xcross: 'Cross', f2l: 'F2L', f2lb: 'F2L', f2lt: 'F2L', f2lbf: 'F2L', oll: 'OLL', ollf: 'OLL', ollt: 'OLL', pll: 'PLL', pllt: 'PLL', pllr: 'PLL', coll: 'COLL', collt: 'COLL',
+  const CHIP_GROUP = { cross: 'Cross', xcross: 'Cross', f2l: 'F2L', f2lb: 'F2L', f2lt: 'F2L', f2lbf: 'F2L', oll: 'OLL', ollf: 'OLL', ollt: 'OLL', pll2: 'PLL', pll: 'PLL', pllt: 'PLL', pllr: 'PLL', coll: 'COLL', collt: 'COLL',
     fb: 'Steps', sb: 'Steps', cmll: 'Steps', lse: 'Steps', tps: 'Practice', saved: 'Practice', notation: 'Help', words: 'Help' };
   const defMethod = () => METHODS[db.defMethod] ? db.defMethod : 'cfop';
   let learnMethod = defMethod(), learnSet = pageOf(METHODS[learnMethod].steps[0][0]);
@@ -5544,7 +5580,6 @@ body.running .hw-pop { display: none; }
   // A random last-layer case on a solved cube (yellow on top, green in front). The setup is the
   // algorithm backwards, rewritten as plain face turns, with random U turns so the case can face any way.
   const llt = Object.fromEntries(['oll', 'pll', 'cmll', 'coll'].map(k => [k, { c: null, scr: '', pool: 'focus', shown: false, hist: [], zb: false, ep: '' }]));
-  const TWO_LOOK_PLL = ['pll:t', 'pll:y', 'pll:ua', 'pll:ub', 'pll:h', 'pll:z'];
   const LL_POOLS = { oll: [['focus', 'Mostly my slowest'], ['all', 'All 57'], ['2look', '2-look OLL'], ['learned', 'Learned'], ['new', 'Not learned yet'], ['weak', 'Only my 5 slowest']], pll: [['focus', 'Mostly my slowest'], ['all', 'All 21'], ['2look', '2-look PLL'], ['learned', 'Learned'], ['new', 'Not learned yet'], ['weak', 'Only my 5 slowest']], cmll: [['focus', 'Mostly my slowest'], ['all', 'All 9'], ['learned', 'Learned'], ['new', 'Not learned yet'], ['weak', 'Only my 5 slowest']], coll: [['focus', 'Mostly my slowest'], ['all', 'All 40'], ['learned', 'Learned'], ['new', 'Not learned yet'], ['weak', 'Only my 5 slowest']], zbll: [['focus', 'Mostly my slowest'], ['all', 'All'], ['learned', 'Learned'], ['new', 'Not learned yet'], ['weak', 'Only my 5 slowest']] };
   const lltKind = () => learnSet === 'pllt' ? 'pll' : learnSet === 'cmllt' ? 'cmll' : learnSet === 'collt' ? 'coll' : 'oll';
   const caseKind = c => c.id.startsWith('pll:') ? 'pll' : c.id.startsWith('coll:') ? 'coll' : 'oll';   // a CMLL case either orients or swaps corners
@@ -6428,7 +6463,7 @@ body.running .hw-pop { display: none; }
   // What to learn next: the order of the CFOP lesson (Cross → What to learn, in order), then COLL, the other slots
   // and ZBLL. [set, name, the cases of that step if it's only part of the set, what they are]
   const LEARN_ORDER = [['f2l', 'F2L cases', ['f2l:1', 'f2l:2', 'f2l:3', 'f2l:4'], 'the 4 short inserts (F2L 1–4)'], ['oll', '2-look OLL'],
-    ['pll', 'PLL', ['pll:t', 'pll:y', 'pll:ua', 'pll:ub', 'pll:h', 'pll:z'], '2-look PLL: T and Y for the corners, then Ua, Ub, H and Z'], ['f2l', 'F2L cases'], ['pll', 'PLL'],
+    ['pll2', '2-look PLL', null, 'T and Y for the corners, then Ua, Ub, H and Z'], ['f2l', 'F2L cases'], ['pll', 'PLL'],
     ['ollf', 'Full OLL'], ['coll', 'COLL'], ['f2lb', 'F2L other slots']];
   // the yellow edges on top in an OLL case: a cross, a line, an L or none
   const ollEdges = c => { const e = Cube.apply(Cube.solved(3), 3, caseScramble(c)).filter(k => k.p[1] === 2 && k.n[1] === 1 && k.col === 'U' && k.p.filter(v => v === 0).length === 1);
@@ -6462,7 +6497,7 @@ body.running .hw-pop { display: none; }
       if (worst) items.push({ kind: 'train', page: worst.page, n: 6, why: `Your slowest case is ${worst.w.c.name} (${fmt(worst.w.a.tot)} to recognize and solve). The trainer focuses on your slowest.` });
       else if (!items.some(x => x.page === 'f2lt')) items.push({ kind: 'train', page: 'f2lt', n: 6, why: 'F2L pairs, one at a time. Once you have times, it focuses on your slowest.' });
       // 3. new cases from the first set you haven't finished
-      const left = ([k, , ids]) => ALL_CASES.filter(c => c.id.startsWith(k + ':') && (!ids || ids.includes(c.id)) && !planKnows(c));
+      const left = ([k, , ids]) => ALL_CASES.filter(c => inCaseSet(k, c) && (!ids || ids.includes(c.id)) && !planKnows(c));
       const set = LEARN_ORDER.find(s => left(s).length);
       if (set) items.push({ kind: 'learn', page: set[0], n: Math.min(2, left(set).length), why: (set[3] ? `Start with ${set[3]}. ` : '') + 'Watch them in 3D, drill them on the timer, then tap their ✓.' });
     }
@@ -6472,7 +6507,7 @@ body.running .hw-pop { display: none; }
   function planDone(it) {
     const t0 = dayStart();
     if (it.kind === 'train') return ((db.trHist || {})[it.page] || []).filter(r => (r.t || 0) >= t0).length;
-    if (it.kind === 'learn') return Object.entries(db.learnedAt || {}).filter(([id, t]) => t >= t0 && db.learned[id] && id.startsWith(it.page + ':')).length;
+    if (it.kind === 'learn') return Object.entries(db.learnedAt || {}).filter(([id, t]) => t >= t0 && db.learned[id] && inCaseSet(it.page, { id })).length;
     return Object.keys(EVENTS).concat(Object.keys(db.sessions)).reduce((n, k) => n + (db.solves[k] || []).filter(x => x.t >= t0 && !x.ex).length, 0);
   }
   function renderToday() {
@@ -6582,13 +6617,13 @@ body.running .hw-pop { display: none; }
     $('learnLead').textContent = learnSet === 'today' && neverSolved() && !Object.values(db.learned).some(Boolean)
       ? 'A short plan for today. It starts with the basics, then follows your own times.'
       : learnSet === 'today' && learnMethod === 'roux' ? 'A short Roux plan, new each day: first block, CMLL, LSE and timed solves.' : set.lead;
-    const count = key => ALL_CASES.filter(c => c.id.startsWith(key + ':')).length;
-    const done = key => ALL_CASES.filter(c => c.id.startsWith(key + ':') && db.learned[c.id]).length;
+    const count = key => ALL_CASES.filter(c => inCaseSet(key, c)).length;
+    const done = key => ALL_CASES.filter(c => inCaseSet(key, c) && db.learned[c.id]).length;
     const M = METHODS[learnMethod];
     $('methodBar').innerHTML = `<div class="seg" role="group" aria-label="Method">${Object.entries(METHODS).map(([k, m]) => `<button type="button" data-method="${k}" aria-pressed="${learnMethod === k}">${m.name}</button>`).join('')}</div>` +
       (learnMethod === 'roux' ? `<div class="seg" role="group" aria-label="Mode">${[['teach', 'Teach'], ['train', 'Train']].map(([k, l]) => `<button type="button" data-lmode="${k}" aria-pressed="${learnMode() === k}">${l}</button>`).join('')}</div>` : '') +
       (defMethod() === learnMethod ? `<span class="def">${M.name} is your default: Learn opens here.</span>` : `<button type="button" class="pill-btn" data-defmethod="${learnMethod}">Make ${M.name} my default</button>`) +
-      (learnMethod !== 'beginner' && !db.defMethod && neverSolved() && !Object.values(db.learned).some(Boolean) ? '<p class="callout"><b>Can\'t solve a cube yet?</b> Start with the beginner method: seven steps and six short algorithms. <button type="button" class="pill-btn" data-method="beginner">Learn to solve</button></p>' : '');
+      (learnMethod !== 'beginner' && !db.defMethod && neverSolved() && !Object.values(db.learned).some(Boolean) ? '<p class="callout"><b>Can\'t solve a cube yet?</b> Start with the beginner method: seven steps and seven short algorithms. <button type="button" class="pill-btn" data-method="beginner">Learn to solve</button></p>' : '');
     const chip = ([k, label]) => { const n = SETS[k].groups && count(k) && done(k) ? `${done(k)}/${count(k)}` : ''; return `<button type="button" class="chip" data-lset="${k}" aria-pressed="${stepOf(learnSet) === k}">${label}${n ? `<small>${n}</small>` : ''}</button>`; };
     const groups = []; for (const st of M.steps) { const g = CHIP_GROUP[st[0]] || ''; if (!groups.length || groups[groups.length - 1].g !== g) groups.push({ g, items: [] }); groups[groups.length - 1].items.push(st); }
     $('learnChips').innerHTML = groups.map(G => G.g ? `<div class="chip-group" role="group" aria-label="${G.g}"><span class="chip-label">${G.g}</span>${G.items.map(chip).join('')}</div>` : G.items.map(chip).join('')).join('');
@@ -6615,15 +6650,16 @@ body.running .hw-pop { display: none; }
     const memoOn = MEMO_SETS.includes(learnSet);
     if (memoOn && quiz.open === learnSet && !quiz.cur) { if (memoPool(learnSet).length) pickQuiz(); else quiz.open = null; }
     if (memoOn) html += quiz.open === learnSet ? memoPanelHtml() : memoBarHtml();
+    if (learnSet === 'pll2') html += `<div class="row-btns" style="margin:10px 0"><button type="button" class="btn ghost" data-train2>Train these six</button></div>`;
     let shown = set.groups;
     for (const g of shown) {
       const mode = g.mode || set.mode, coll = g.coll && COLL.flatMap(x => x.items).find(x => x.id === g.coll);
       const had = g.items.filter(c => db.learned[c.id]).length;
-      html += `<div class="group-title"><span>${esc(g.group)}${coll ? ` · the corners of COLL ${esc(coll.name)}` : ''}</span><small>${had}/${g.items.length} learned</small>${memoOn ? `<button type="button" class="mini-btn" data-mz="group" data-ids="${g.items.map(c => c.id).join(',')}">${g.items.every(c => db.memoPick[c.id]) ? 'Unpick all' : 'Pick all'}</button>` : ''}</div><div class="cards">`;
+      html += `<div class="group-title"><span>${esc(g.group)}${coll ? ` · the corners of COLL ${esc(coll.name)}` : ''}</span><small>${had}/${g.items.length} learned</small>${memoOn ? `<button type="button" class="mini-btn" data-mz="group" data-ids="${g.items.map(c => c.id).join(',')}">${g.items.every(c => db.memoPick[c.id]) ? 'Unpick all' : 'Pick all'}</button>` : ''}</div>${g.note ? `<p class="set-hint">${esc(g.note)}</p>` : ''}<div class="cards">`;
       for (const c of g.items) {
         const L = !!db.learned[c.id];
         const P = memoOn && !!db.memoPick[c.id];
-        html += `<article class="case${L ? ' learned' : ''}${P ? ' picked' : ''}"><div class="case-head">${caseDiagram({ ...c, mode }, true)}<div><h3>${esc(c.name)}${mode === 'pll' ? '<small>perm</small>' : ''}</h3>` +
+        html += `<article class="case${L ? ' learned' : ''}${P ? ' picked' : ''}"><div class="case-head">${caseDiagram({ ...c, mode: g.pic || mode }, true)}<div><h3>${esc(c.name)}${mode === 'pll' ? '<small>perm</small>' : ''}</h3>` +
           (c.tip ? `<p class="tip">${esc(c.tip)}</p>` : '') + `</div></div>` +
           `<button type="button" class="learn-tick" data-learn="${c.id}" aria-pressed="${L}" aria-label="Mark learned: ${esc(c.name)}" title="${L ? 'Learned' : 'Mark learned'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` +
           `<p class="alg">${esc(c.alg)}</p><p class="setup scr-line">Scramble: <span>${esc(caseScramble(c))}</span></p>` + caseTimesHtml(c.id) +
@@ -6639,6 +6675,11 @@ body.running .hw-pop { display: none; }
   const caseScrambles = {};
   const caseScramble = c => caseScrambles[c.id] || (caseScrambles[c.id] = Cube.invert(Solver.faceTurns(c.alg).join(' ')));
 
+  // 2-look PLL → Train these six: the PLL trainer, on its 2-look cases
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-train2]')) return;
+    Object.assign(llt.pll, { pool: '2look', c: null, scr: '' }); goLearn('pllt');
+  });
   // ---------- Learn → Beginner: the layer-by-layer method, every algorithm checked in the cube model ----------
   // Each "repeat until" rule was simulated on hundreds of random cubes: corners take at most 5 R U R' U',
   // the cross at most 3 goes, the yellow face at most 3 Sunes, corners at most 2 and edges at most 3 goes.
@@ -6646,49 +6687,187 @@ body.running .hw-pop { display: none; }
     { t: 'White cross', goal: 'A white plus on one side, with each edge matching the center next to it.', how: [
       'Hold yellow on top. Bring the four white edges up around the yellow center, white facing up. It looks like a flower: the daisy. Take your time, there\'s no algorithm.',
       'For each white petal: turn the top until its other color matches the center below it, then turn that side twice (a half turn). The white edge drops to the bottom.',
-      'When all four are down, the white cross is on the bottom and yellow is still on top. Keep holding it this way.'] },
+      'When all four are down, the white cross is on the bottom and yellow is still on top. Keep holding it this way.'],
+      cases: [
+        ["White edge in the middle layer", "Turn the side that lifts it to the top, white facing up (here, R). If a petal is already there, turn the top first to make room.", "R", "R", "R"],
+        ["White edge on the bottom, facing down", "Turn that side twice (here, F2). This picture looks from below.", "", "F2", "F", -0.5],
+        ["White edge facing out", "Turn that side once, so it goes to the middle layer. Then lift it from there (here, F then R).", "R F'", "F R", "R"],
+        ["The daisy, ready to drop", "Match each petal's side color with its center, then turn that side twice.", "B2 L2 R2 F2 U", "U' F2 R2 L2 B2"]], },
     { t: 'White corners', goal: 'The whole white side, with the first layer around it matching the centers.', how: [
       'Find a corner on top with white on it. Turn the top until the corner sits above the gap it belongs in: its two other colors match the centers either side.',
       'Turn the whole cube so that gap is at the front-right. Repeat the algorithm until the corner drops in, white on the bottom (up to 5 times).',
       'A white corner stuck in the bottom in the wrong place or twisted? Hold it at front-right and do the algorithm once to bring it up.'],
+      cases: [
+        ["White faces right", "Do it once.", "U R U' R'", "R U R' U'"],
+        ["White faces up", "Do it 3 times.", "U R U' R' U R U' R' U R U' R'", "R U R' U' R U R' U' R U R' U'"],
+        ["White faces you", "Do it 5 times.", "U R U' R' U R U' R' U R U' R' U R U' R' U R U' R'", "R U R' U' R U R' U' R U R' U' R U R' U' R U R' U'"]],
       algs: [['Repeat', "R U R' U'", 'f2l']] },
     { t: 'Middle edges', goal: 'The first two layers done.', how: [
       'Find an edge on top with no yellow on it. Turn the top until its front color matches the front center.',
       'If its top color matches the right center, do Right. If it matches the left center, do Left.',
       'An edge stuck in the middle the wrong way round? Do either algorithm there to bring it up, then put it in properly.'],
+      cases: [
+        ["The top color matches the right center", "Do Right.", "F' U' F U R U R' U'", "U R U' R' U' F' U F"],
+        ["The top color matches the left center", "Do Left.", "F U F' U' L' U' L U", "U' L' U L U F U' F'"],
+        ["Stuck in the middle, wrong way round", "Do Right to bring it up, turn the top twice, then do Right again.", "F' U' F U R U R' U' U2 F' U' F U R U R' U'", "U R U' R' U' F' U F U2 U R U' R' U' F' U F"]],
       algs: [['Right', "U R U' R' U' F' U F", 'f2l'], ['Left', "U' L' U L U F U' F'", 'f2l']] },
     { t: 'Yellow cross', goal: 'A yellow plus on top (the corners don\'t matter yet).', how: [
       'Look only at the edges on top: you\'ll see a dot, an L, a line, or the cross already.',
       'Line: hold it left to right. L: hold it pointing back and left. Dot: any way. Do the algorithm and look again (up to 3 times).'],
+      cases: [
+        ["Line", "Hold it left to right. One go.", "F U R U' R' F'", "F R U R' U' F'"],
+        ["L", "Hold it pointing back and left. Two goes.", "F U R U' R' F' F U R U' R' F'", "F R U R' U' F' F R U R' U' F'"],
+        ["Dot", "Hold it any way. Up to three goes: turn the top between them so the shape is held right.", "F U R U' R' F' F U R U' R' F' U2 F U R U' R' F'", "F R U R' U' F' U2 F R U R' U' F' F R U R' U' F'"]],
       algs: [['Cross', "F R U R' U' F'", 'll']] },
     { t: 'Yellow face', goal: 'The whole top yellow.', how: [
       'Count the yellow corners on top. One: turn the top so it\'s at the front-left. None: turn so the front-left corner has yellow facing left. Two: turn so the front-left corner has yellow facing you.',
       'Do the algorithm, then count again (up to 3 times).'],
+      cases: [
+        ["One yellow corner", "Hold it at the front-left.", "R U2 R' U' R U' R'", "R U R' U R U2 R'"],
+        ["No yellow corners", "Front-left corner: yellow faces left.", "R U2 R' U' R U' R' R U2 R' U' R U' R'", "R U R' U R U2 R' R U R' U R U2 R'"],
+        ["Two yellow corners", "Front-left corner: yellow faces you.", "R U2 R' U' R U' R' U2 R U2 R' U' R U' R' R U2 R' U' R U' R'", "R U R' U R U2 R' R U R' U R U2 R' U2 R U R' U R U2 R'"]],
       algs: [['Sune', "R U R' U R U2 R'", 'll']] },
     { t: 'Yellow corners', goal: 'The four top corners in the right places.', how: [
       'Look for headlights: two corners on one side with the same color. Turn the top to put them at the back and do the algorithm.',
       'No headlights anywhere? Do it once from any side, and you\'ll have some. Then turn the top until the corners match the side centers (at most 2 goes).'],
+      cases: [
+        ["Headlights", "Two corners with the same color on one side: hold them at the back. One go.", "R2 B2 R F R' B2 R F' R", "R' F R' B2 R F' R' B2 R2"],
+        ["No headlights", "Do it once, put the new headlights at the back, then do it again.", "R2 B2 R F R' B2 R F' R U' R2 B2 R F R' B2 R F' R", "R' F R' B2 R F' R' B2 R2 U R' F R' B2 R F' R' B2 R2"]],
       algs: [['Corners', "R' F R' B2 R F' R' B2 R2", 'll']] },
     { t: 'Yellow edges', goal: 'Solved!', how: [
       'Find a side that\'s completely finished and turn the whole cube so it\'s at the back. Do the algorithm and look again (up to 3 times).',
       'No finished side? Do it once from any side first.'],
+      cases: [
+        ["One finished side", "Hold it at the back. One or two goes.", "R2 U R U R' U' R' U' R' U R'", "R U' R U R U R U' R' U' R2"],
+        ["No finished side", "Do it once from any side. Now one side is finished: hold it at the back and go again.", "M2 U M2 U2 M2 U M2", "R U' R U R U R U' R' U' R2 y R U' R U R U R U' R' U' R2"]],
       algs: [['Edges', "R U' R U R U R U' R' U' R2", 'll']] },
   ];
+  // Which stickers matter in each step (the rest are grey in its pictures and in the player). Yellow is on top here, so
+  // in the cube model yellow is U and white is D. cols: every color on the piece, col: the sticker's own.
+  const BGN_KEEP = [
+    (cols, col) => cols.length === 1 || (cols.length === 2 && cols.includes('D')),
+    (cols, col) => cols.length === 1 || cols.includes('D'),
+    (cols, col) => cols.length === 1 || !cols.includes('U'),
+    (cols, col) => cols.length === 1 || !cols.includes('U') || (cols.length === 2 && col === 'U'),
+    (cols, col) => cols.length === 1 || !cols.includes('U') || col === 'U',
+  ];
+  // a step 1 case with a fifth part shows only that white edge (by its other color); a sixth is the angle to look from
+  const bgnKeep = (i, c) => c[4] ? cols => cols.length === 1 || (cols.length === 2 && cols.includes('D') && cols.includes(c[4])) : BGN_KEEP[i];
+  const bgnLook = (i, c) => i > 2 ? LL_VIEW : c[5] ? { ...F2L_VIEW, pitch: c[5] } : F2L_VIEW;
+  const BGN_TOP = { 3: 'eo', 4: 'oll', 5: 'pll', 6: 'pll' };   // the last four steps are drawn looking down at the top
+  function bgnPic(i, c) {
+    const setup = c[2];
+    if (BGN_TOP[i]) return llDiagramSetup(setup, BGN_TOP[i]);
+    const st = markGrey(Cube.apply(Cube.solved(3), 3, setup), bgnKeep(i, c));
+    return Cube3D.svg(Cube3D.frame(st, { ...bgnLook(i, c), body: 'var(--plastic)', colorOf: k => k.grey ? 'var(--ll-off)' : PAL_LL[k.col] }), 'The case in 3D: yellow on top');
+  }
+  // ---------- a whole solve by the beginner method ----------
+  // Follows the steps above to the letter from any scramble (yellow on top, white on the bottom), and returns each
+  // step's moves. Checked on thousands of random scrambles: every one ends solved.
+  const BgnSolver = (() => {
+    const U = [0, 1, 0], D = [0, -1, 0], S = [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0]], N = [0, 1, 2, 3];   // S: front, right, back, left
+    const AUF = ['', 'U', 'U2', "U'"], TURN = ['', 'y', 'y2', "y'"], MOVES = ['U', 'D', 'R', 'L', 'F', 'B'].flatMap(f => [f, f + "'", f + '2']);
+    const alg = (i, j) => BEGINNER[i].algs[j || 0][1];
+    const pos = ns => [0, 1, 2].map(a => 2 * ns.reduce((t, n) => t + n[a], 0)), same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+    const at = (st, ns, n) => { const p = pos(ns); return st.find(k => same(k.p, p) && same(k.n, n)).col; };
+    const mid = (st, n) => at(st, [n], n), home = (st, ns) => ns.every(n => at(st, ns, n) === mid(st, n));
+    const copy = st => st.map(k => ({ p: k.p.slice(), n: k.n.slice(), col: k.col }));
+    const after = (st, u) => u ? Cube.apply(copy(st), 3, AUF[u]) : st;
+    const isEdge = p => p.filter(v => !v).length === 1, petals = s => s.filter(k => k.p[1] === 2 && k.n[1] === 1).length;
+    // the shortest way to bring up one more petal, keeping the ones already up
+    function petal(whites) {
+      const n = petals(whites), key = s => s.map(k => k.p + '/' + k.n).join('|'), seen = new Set([key(whites)]);
+      for (let level = [[whites, []]]; level.length;) {
+        const next = [];
+        for (const [s, path] of level) for (const m of MOVES) {
+          if (path.length && path[path.length - 1][0] === m[0]) continue;
+          const t = Cube.apply(copy(s), 3, m), k = key(t); if (seen.has(k)) continue;
+          seen.add(k); if (petals(t) > n) return [...path, m];
+          next.push([t, [...path, m]]);
+        }
+        level = next;
+      }
+      return [];
+    }
+    function solve(scramble) {
+      const st = Cube.apply(Cube.solved(3), 3, scramble), out = BEGINNER.map(() => []); let step = 0, left = 400;
+      const go = txt => { for (const m of Cube.tokens(txt)) { if (--left < 0) throw new Error('beginner solve got stuck'); Cube.apply(st, 3, m); out[step].push(m); } };
+      // the cheapest way to line a piece up: a top turn, then turning the whole cube
+      const line = ok => { let b = null; for (const i of N) for (const u of N) if ((!b || !!u + !!i < !!b.u + !!b.i) && ok(after(st, u), i)) b = { i, u }; return b; };
+      const hold = ok => { let k = 0; while (k < 4 && !ok()) { Cube.apply(st, 3, 'U'); k++; } if (k % 4) out[step].push(AUF[k]); };   // one top turn, not U U U
+      for (let w; petals(w = st.filter(k => k.col === 'D' && isEdge(k.p))) < 4;) go(petal(w).join(' '));
+      for (let k = 0; k < 4; k++) { const b = line((t, i) => at(t, [U, S[i]], U) === 'D' && at(t, [U, S[i]], S[i]) === mid(t, S[i])); go(AUF[b.u] + ' ' + 'FRBL'[b.i] + '2'); }
+      step = 1;
+      const slot = i => [D, S[i], S[(i + 1) % 4]];
+      while (N.some(i => !home(st, slot(i)))) {
+        const b = line((t, i) => { const c = [U, S[i], S[(i + 1) % 4]]; return c.map(n => at(t, c, n)).sort().join() === slot(i).map(n => mid(t, n)).sort().join(); });
+        if (b) { go(AUF[b.u] + ' ' + TURN[b.i]); while (!home(st, slot(0))) go(alg(1)); }
+        else { go(TURN[N.find(i => !home(st, slot(i)) && slot(i).some(n => at(st, slot(i), n) === 'D'))]); go(alg(1)); }
+      }
+      step = 2;
+      const gap = i => [S[i], S[(i + 1) % 4]];
+      while (N.some(i => !home(st, gap(i)))) {
+        const b = line((t, i) => at(t, [U, S[i]], U) !== 'U' && at(t, [U, S[i]], S[i]) === mid(t, S[i]));
+        if (b) { go(AUF[b.u] + ' ' + TURN[b.i]); go(alg(2, at(st, [U, S[0]], U) === mid(st, S[1]) ? 0 : 1)); }
+        else { go(TURN[N.find(i => !home(st, gap(i)))]); go(alg(2)); }
+      }
+      step = 3;
+      const up = () => N.filter(i => at(st, [U, S[i]], U) === 'U').join('');
+      while (up() !== '0123') { if (up()) hold(() => up() === '13' || up() === '23'); go(alg(3)); }
+      step = 4;
+      const corner = i => [U, S[i], S[(i + 1) % 4]], ups = () => N.filter(i => at(st, corner(i), U) === 'U').length;
+      while (ups() < 4) { const w = ups() === 1 ? U : ups() ? S[0] : S[3]; hold(() => at(st, corner(3), w) === 'U'); go(alg(4)); }
+      step = 5;
+      const lights = i => at(st, corner(i), S[i]) === at(st, corner((i + 3) % 4), S[i]);
+      while (!N.every(lights)) { if (N.some(lights)) hold(() => lights(2)); go(alg(5)); }
+      hold(() => at(st, corner(0), S[0]) === mid(st, S[0]));
+      step = 6;
+      const done = i => home(st, [U, S[i]]);
+      while (!N.every(done)) { const i = N.find(done); if (i !== undefined) go(TURN[(i + 2) % 4]); go(alg(6)); }
+      return out.map(l => l.join(' '));
+    }
+    return { solve };
+  })();
+  // The example: a scramble done the usual way (white on top, green in front), then the cube turned over with green still
+  // in front. Its moves are kept as they look from there, where U and D, and R and L, have swapped.
+  const bgnEx = { scr: '', under: '', steps: null, open: false };
+  function bgnExNew() { bgnEx.scr = genScramble('333'); bgnEx.under = CrossSolver.flip(Cube.tokens(bgnEx.scr)).join(' '); bgnEx.steps = BgnSolver.solve(bgnEx.under); }
+  const bgnMoves = m => m.replace(/(?:R U R' U'(?: |$)){2,}/g, t => `(R U R' U') ×${t.trim().split(' ').length / 4}  `).trim();   // a repeated algorithm reads as (…) ×3
+  function bgnExHtml() {
+    if (!bgnEx.open) return '';
+    if (!bgnEx.steps) bgnExNew();
+    return `<p>Do this scramble with white on top and green in front. Then turn the cube over so yellow is on top, with green still in front.</p>
+      <p class="scramble">${esc(bgnEx.scr)}</p>
+      <ol class="bgn-ex">${bgnEx.steps.map((m, i) => `<li><div><b>${esc(BEGINNER[i].t)}</b>${m ? `<button type="button" class="pill-btn" data-bgn="ex:${i}" aria-label="Watch in 3D: ${esc(BEGINNER[i].t)}">Watch in 3D</button>` : ''}</div><p class="bgn-moves">${m ? esc(bgnMoves(m)) : 'Already done'}</p></li>`).join('')}</ol>
+      <p class="bgn-goal">y means turn the whole cube, like a U turn. There are lots of moves because it uses only the algorithms on this page.</p>
+      <div class="row-btns"><button type="button" class="pill-btn" data-bgn="new">New example</button></div>`;
+  }
   function renderBeginner() {
     const D = db.bgn || {}, n = BEGINNER.filter((_, i) => D[i]).length;
     $('learnBody').innerHTML = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${BEGINNER.length}" aria-valuenow="${n}" aria-label="${n} of ${BEGINNER.length} steps"><i style="width:${Math.round(n / BEGINNER.length * 100)}%"></i></div>
       <div class="bgn">${BEGINNER.map((st, i) => `<section class="panel bgn-step${D[i] ? ' done' : ''}"><span class="plan-tick" aria-hidden="true">${D[i] ? '✓' : i + 1}</span><div>
         <h3>${esc(st.t)}</h3><p class="bgn-goal">Goal: ${esc(st.goal)}</p><ol>${st.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>
-        ${(st.algs || []).map(([name, alg], j) => `<div class="bgn-alg"><b>${esc(name)}</b><code>${esc(alg)}</code><button type="button" class="pill-btn" data-bgn="watch:${i}:${j}">Watch in 3D</button></div>`).join('')}
-        <div class="row-btns" style="margin-top:6px"><button type="button" class="pill-btn learn-btn" data-bgn="done:${i}" aria-pressed="${!!D[i]}">${D[i] ? 'Done' : 'Mark as done'}</button></div>
+        ${(st.algs || []).map(([name, alg]) => `<div class="bgn-alg"><b>${esc(name)}</b><code>${esc(alg)}</code></div>`).join('')}
+        ${BGN_TOP[i] ? '<p class="bgn-goal">These look straight down at the top. The front is at the bottom of the picture.</p>' : ''}
+        <div class="bgn-cases">${st.cases.map((c, j) => { const [name, what] = c; return `<div class="bgn-case">${bgnPic(i, c)}<div><b>${esc(name)}</b><p>${esc(what)}</p><button type="button" class="pill-btn" data-bgn="watch:${i}:${j}" aria-label="Watch in 3D: ${esc(name)}">Watch in 3D</button></div></div>`; }).join('')}</div>
+        <div class="row-btns" style="margin-top:10px"><button type="button" class="pill-btn learn-btn" data-bgn="done:${i}" aria-pressed="${!!D[i]}" aria-label="Mark as done: ${esc(st.t)}">${D[i] ? 'Done' : 'Mark as done'}</button></div>
       </div></section>`).join('')}
-      <p class="callout plan-win"><b>What next</b>Time your solves in the Timer. Once you're under about a minute, CFOP's 2-look OLL and PLL make the last layer much quicker: they're in CFOP, and you already know some (Sune, the corners and edges algorithms).</p></div>`;
+      <section class="panel"><h3 class="bgn-ex-title">See a whole solve</h3><p class="bgn-goal">One scramble solved with these seven steps. Follow along on your own cube.</p>
+        <button type="button" class="btn ghost" data-bgn="example" aria-expanded="${bgnEx.open}">${bgnEx.open ? 'Hide the example' : 'Show an example'}</button>${bgnExHtml()}</section>
+      <p class="callout plan-win"><b>What next</b>Time your solves in the Timer. Once you're under about a minute, CFOP's 2-look OLL and PLL make the last layer much quicker, and you already know some of it. <button type="button" class="pill-btn" data-lset="oll" data-in="cfop">2-look OLL</button> <button type="button" class="pill-btn" data-lset="pll2" data-in="cfop">2-look PLL</button></p></div>`;
   }
   function bgnAction(a) {
     const [k, i, j] = a.split(':');
-    if (k === 'done') { db.bgn = db.bgn || {}; db.bgn[i] = !db.bgn[i]; save(); renderBeginner(); return; }
-    const st = BEGINNER[+i], g = st && st.algs && st.algs[+j]; if (!g) return;
-    openPlayer({ id: `bgn:${i}:${j}`, name: `${st.t}: ${g[0]}`, alg: g[1], mode: g[2] });
+    if (k === 'done') { db.bgn = db.bgn || {}; db.bgn[i] = !db.bgn[i]; (db.bgnE = db.bgnE || {})[i] = Date.now(); save(); renderLearn(); return; }
+    if (k === 'example') { bgnEx.open = !bgnEx.open; renderLearn(); return; }
+    if (k === 'new') { bgnExNew(); renderLearn(); return; }
+    const st = BEGINNER[+i]; if (!st) return;
+    if (k === 'ex') {
+      const turned = bgnEx.steps.slice(0, +i).some(m => m.includes('y'));
+      openPlayer({ id: 'bgnex', name: `Example: ${st.t}`, alg: bgnEx.steps[+i], setup: [bgnEx.under, ...bgnEx.steps.slice(0, +i)].join(' '), mode: 'bgn', view: bgnLook(+i, []), keep: BGN_KEEP[+i], held: turned ? 'Yellow on top, held as the step before left it.' : '' });
+      return;
+    }
+    const c = st.cases[+j]; if (c) openPlayer({ id: `bgn:${i}:${j}`, name: `${st.t}: ${c[0]}`, alg: c[3], setup: c[2] || 'U U\'', mode: 'bgn', view: bgnLook(+i, c), keep: bgnKeep(+i, c) });
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-bgn]'); if (b) bgnAction(b.dataset.bgn); });
   const WORDS = [
@@ -6722,10 +6901,10 @@ body.running .hw-pop { display: none; }
   // on a solved cube (yellow on top, green in front) and solve it from memory. Misses come back in a minute, known
   // ones after 1, 3, 7, 16 and 35 days (SRS_DAYS). With a smart cube the scramble crosses off as you turn, and the
   // cube checks your solve: solved without peeking counts as known.
-  const MEMO_SETS = ['f2l', 'oll', 'ollf', 'pll', 'coll', 'zbll'];
+  const MEMO_SETS = ['f2l', 'oll', 'ollf', 'pll2', 'pll', 'coll', 'zbll'];
   const memoStep = c => { const k = c.id.split(':')[0]; return k === 'f2l' ? 'f2l' : k === 'oll' || k === 'ollf' ? 'oll' : k === 'coll' ? 'coll' : 'll'; };
   db.memoPick = db.memoPick || {};
-  const memoPool = set => ALL_CASES.filter(c => c.id.startsWith(set + ':') && db.memoPick[c.id]);
+  const memoPool = set => ALL_CASES.filter(c => inCaseSet(set, c) && db.memoPick[c.id]);
   let quiz = { open: null, cur: null, shown: false, hint: false, peeked: false, graded: false, phase: 'setup', T: null, t0: 0, ms: 0, right: 0, total: 0 };
   const memoSmart = () => typeof SM !== 'undefined' && !!SM && !!SM.conn && typeof SmartCore !== 'undefined';
   const memoActive = () => view === 'learn' && quiz.open === learnSet && !!quiz.cur;

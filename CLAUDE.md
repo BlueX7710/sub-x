@@ -25,7 +25,7 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   `docs/privacy.html`.
 - The Stackmat reader is website and app only (the claude.ai page has no microphone), like the camera and
   smart cube: `tools/sync.sh` rejects those hunks for the claude.ai copy on purpose.
-- Pro (US $4.99 a month or $53.99 a year, euro countries €4.99; capped 10 Dec 2026 so no country pays more than about $4.99, Indonesia Rp50,000, Netflix-shaped regional prices in `REGION_PRICES` (set 5 Dec 2026), a free week, discount codes from "Have a code?" (`PROMO`, each a Play offer); RevenueCat with Google Play Billing in the Play app and Paddle
+- Pro (US $4.99 a month or $49.99 a year, euro countries €4.99; capped 10 Dec 2026 so no country pays more than about $4.99, Indonesia Rp50,000, Netflix-shaped regional prices in `REGION_PRICES` (set 5 Dec 2026), a free week, discount codes from "Have a code?" (`PROMO`, each a Play offer); RevenueCat with Google Play Billing in the Play app and Paddle
   on the web (card, PayPal, Apple Pay); setup in `android-app/store/payments.md`): `PRO_LIVE` turns on once `PAY` has a key, and then Pro
   comes only from the store (`proStoreActive`), never from `db`. Each copy checks its own key: the Play app 1.8+
   uses `PAY.android`; the website, the GitHub APK and older apps use `PAY.web`. So the Android key alone locks Pro

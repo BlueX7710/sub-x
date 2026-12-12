@@ -26,6 +26,13 @@ const bare = /sub-x-cube-timer\.html/.test(url);   // the claude.ai copy has no 
   }
   const p = await open({ viewport: { width: 1280, height: 900 } });
   await p.goto(url + '#learn'); await p.waitForTimeout(600); await pastCards(p);
+  await p.click('[data-method="beginner"]'); await p.waitForTimeout(200);
+  if (await p.locator('.bgn-case svg').count() !== 20) errors.push('beginner: expected 20 case pictures');
+  await p.click('[data-bgn="example"]'); await p.waitForTimeout(300);
+  if (await p.locator('.bgn-ex li').count() !== 7) errors.push('beginner: the example solve has no seven steps');
+  await p.click('[data-bgn="watch:1:0"]'); await p.waitForTimeout(200); await p.keyboard.press('Escape');
+  await p.click('.plan-win [data-lset="pll2"]'); await p.waitForTimeout(200);
+  if (await p.locator('.case').count() !== 6) errors.push('2-look PLL: expected 6 cases');
   for (const method of ['cfop', 'roux']) {
     await p.click(`[data-method="${method}"]`); await p.waitForTimeout(200);
     for (const mode of method === 'roux' ? ['teach', 'train'] : [null]) {
