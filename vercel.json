@@ -9,6 +9,12 @@
   "redirects": [
     { "source": "/s/:id([A-Za-z0-9]{7})", "destination": "/#s=:id", "permanent": false },
     {
+      "source": "/geo",
+      "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "(?<cc>[A-Z]{2})" }],
+      "destination": "/geo.json?cc=:cc",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "www.subxcubing.com" }],
       "destination": "https://subxcubing.com/:path*",

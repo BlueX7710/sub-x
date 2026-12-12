@@ -27,6 +27,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin && !CACHED_HOSTS.includes(url.hostname)) return;
   if (url.origin === self.location.origin && url.pathname.startsWith('/__/')) return;   // Firebase's sign-in helper (subxcubing.com/__/auth/): never cached or answered with the app
   if (url.origin === self.location.origin && url.pathname.startsWith('/_vercel/')) return;   // Vercel's visit counter: never cached
+  if (url.origin === self.location.origin && url.pathname.startsWith('/geo')) return;   // which country's prices to show: never cached
 
   if (req.mode === 'navigate') {
     // the app is kept as BASE; another page (privacy.html) under its own address, so it never takes the app's place

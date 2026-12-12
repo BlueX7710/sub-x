@@ -2624,7 +2624,7 @@ body.running .hw-pop { display: none; }
     $('pwProPrice').textContent = promo ? pwMoney(base * (1 - promo.off / 100), cur) : sp ? sp.price : pwMoney(base, cur);
     $('pwProPer').textContent = pwYearly ? '/year' : '/month';
     $('pwProNote').textContent = (sp ? '' : `${pwCountry(REGION)} price. `) + (promo ? `For your first ${promo.months === 1 ? 'month' : promo.months + ' months'} (${promo.off}% off), then ${sp ? sp.price : pwMoney(base, cur)} every month until you cancel`
-      : pwYearly ? `About ${pwMoney(base / 12, cur)} a month, billed once a year until you cancel${pwPromo ? '. Your code is for the monthly plan' : ''}` : 'Billed every month until you cancel');
+      : pwYearly ? `About ${pwMoney(base / 12, cur)} a month, billed once a year until you cancel${pwPromo ? '. Your code is for the monthly plan' : ''}` : 'Billed every month until you cancel') + (sp && sp.about ? '. The checkout shows the price in your country' : '');
     // the free week: on both plans, but a discount code replaces it (a Play offer has one phase)
     const days = P ? proTrialDays() : 7;
     $('pwTrial').textContent = isPro() ? '' : promo ? 'Your code replaces the free week.' : days ? `First ${days} days free. Cancel before then and you pay nothing.` : '';
@@ -10177,12 +10177,32 @@ body.running .hw-pop { display: none; }
     else if (!u && a.id) { try { await P.logOut(); } catch (e) {} a.id = null; }
     return P;
   }
+  // The website's prices: RevenueCat only gives Paddle's US price, while Paddle's checkout charges the local price of the
+  // country you're in. So ask our own host which country that is (/geo in vercel.json sends on to /geo.json?cc=XX; nothing
+  // is kept) and show that country's price: REGION_PRICES, or US dollars where Paddle doesn't have the currency. Keep both
+  // the same as the country prices in Paddle. Anywhere else, or if this fails: the US price, and a note that it may differ.
+  const PADDLE_USD = { MY: [5.49, 54.99], ID: [2.99, 29.99], PH: [3.99, 39.99], PK: [1.69, 16.99], EG: [1.39, 13.99], NG: [1.29, 12.99] };
+  async function webCountry() {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 3000);
+    try {
+      const res = await fetch('/geo?t=' + Date.now(), { cache: 'no-store', signal: c.signal });
+      return res.ok ? new URL(res.url).searchParams.get('cc') || '' : '';
+    } catch (e) { return ''; } finally { clearTimeout(t); }
+  }
+  function webPrice(plan, cc, i) {   // i: 0 monthly, 1 yearly
+    if (!plan || plan.cur !== 'USD' || cc === 'US') return plan;
+    const t = REGION_PRICES[cc], usd = PADDLE_USD[cc], v = cc === 'RU' ? 0 : usd ? usd[i] : t ? t[i + 1] : 0, cur = usd ? 'USD' : t && t[0];
+    return v ? { ...plan, price: pwMoney(v, cur), micros: Math.round(v * 1e6), cur } : { ...plan, about: true };
+  }
   const STORE = proTest || {
     async info() { return proFrom(inApp() ? (await (await proApp()).getCustomerInfo()).customerInfo : await (await proWebFor()).getCustomerInfo()); },
     async plans() {
       const o = inApp() ? await (await proApp()).getOfferings() : await (await proWebFor()).getOfferings(), c = o && o.current;
       if (!c || !(c.monthly || c.annual)) throw new Error('the plans are not set up yet');
-      return { monthly: planFrom(c.monthly), annual: planFrom(c.annual) };
+      const P = { monthly: planFrom(c.monthly), annual: planFrom(c.annual) };
+      if (inApp()) return P;
+      const cc = await webCountry();
+      return { monthly: webPrice(P.monthly, cc, 0), annual: webPrice(P.annual, cc, 1) };
     },
     async buy(p, offer) {
       if (inApp()) {
@@ -10873,12 +10893,14 @@ body.running .hw-pop { display: none; }
   // Android apps from before 1.9 still open the old address, and they can't follow Sub-X to the new one (their WebView
   // would only open it in the browser). So they stop here with a card that can't be closed: update the app (1.9 opens
   // subxcubing.com and brings its times from the old address on its first start), or save a backup first. 1.8 only
-  // went to Google Play testers and isn't blocked until 1.9 is on Google Play: raise OLD_APP_MIN to [1, 9] then.
-  const OLD_APP_MIN = [1, 8];
+  // went to Google Play testers, so it's sent to Google Play (1.9 has been there since 11 Dec 2026): the GitHub APK is
+  // signed with another key and can't go over it.
+  const OLD_APP_MIN = [1, 9];
   function oldAppBlock() {
     if (!NATIVE || !(location.origin + location.pathname).startsWith(OLD_SITE)) return false;
     const m = navigator.userAgent.match(/SubX\/(\d+)\.(\d+)/);
     if (m && +m[1] * 100 + +m[2] >= OLD_APP_MIN[0] * 100 + OLD_APP_MIN[1]) return false;
+    const play = !!m && m[1] === '1' && m[2] === '8' && !/SubXGitHub\//.test(navigator.userAgent);
     const d = document.createElement('div');
     d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'oabT');
     d.style.cssText = 'position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:#0D1117;color:#e6edf3;font:15px/1.5 system-ui,sans-serif';
@@ -10886,10 +10908,10 @@ body.running .hw-pop { display: none; }
     d.innerHTML = `<div style="max-width:420px;width:100%">
       <h2 id="oabT" style="margin:0 0 8px;font-size:20px">Please update Sub-X</h2>
       <p style="margin:0 0 6px">Sub-X has moved to <b>subxcubing.com</b>, and this version of the app can't follow it.</p>
-      <p style="margin:0 0 6px">Install Sub-X 1.9 over this one. Your times come along the first time you open it.</p>
-      <a href="https://github.com/BlueX7710/sub-x/releases/latest" target="_blank" rel="noopener" style="${btn};background:#2f81f7;color:#fff">Get Sub-X 1.9</a>
+      <p style="margin:0 0 6px">${play ? 'Update to Sub-X 1.9 in Google Play' : 'Install Sub-X 1.9 over this one'}. Your times come along the first time you open it.</p>
+      <a href="${play ? 'https://play.google.com/store/apps/details?id=app.subx.cubetimer' : 'https://github.com/BlueX7710/sub-x/releases/latest'}" target="_blank" rel="noopener" style="${btn};background:#2f81f7;color:#fff">${play ? 'Update in Google Play' : 'Get Sub-X 1.9'}</a>
       <button type="button" id="oabBk" style="${btn};background:transparent;color:#e6edf3;border:1px solid #30363d">Save a backup first</button>
-      <p style="margin:12px 0 0;font-size:13px;color:#8b949e">Installed from Google Play? Update it there instead.</p>
+      ${play ? '' : '<p style="margin:12px 0 0;font-size:13px;color:#8b949e">Installed from Google Play? Update it there instead.</p>'}
     </div>`;
     document.body.append(d);
     d.querySelector('#oabBk').addEventListener('click', () => $('exportBtn').click());

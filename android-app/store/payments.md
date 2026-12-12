@@ -18,11 +18,14 @@ free until `PRO_OPEN_UNTIL` (1 Jan 2027; a card trial follows once Paddle live a
 
 ## Google Play status (checked 12 Dec 2026)
 
-- 1.9 (version code 12) is **public in production** since 11 Dec. The description with the new prices was sent for review on 12 Dec.
+- 1.9 (version code 12) is **public in production** since 11 Dec. The description with the new prices went live on 12 Dec.
 - Ready: `monthly` and `yearly` active in 175 countries, each with an active `trial-7d`; RevenueCat hands the Play app both plans.
-- Left for the owner: choose a **payout method** (Play Console → Payments profile → How you get paid: none selected);
-  turn on **real-time developer notifications** (Monetization setup; the topic name comes from RevenueCat's Play Store app
-  page); buy once with the license-tester account. No purchase has ever been made. `cube20` offer: not set up.
+- RevenueCat: Play credentials valid. Two monthly free weeks were started through Play about 26 Nov and ended unpaid, so
+  trials work; no paid charge has gone through yet.
+- Real-time developer notifications: on and tested 12 Dec (topic `projects/sub-x-feb6b/topics/Play-Store-Notifications`;
+  Google Play's notification account has Pub/Sub Publisher on that topic only).
+- Left for the owner: choose a **payout method** (Play Console → Payments profile → How you get paid), and confirm the
+  RevenueCat email address. `cube20` offer: not set up, and the owner doesn't need it for now (the "Have a code?" box stays).
 
 ## Launch checklist (7 Dec 2026)
 

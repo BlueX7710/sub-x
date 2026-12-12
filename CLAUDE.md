@@ -37,8 +37,8 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
 - App versions: the app adds `SubX/<version>` to its user agent (`appendUserAgent` in
   `capacitor.config.json`). The site gives scrambles that cancel out to apps older than 1.4 (`OLD_APP` in
   the page), so raising the minimum means a new release on GitHub first, then pushing the site. Apps older than 1.8
-  (they still open bluex7710.github.io/sub-x) get a card they can't close telling them to install 1.9 (`OLD_APP_MIN`);
-  raise it to [1, 9] once 1.9 is on Google Play. Keep GitHub Pages serving `docs/`: 1.9 fetches old times from it.
+  (they still open bluex7710.github.io/sub-x) get a card they can't close telling them to install 1.9, and so do Play
+  testers still on 1.8 (sent to Google Play; `OLD_APP_MIN` is [1, 9] since 1.9 went live there on 11 Dec 2026). Keep GitHub Pages serving `docs/`: 1.9 fetches old times from it.
 
 ## Rules the code keeps
 
