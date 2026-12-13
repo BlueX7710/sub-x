@@ -4707,12 +4707,17 @@ body.running .hw-pop { display: none; }
   // or swipe) or the browser taking over the gesture undoes it.
   let downAt = null;
   const fingers = new Set();   // pointers down on the timer: with two fingers holding, it starts when the last one lifts
+  // The touch that stops the timer ends in a click, and by then the result's buttons can be under the finger (+2, DNF,
+  // Delete): that click is dropped. The next press clears it, and clicks from the keyboard (detail 0) always count.
+  let stopTouch = false;
+  window.addEventListener('pointerdown', () => { stopTouch = false; }, true);
+  window.addEventListener('click', e => { if (stopTouch && e.detail) { stopTouch = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   // while the timer runs, a touch or click anywhere stops it
   document.addEventListener('pointerdown', e => {
     if (state !== 'running' || view !== 'timer' || (typeof RACE !== 'undefined' && RACE.open)) return;
     if (e.target.closest && e.target.closest('.live3d')) return;
     if (e.isPrimary) fingers.clear();
-    fingers.add(e.pointerId); e.preventDefault(); e.stopPropagation(); press();
+    fingers.add(e.pointerId); stopTouch = true; e.preventDefault(); e.stopPropagation(); press();
   }, true);
   stage.addEventListener('pointerdown', e => {
     if (e.target.closest('button, .last-actions') || document.body.classList.contains('arranging')) return;
