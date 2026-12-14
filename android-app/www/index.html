@@ -1845,7 +1845,7 @@ body.running .hw-pop { display: none; }
   // (docs/privacy.html). Only on the official site: Vercel answers /_vercel/insights there, nowhere else.
   if (location.hostname === 'subxcubing.com') {
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    var va = document.createElement('script'); va.defer = true; va.src = '/_vercel/insights/script.js'; document.head.appendChild(va);
+    var vs = document.createElement('script'); vs.defer = true; vs.src = '/_vercel/insights/script.js'; document.head.appendChild(vs);   // not named va: that would replace window.va
   }
 </script>
 </head>
@@ -2814,6 +2814,25 @@ body.running .hw-pop { display: none; }
     for (const [k, v] of Object.entries(db.srs || {})) if (!(isObj(v) && Number.isFinite(v.box) && Number.isFinite(v.due))) delete db.srs[k];
     db.saved = (Array.isArray(db.saved) ? db.saved : []).filter(s => isObj(s) && Number.isFinite(s.t) && typeof s.scr === 'string');
     for (const s of db.saved) { delete s.cr; delete s.ct; }
+  }
+  // How many people practice regularly: the visit counter (top of this file) gets a group instead of the page address,
+  // such as /web/2-6-days: on how many of the last 28 days before today this device has solves. Counted here from solves
+  // already saved; nothing new is stored, and no times or dates are sent (docs/privacy.html). Today doesn't count, so the
+  // group stays the same all day. Sessions imported from csTimer aren't counted: those solves weren't done in Sub-X.
+  function useGroup(now) {
+    const today = new Date(now).setHours(0, 0, 0, 0), from = new Date(today).setDate(new Date(today).getDate() - 28), days = new Set();
+    let older = false;
+    for (const [k, l] of Object.entries(db.solves)) {
+      if (db.sessions[k] && /^csTimer /.test(db.sessions[k].name)) continue;
+      for (const s of l) if (s.t < from) older = true; else if (s.t < today) days.add(new Date(s.t).toDateString());
+    }
+    const n = days.size;
+    return n >= 7 ? '7-or-more-days' : n >= 2 ? '2-6-days' : n ? '1-day' : older ? 'back-after-a-break' : 'no-earlier-solves';
+  }
+  // Runs before the counter's script (it is deferred). The part after # is dropped: a link can hold someone's times there.
+  if (typeof window.va === 'function') {
+    let page = ''; try { page = (/SubX(GitHub)?\//.test(navigator.userAgent) ? '/app/' : '/web/') + useGroup(Date.now()); } catch (e) {}
+    window.va('beforeSend', ev => { const u = new URL(ev.url); u.hash = ''; if (page) u.pathname = page; return { ...ev, url: u.href }; });
   }
   // marks a case learned or not; learnE keeps when, so a sync takes the newer mark from either device
   function setLearned(id, on) { db.learned[id] = on; (db.learnE = db.learnE || {})[id] = Date.now(); if (on) (db.learnedAt = db.learnedAt || {})[id] = Date.now(); }

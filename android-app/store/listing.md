@@ -100,6 +100,8 @@ Don't use "Rubik's" in the name or as a main keyword: it's a trademark.
     (app functionality, account management); **Financial info → Purchase history** (Pro, via Google Play and
     RevenueCat; app functionality); **App activity → Other user-generated content** (times and progress, only with
     sync; app functionality).
+  - **To add (not in Play Console yet):** the app loads subxcubing.com, so it is counted by Vercel Web Analytics too:
+    **App activity → App interactions**, collected, not shared, required (not optional), purpose Analytics.
   - Encrypted in transit: yes. Account creation: OAuth (Google sign-in). Delete-account link:
     https://bluex7710.github.io/sub-x/privacy.html#delete-account
   - Not shared or sold (RevenueCat, Google Firebase and Google Play act as service providers). The microphone
