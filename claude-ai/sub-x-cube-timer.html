@@ -80,6 +80,8 @@
   color-scheme: dark;
 }
 html, body { height: 100%; }
+/* no grey/blue box flashing over buttons on phone taps: each button shows its own press instead */
+html { -webkit-tap-highlight-color: transparent; }
 :root { --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)); }   /* the phone's status bar in the app */
 body {
   background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px;
@@ -324,16 +326,19 @@ body.running .set-btn { visibility: hidden; }
 .text-btn { background: none; border: 0; border-radius: 999px; padding: 6px 10px; font-family: var(--font-display); font-weight: 600; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 @media (hover: hover) { .text-btn:hover { color: var(--ink); } .text-btn.danger:hover { color: var(--hold); } }
 .text-btn.danger:active { color: var(--hold); }
-.pill-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 5px 14px; font-family: var(--font-display); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; font-size: 13px; }
+.pill-btn { border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 5%, transparent); border-radius: 999px; padding: 5px 14px; font-family: var(--font-display); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; font-size: 13px; }
 .pill-btn, .btn, .chip { text-wrap: balance; }
 @media (hover: hover) { .pill-btn:hover:not(:disabled), .chip:hover:not(:disabled, [aria-pressed="true"]) { border-color: var(--muted); } }
 .pill-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 @media (hover: hover) { .pill-btn.danger:hover { color: var(--hold); border-color: var(--hold); } }
 .btn { border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 9px 20px; font-family: var(--font-display); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: 15px; }
-.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.ghost { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); border: 1px solid var(--line); }
 @media (hover: hover) { .btn.ghost:hover:not(:disabled) { border-color: var(--muted); } }
 /* pressed: a small push down, so taps on phones show they landed */
 :is(.btn, .pill-btn, .mini-btn, .text-btn, .chip, .seg button, .fold, .learn-tick, .set-card, .tour button, .toast button):active:not(:disabled) { transform: translateY(1px); }
+/* the tap highlight is off (top of the page), so every other control shows its own press: a quick dip */
+:is(.acct-btn, .tabs a, .fs-btn, .ctl button):active:not(:disabled) { transform: scale(.95); }
+:is(button, a, [role="button"], summary) { touch-action: manipulation; }
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
 .panel h2, .label { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; color: var(--muted); margin: 0 0 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -515,6 +520,10 @@ body.arranging .wrap { padding-bottom: 120px; }
 .last-actions .del-btn { margin-left: 6px; }
 .last-actions .pen-seg button { min-height: calc(var(--la-h) - 6px); }
 .la-break { display: none; flex-basis: 100%; height: 0; }
+.ic-btn { display: inline-flex; align-items: center; gap: 6px; }
+.ic-btn svg { flex: none; margin-top: -1px; }
+.pen-help { flex-basis: 100%; margin: 2px 0 0; text-align: center; font-size: 12.5px; line-height: 1.4; color: var(--muted); text-wrap: balance; }
+.pen-help b { color: var(--ink); font-weight: 600; }
 @media (max-width: 520px) { .la-break { display: block; } .last-actions .del-btn { margin-left: 0; } .last-actions { gap: 8px; } }
 .solve-detail .del-btn { margin-left: auto; }
 .pb-tag { margin-top: -10px; font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 2px 10px; }
@@ -739,6 +748,7 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 #statsBody tr.pb-now td { color: var(--accent); }   /* the current value is your best right now */
 .stat-link { background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--muted); }
 .stat-link[aria-expanded="true"] { color: var(--accent); }
+.stat-plain { display: block; margin-top: 1px; font: 400 11px/1.25 var(--font-body); letter-spacing: 0; text-transform: none; font-style: normal; color: var(--muted); }
 .stat-link { position: relative; }
 .stat-link::before { content: ""; position: absolute; inset: -6px -10px; }   /* a bigger target around the small word, within its own table row (rows are 31 px apart) */
 .avg-box { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 8px 10px; background: var(--sunk); border-radius: 8px; }
@@ -1010,7 +1020,12 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 
 /* storage full: stays at the top of the page (in the flow, so it covers nothing) until a save works again */
 .save-warn { max-width: 820px; margin: 0 auto 12px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--surface); color: var(--ink); border: 2px solid var(--warn); border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.4; }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); border-radius: 8px; padding: 9px 12px 9px 16px; display: flex; gap: 12px; align-items: center; font-size: 14px; box-shadow: 0 6px 24px rgb(0 0 0 / .25); max-width: calc(100% - 32px); z-index: 20; }
+/* messages ("Solve deleted", "Saved") with an optional Undo: a raised card in the page's own colors, sliding up from the bottom */
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--surface) 90%, var(--ink) 10%); color: var(--ink); border: 1px solid color-mix(in srgb, var(--line) 70%, var(--ink) 30%); border-radius: 16px; padding: 6px 6px 6px 16px; min-height: 48px; display: flex; gap: 10px; align-items: center; font-size: 14px; line-height: 1.35; box-shadow: 0 14px 40px rgb(0 0 0 / .32), 0 2px 6px rgb(0 0 0 / .14); width: max-content; max-width: min(440px, calc(100% - 32px)); z-index: 20; animation: toastIn .22s cubic-bezier(.2, .8, .2, 1); }
+.toast:not(:has(button)) { padding-right: 16px; }
+.toast > span { flex: 1; min-width: 0; text-wrap: pretty; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 .streak { font-family: var(--font-body); font-weight: 500; font-size: 13px; line-height: 1; letter-spacing: .01em; border-radius: 999px; padding: 4px 12px 4px 5px; background: var(--sunk); color: var(--muted); white-space: nowrap; align-items: center; gap: 7px; }
 .streak:not([hidden]) { display: inline-flex; }
 .streak { border: 0; cursor: pointer; }
@@ -1108,7 +1123,8 @@ body.running .streak-pop { display: none; }
 .tour .tour-n { color: var(--muted); }
 .tour .tour-n { font-family: var(--font-mono); font-size: 12px; opacity: .75; margin-left: auto; }
 .tour-hi { outline: 3px solid var(--accent) !important; outline-offset: 3px; }
-.toast button { background: none; border: 1px solid currentColor; border-radius: 5px; color: inherit; padding: 2px 10px; font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; font-size: 13px; }
+.toast button { flex: none; background: color-mix(in srgb, var(--accent) 14%, transparent); border: 0; border-radius: 999px; color: var(--accent); min-height: 36px; padding: 0 16px; font-family: var(--font-display); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: 13px; transition: background .15s; }
+@media (hover: hover) and (pointer: fine) { .toast button:hover { background: color-mix(in srgb, var(--accent) 24%, transparent); } }
 .race-overlay { position: fixed; inset: 0; z-index: 10; background: var(--bg); display: flex; justify-content: center; overflow-y: auto; padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .race-overlay[hidden] { display: none; }
 .race-overlay:focus { outline: none; }
@@ -3402,6 +3418,7 @@ body.running .hw-pop { display: none; }
 
   // ---------- session panel ----------
   const STAT_HINT = { Single: 'One solve: the latest, and your best ever', mo3: 'Mean of 3: the plain average of three solves', ao5: 'Average of 5: drop the best and worst, average the middle 3', ao12: 'Average of 12: drop the best and worst, average the other 10', ao50: 'Average of 50: drop the best 3 and worst 3, average the rest', ao100: 'Average of 100: drop the best 5 and worst 5, average the rest' };
+  const STAT_PLAIN = { Single: 'one solve', mo3: 'average of 3', ao5: 'average of 5, best and worst dropped', ao12: 'average of 12, best and worst dropped', ao50: 'average of 50', ao100: 'average of 100' };
   // ---------- under the timer: the numbers you chose (db.under, in your order) and the boxes you pinned (db.pinned) ----------
   const PIN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>';
   const PEN_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
@@ -3470,7 +3487,9 @@ body.running .hw-pop { display: none; }
       for (let e = n; e <= L; e++) { const v = fn(list, e); if (e === L) before = best; if (v !== null && (best === null || v < best)) best = v; }
       const cur = fn(list, L), now = L > n && !showingExamples() && cur !== null && cur !== Infinity && (before === null || cur < before);   // the current value beats every earlier one
       const head = n === 5 || n === 12 ? `<button type="button" class="stat-link" data-avg="${n}" aria-expanded="${avgOpen === n}">${name}</button>` : name;
-      html += `<tr${now ? ' class="pb-now"' : ''}><th scope="row" title="${esc(STAT_HINT[name] || '')}">${head}</th><td>${fmt(cur)}</td><td>${fmt(best)}</td></tr>`;
+      // new cubers get the plain meaning under the name (the hover title never shows on a phone); it goes after 50 solves
+      const plain = (L < 50 || showingExamples()) && STAT_PLAIN[name] ? `<small class="stat-plain">${STAT_PLAIN[name]}</small>` : '';
+      html += `<tr${now ? ' class="pb-now"' : ''}><th scope="row" title="${esc(STAT_HINT[name] || '')}">${head}${plain}</th><td>${fmt(cur)}</td><td>${fmt(best)}</td></tr>`;
       if ((n === 5 || n === 12) && cur !== null && !underKeys().includes(name) && !underCovered(L).includes(name)) strip.push(`${name} <b>${fmt(cur)}</b>${now ? ' <i>PB</i>' : ''}`);
     }
     $('statsBody').innerHTML = html;
@@ -3771,7 +3790,8 @@ body.running .hw-pop { display: none; }
   let listAll = false;
   // the penalty as a segmented switch (OK is a state, not an action); Delete comes last, apart from the rest
   const penButtons = (s, i) => `<span class="seg pen-seg" role="group" aria-label="Penalty"><button type="button" data-pen="none" data-i="${i}" aria-pressed="${!s.pen}">OK</button><button type="button" data-pen="+2" data-i="${i}" aria-pressed="${s.pen === '+2'}">+2</button><button type="button" data-pen="dnf" data-i="${i}" aria-pressed="${s.pen === 'dnf'}">DNF</button></span>`;
-  const delButton = i => `<button type="button" class="text-btn danger del-btn" data-del="${i}">Delete</button>`;
+  const TRASH_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>';
+  const delButton = i => `<button type="button" class="text-btn danger del-btn ic-btn" data-del="${i}">${TRASH_SVG}Delete</button>`;
   // compact dates: "7 Nov, 10:19" (and the year when it isn't this year); time: false for the date alone
   const shortDate = (t, time = true) => { const d = new Date(t); return d.toLocaleString(undefined, { day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}), ...(time ? { hour: '2-digit', minute: '2-digit' } : {}) }); };
   function renderList(list, goal) {
@@ -3805,7 +3825,9 @@ body.running .hw-pop { display: none; }
     if (!list.length || !justSolved) { box.innerHTML = ''; return; }
     const i = list.length - 1;
     $('pbTag').hidden = !(list.length > 1 && eff(list[i]) !== Infinity && list.every((s, k) => k === i || eff(s) > eff(list[i])));   // a tie isn't a PB
-    box.innerHTML = penButtons(list[i], i) + '<span class="la-break"></span>' + saveBtn(list[i], i) + delButton(i);
+    // the first few times, say what the penalty buttons mean (new cubers don't know +2 and DNF yet)
+    const penHelp = list.length <= 5 ? '<p class="pen-help"><b>+2</b> if you started late or a face is one turn off · <b>DNF</b> if the cube isn\'t solved</p>' : '';
+    box.innerHTML = penButtons(list[i], i) + '<span class="la-break"></span>' + saveBtn(list[i], i) + delButton(i) + penHelp;
   }
 
   // ---------- saved solves: copies kept in Learn → My solves, to do again and learn from ----------
@@ -3815,9 +3837,10 @@ body.running .hw-pop { display: none; }
     const old = savedOf(s);
     if (old) { db.saved.splice(db.saved.indexOf(old), 1); save(); toast('Removed from My solves'); return; }
     db.saved.push({ ...s, ev: EV(), sess: sessLabel(db.event) }); save();
-    toast('Kept. Find it in Learn → My solves.');
+    toast('Saved. Find it in Learn → My solves.');
   }
-  const saveBtn = (s, i) => `<button type="button" class="pill-btn" data-save="${i}" aria-pressed="${!!savedOf(s)}" aria-label="Keep in My solves">${savedOf(s) ? 'Kept' : 'Keep'}</button>`;
+  const BOOKMARK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
+  const saveBtn = (s, i) => `<button type="button" class="pill-btn ic-btn" data-save="${i}" aria-pressed="${!!savedOf(s)}" aria-label="Save to Learn, My solves" title="Save a copy to Learn → My solves, to practice it again">${BOOKMARK_SVG}${savedOf(s) ? 'Saved' : 'Save'}</button>`;
 
   // ---------- solution: the best way, and how you solved it ----------
   let solIdx = -1;
@@ -4202,7 +4225,7 @@ body.running .hw-pop { display: none; }
     const redo = () => (s.comp && compOn()) || (s.daily && db.scrMode === 'daily');   // a comp or daily scramble may come back
     const again = () => { if (redo()) { newScramble(); if (state === 'idle') setState('idle'); } };
     renderStats(); again();
-    toast(`Deleted solve ${i + 1} (${fmtSolve(s)})`, () => { db.solves[ev].splice(i, 0, s); save(); renderStats(); again(); });
+    toast(`Solve deleted (${fmtSolve(s)})`, () => { db.solves[ev].splice(i, 0, s); save(); renderStats(); again(); });
   }
   function selectScr() { const r = document.createRange(); r.selectNodeContents($('scramble')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast(matchMedia('(pointer: coarse)').matches ? 'Scramble selected. Use Copy in the menu.' : `Scramble selected. Press ${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'}+C to copy.`); }
 
@@ -7848,11 +7871,11 @@ body.running .hw-pop { display: none; }
     for (const [id, name, , ok] of ACH) if (!db.ach[id] && ok(S)) { db.ach[id] = Date.now(); if (newest) db.achBy[id] = newest; fresh.push(name); }
     if (fresh.length || lost.length || first) save();
     if (lost.length && !fresh.length) {   // after the Delete toast and its Undo, like a new one
-      const msg = `Achievement taken back: ${lost[0]}${lost.length > 1 ? ` (and ${lost.length - 1} more)` : ''}`;
+      const msg = `Achievement removed with that solve: ${lost[0]}${lost.length > 1 ? ` and ${lost.length - 1} more` : ''}`;
       const show = () => { if ($('toast').hidden) { if (lost.every(n => !ACH.some(a => a[1] === n && db.ach[a[0]]))) toast(msg); } else setTimeout(show, 500); }; setTimeout(show, 50);
     }
     if (fresh.length && !first) {   // waits while another message shows (a time-limit DNF, an Undo), rather than replacing it
-      const msg = `Achievement: ${fresh[0]}${fresh.length > 1 ? ` (and ${fresh.length - 1} more)` : ''}`;
+      const msg = `Achievement unlocked: ${fresh[0]}${fresh.length > 1 ? ` and ${fresh.length - 1} more` : ''}`;
       const show = () => { if ($('toast').hidden) toast(msg); else setTimeout(show, 500); }; show();
     }
     $('achCount').textContent = `${ACH.filter(a => db.ach[a[0]]).length} of ${ACH.length}`;
