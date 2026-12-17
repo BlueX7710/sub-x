@@ -37,8 +37,13 @@ const bare = /sub-x-cube-timer\.html/.test(url);   // the claude.ai copy has no 
     await p.click(`[data-method="${method}"]`); await p.waitForTimeout(200);
     for (const mode of method === 'roux' ? ['teach', 'train'] : [null]) {
       if (mode) { await p.click(`[data-lmode="${mode}"]`); await p.waitForTimeout(200); }
-      for (const k of await p.$$eval('[data-lset]', b => b.map(x => x.dataset.lset))) {
-        await p.click(`[data-lset="${k}"]`); await p.waitForTimeout(150);
+      // every section, then every page in it (Learn shows a section's pages once the section is open)
+      for (let i = 0; i < await p.locator('#learnChips [data-lset]').count(); i++) {
+        await p.locator('#learnChips [data-lset]').nth(i).click(); await p.waitForTimeout(150);
+        for (const k of await p.$$eval('#learnSub:not([hidden]) [data-lset]', b => b.map(x => x.dataset.lset))) {
+          await p.click(`#learnSub [data-lset="${k}"]`); await p.waitForTimeout(150);
+          if (await p.$('[data-llt="reveal"]')) await p.click('[data-llt="reveal"]');
+        }
         if (await p.$('[data-llt="reveal"]')) await p.click('[data-llt="reveal"]');
       }
     }

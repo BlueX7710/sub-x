@@ -19,6 +19,9 @@ Inter
   Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 JetBrains Mono
   Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Nunito
+  Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+  (downloaded on 17 Dec 2026)
 Orbitron
   Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name: "Orbitron"
 Outfit

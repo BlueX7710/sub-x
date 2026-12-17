@@ -47,6 +47,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- daily reminder (LocalNotifications): an approximate time is fine, so no exact-alarm permission (Play asks apps that use it to justify it) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
     <!-- Stackmat timers: their data signal comes in through the microphone jack -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

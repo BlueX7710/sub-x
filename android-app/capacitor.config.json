@@ -10,8 +10,12 @@
   "android": {
     "backgroundColor": "#0D1117"
   },
-  "appendUserAgent": "SubX/1.9",
+  "appendUserAgent": "SubX/1.10",
   "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_subx",
+      "iconColor": "#7C5CFF"
+    },
     "FirebaseAuthentication": {
       "skipNativeAuth": true,
       "providers": [
