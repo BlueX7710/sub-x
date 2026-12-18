@@ -1010,7 +1010,6 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 .goal-table td small { display: block; color: var(--muted); font-size: 12px; }
 .goal-table .over { color: var(--hold); }
 .goal-table .under { color: var(--ready); }
-.step-seg { margin: 0 0 10px; }
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px; }
 .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 14px; font-family: var(--font-display); font-weight: 600; letter-spacing: .04em; font-size: 14px; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -2024,6 +2023,232 @@ body.running .hw-pop { display: none; }
 [data-skin="sunset"] .stage:is([data-s="ready"], [data-s="smartReady"]) { box-shadow: inset 0 0 0 2px var(--ready); }
 [data-skin="sunset"] .trend circle[fill="var(--accent)"] { fill: var(--ph-cross); }
 [data-skin="sunset"] .legend i.dot { background: var(--ph-cross); }
+
+/* ================= Playful style for the whole app =================
+   Rounded Nunito type, cards with soft corners and buttons that press down, like the welcome card and the reminder
+   picker. Every colour is mixed from the look's own colours, so Classic, dark mode, every look and Custom all get it.
+   A look with a shape of its own (Terminal's square corners, Minimal's underlines, Speed's italics) keeps that shape:
+   its rules are more specific than these. --ready-ink (text on the green) is set by readyInk() in the script. */
+:root {
+  --font-fun: "Nunito", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  --accent-edge: color-mix(in srgb, var(--accent) 62%, #000);
+  --line-edge: color-mix(in srgb, var(--line) 70%, var(--ink));
+  --ready-soft: color-mix(in srgb, var(--ready) 16%, var(--surface));
+  --ready-edge: color-mix(in srgb, var(--ready) 60%, #000);
+  --ready-ink: #FFFFFF;
+  --gold: #FFC531; --gold-edge: #C99400; --gold-ink: #3A2A00; --flame: #FF9A3C;
+}
+:root:not([data-skin]), :root[data-skin="photo"], :root[data-skin="glass"] { --font-display: var(--font-fun); --font-body: var(--font-fun); }
+.panel { border-width: 2px; border-radius: 20px; }
+.scramble-card { border-width: 2px; border-radius: 22px; box-shadow: 0 4px 0 var(--line); }
+.panel h2, .label, .group-title, .scramble-label { font-weight: 900; letter-spacing: .06em; }
+.lesson { border-width: 2px; border-left-width: 4px; border-radius: 18px; }
+.lesson summary { font-weight: 900; }
+.learn-head h2 { font-weight: 900; letter-spacing: -.01em; }
+.btn { border-radius: 16px; font-weight: 900; letter-spacing: .04em; box-shadow: 0 4px 0 var(--accent-edge); transition: transform .08s, box-shadow .08s; }
+.btn.ghost { border-width: 2px; background: var(--surface); box-shadow: 0 3px 0 var(--line); }
+.btn.ghost.danger { box-shadow: 0 3px 0 color-mix(in srgb, var(--hold) 45%, var(--line)); }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-edge); }
+.btn.ghost:active:not(:disabled) { box-shadow: 0 0 0 var(--line); }
+.pill-btn { border-width: 2px; background: var(--surface); font-weight: 800; box-shadow: 0 2px 0 var(--line); transition: transform .08s, box-shadow .08s; }
+.pill-btn[aria-pressed="true"] { box-shadow: 0 2px 0 var(--accent-edge); }
+.pill-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.chip { border-width: 2px; font-weight: 800; box-shadow: 0 2px 0 var(--line); }
+.chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); box-shadow: 0 2px 0 var(--accent); }
+#learnChips .lsec[aria-pressed="true"] { color: var(--accent); }
+.seg { border-radius: 14px; }
+.seg button { border-radius: 11px; font-weight: 900; }
+.seg button[aria-pressed="true"] { color: var(--accent); box-shadow: 0 2px 0 var(--line); }
+.mini-btn { font-weight: 800; }
+.progress { height: 10px; border-radius: 999px; }
+.progress i { border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) { .btn, .pill-btn { transition: none; } }
+/* the timer: a big rounded clock in a soft box; the box's edge turns red, green or the accent as before */
+:root { --clock-font: var(--font-fun); --clock-w: 900; }
+:root:is([data-skin="terminal"], [data-skin="dracula"]) { --clock-font: var(--font-mono); --clock-w: 500; }
+:root[data-skin="terminal"] { --clock-w: 400; }
+.clock { font-family: var(--clock-font); font-weight: var(--clock-w); letter-spacing: -.02em; }
+.clock .dp { margin: 0 -.01em; }
+:root:is([data-skin="terminal"], [data-skin="dracula"]) .clock .dp { margin: 0 -.16em; }
+.stage { border-width: 2px; border-radius: 28px; }
+.stage[data-s="running"] { background: var(--ready-soft); border-color: var(--ready); }
+.pb-tag { font-family: var(--font-fun); font-weight: 900; background: var(--gold); color: var(--gold-ink); box-shadow: 0 3px 0 var(--gold-edge); padding: 4px 14px; font-size: 13px; }
+.kpis:not(.in-sess) { background: none; border: 0; gap: 8px; overflow: visible; }
+.kpis:not(.in-sess) .kpi { background: var(--surface); border: 2px solid var(--line); border-radius: 16px; box-shadow: none; padding: 7px 12px; }
+.kpis:not(.in-sess) .kpi-edit { border-radius: 14px; box-shadow: none; }
+.kpis:not(.in-sess)[data-ex]::before { border-radius: 14px; border: 0; }
+.kpi small { font-family: var(--font-fun); font-weight: 900; }
+.kpi b { font-family: var(--clock-font); font-weight: var(--clock-w); }
+.simple-recent { border-width: 2px; border-radius: 20px; }
+.simple-recent li b { font-family: var(--clock-font); font-weight: var(--clock-w); }
+/* the scramble card: an accent label, small buttons that press down, and (in the rounded looks) bold rounded moves */
+.scramble-label { color: var(--accent); font-weight: 900; }
+.scramble-label strong { font-weight: 900; }
+.scramble-label .mini-btn { border: 2px solid var(--line); background: var(--sunk); color: var(--ink); font-family: var(--font-fun); font-weight: 900; box-shadow: 0 2px 0 var(--line-edge); transition: transform .08s, box-shadow .08s; }
+.scramble-label .mini-btn:active { transform: translateY(2px); box-shadow: none; }
+:root:is(:not([data-skin]), [data-skin="photo"], [data-skin="glass"]) .scramble { font-family: var(--font-fun); font-weight: 800; word-spacing: .3em; letter-spacing: .01em; }
+/* after a solve: +2, DNF and Delete as chunky buttons */
+.last-actions .pill-btn, .last-actions .text-btn { font-family: var(--font-fun); font-weight: 900; }
+.last-actions .text-btn { border: 2px solid var(--line); background: var(--surface); box-shadow: 0 2px 0 var(--line); }
+.last-actions .del-btn { color: var(--hold); }
+@media (prefers-reduced-motion: reduce) { .scramble-label .mini-btn { transition: none; } }
+:root[data-skin="photo"] .timer-view .kpis:not(.in-sess) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-skin="photo"] .timer-view .kpis:not(.in-sess) .kpi { background-color: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+/* today's solves: five blocks fill up, and the streak they keep */
+.day-goal { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 18px; background: var(--surface); font-family: var(--font-fun); }
+.day-goal[hidden] { display: none; }
+.dg-dots { display: flex; gap: 4px; flex: none; }
+.dg-dots i { width: 14px; height: 24px; border-radius: 6px; background: var(--sunk); box-shadow: inset 0 -4px 0 rgb(0 0 0 / .14); }
+.dg-dots i.on { background: var(--ready); }
+.dg-text { min-width: 0; line-height: 1.25; }
+.dg-text b { display: block; font-size: 15px; font-weight: 900; }
+.dg-text span { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
+.day-goal.done { border-color: var(--ready); background: var(--ready-soft); }
+.dg-flame { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 2px; font-weight: 900; font-size: 15px; font-variant-numeric: tabular-nums; }
+body.timing .day-goal, body.running .day-goal { visibility: hidden; }
+/* computers in Simple: the goal sits at the top of the left column, above Recent solves */
+@media (min-width: 1100px) {
+  body.simple:not(.arranging) .stage-col > .day-goal { grid-column: 1; grid-row: 3; align-self: start; margin: 0 0 10px; flex-wrap: wrap; gap: 8px; }
+  body.simple:not(.arranging) .stage-col:has(> .day-goal:not([hidden])) > .simple-recent:not([hidden]) { grid-row: 4 / span 3; }
+}
+/* Stats: the progress card at the top: streak and its week, your three bests, the newest badges */
+.prog-hero { order: -200; display: flex; flex-direction: column; gap: 12px; font-family: var(--font-fun); }
+.box-moving .prog-hero { display: none; }
+.ph-streak { display: flex; align-items: center; gap: 10px; }
+.ph-streak .cubey { flex: none; }
+.ph-streak b { display: block; font-size: 22px; font-weight: 900; line-height: 1.1; }
+.ph-streak span { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
+.ph-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 10px; border: 2px solid var(--line); border-radius: 18px; background: var(--surface); }
+.ph-day { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.ph-day small { font-size: 12px; font-weight: 900; color: var(--muted); }
+.ph-day i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 14px; background: var(--sunk); color: var(--muted); box-shadow: inset 0 -3px 0 rgb(0 0 0 / .12); }
+.ph-day.on i { background: var(--flame); color: #3A1A00; }
+.ph-day.ph-now i { outline: 2px dashed color-mix(in srgb, var(--flame) 70%, var(--line)); outline-offset: 2px; }
+.ph-day.ph-now.on i { outline: 0; }
+.ph-pbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ph-pb { display: flex; flex-direction: column; padding: 9px 10px; border-radius: 18px; background: var(--surface); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line); min-width: 0; }
+.ph-pb.top { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 4px 0 var(--accent-edge); }
+.ph-pb small { font-size: 11px; font-weight: 900; letter-spacing: .05em; opacity: .85; }
+.ph-pb b { font-family: var(--clock-font); font-size: 21px; font-weight: var(--clock-w); font-variant-numeric: tabular-nums; }
+.ph-badges-h { display: flex; align-items: baseline; justify-content: space-between; }
+.ph-badges-h b { font-size: 17px; font-weight: 900; }
+.ph-badges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ph-badge { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; padding: 4px 0 0; color: var(--muted); font-family: inherit; text-align: center; cursor: pointer; }
+.ph-badge > span { width: 52px; height: 52px; border-radius: 16px; transform: rotate(45deg); display: grid; place-items: center; background: var(--sunk); box-shadow: 0 4px 0 var(--line-edge); margin: 6px 0 4px; }
+.ph-badge svg { transform: rotate(-45deg); }
+.ph-badge.got { color: var(--ink); }
+.ph-badge.got > span { background: var(--c); color: #1B1300; box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 70%, #000); }
+.ph-badge b { font-size: 12px; font-weight: 800; line-height: 1.2; }
+/* Learn → Today: the Today's practice card, today's plan as chunky rows, and Your courses */
+.today-hero { max-width: 780px; margin: 0 0 14px; padding: 14px; border-radius: 24px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 5px 0 var(--accent-edge); display: flex; flex-direction: column; gap: 12px; font-family: var(--font-fun); }
+.th-top { display: flex; align-items: center; gap: 12px; }
+.today-hero .cubey .cb { stroke: color-mix(in srgb, var(--accent-ink) 35%, transparent); }
+.th-text { min-width: 0; display: flex; flex-direction: column; }
+.th-text small { font-size: 12px; font-weight: 900; letter-spacing: .08em; opacity: .85; }
+.th-text b { font-size: 21px; font-weight: 900; line-height: 1.15; }
+.th-text span { font-size: 13px; font-weight: 700; opacity: .9; }
+.th-steps { display: flex; gap: 6px; }
+.th-steps i { flex: 1; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent-ink) 25%, transparent); }
+.th-steps i.on { background: var(--gold); }
+.th-steps i.now { background: color-mix(in srgb, var(--accent-ink) 60%, transparent); }
+.th-go { width: 100%; min-height: 52px; border: 0; border-radius: 16px; background: var(--ready); color: var(--ready-ink); font: 900 18px/1 var(--font-fun); letter-spacing: .03em; box-shadow: 0 5px 0 var(--ready-edge); cursor: pointer; transition: transform .08s, box-shadow .08s; }
+.th-go:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ready-edge); }
+.plan-panel { max-width: 780px; background: none; border: 0; padding: 0; }
+:root[data-skin] .plan-panel { background: none; border: 0; box-shadow: none; padding: 0; }
+.plan-item { border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; background: var(--surface); }
+.plan-item:last-child { border-bottom: 2px solid var(--line); }
+.plan-item b { font-family: var(--font-fun); font-weight: 900; letter-spacing: 0; }
+.plan-tick { width: 28px; height: 28px; font-family: var(--font-fun); font-weight: 900; box-shadow: inset 0 -3px 0 rgb(0 0 0 / .12); }
+.plan-item.done { background: var(--ready-soft); border-color: color-mix(in srgb, var(--ready) 45%, var(--line)); }
+.plan-item.done .plan-tick { background: var(--ready); color: var(--ready-ink); }
+.plan-bar { height: 8px; border-radius: 999px; }
+.plan-count { font-family: var(--font-fun); font-weight: 900; }
+.courses { max-width: 780px; margin-top: 18px; font-family: var(--font-fun); }
+.courses-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px 8px; }
+.courses-h h3 { margin: 0; font-size: 19px; font-weight: 900; }
+.courses-h span { font-size: 13px; font-weight: 800; color: var(--muted); }
+.course-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.course { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 4px 0 var(--line); text-align: left; font-family: inherit; cursor: pointer; transition: transform .08s, box-shadow .08s; }
+.course:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+@media (hover: hover) { .course:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); } }
+.course-pic { flex: none; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 14px; background: var(--sunk); overflow: hidden; }
+.course-pic svg { width: 44px; height: 44px; display: block; }
+.course-num { font-weight: 900; font-size: 18px; color: var(--accent); }
+.course-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.course-main b { font-size: 16px; font-weight: 900; }
+.course-main small { font-size: 13px; font-weight: 700; color: var(--muted); }
+.course-ring { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) var(--p), var(--sunk) 0); }
+.course-ring b { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.course-ring.full { background: var(--gold); }
+.course-ring.full b { color: var(--gold-edge); }
+@media (prefers-reduced-motion: reduce) { .th-go, .course { transition: none; } }
+/* the sticker album on a page of cases */
+.album { max-width: 980px; margin: 4px 0 18px; padding: 12px; border: 2px solid var(--line); border-radius: 22px; background: var(--surface); font-family: var(--font-fun); }
+.al-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.al-head h3 { margin: 0; font-size: 18px; font-weight: 900; }
+.al-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.al-fs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.al-f { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 11px; border: 2px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 900 13px var(--font-fun); cursor: pointer; }
+.al-f small { font-weight: 800; color: var(--muted); }
+.al-f i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.al-f.al-n i { background: var(--line-edge); } .al-f.al-l i { background: var(--flame); } .al-f.al-k i { background: var(--ready); }
+.al-f[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.al-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; }
+.al-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 4px; border: 3px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 4px 0 var(--line); font-family: inherit; cursor: pointer; transition: transform .08s, box-shadow .08s; }
+.al-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.al-tile > svg { width: 56px; height: 56px; display: block; }
+.al-lock svg { width: 12px; height: 12px; }
+.al-tile b { font-size: 13px; font-weight: 900; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.al-tile.st-n { opacity: .78; }
+.al-tile.st-l { border-color: var(--flame); box-shadow: 0 4px 0 color-mix(in srgb, var(--flame) 70%, #000); }
+.al-tile.st-k { border-color: var(--ready); box-shadow: 0 4px 0 var(--ready-edge); }
+.al-tile.shut { opacity: .6; }
+.al-star { position: absolute; top: -8px; right: -6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--gold-ink); font-size: 12px; font-style: normal; font-weight: 900; box-shadow: 0 2px 0 var(--gold-edge); }
+.al-lock { position: absolute; top: -7px; right: -5px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); color: var(--muted); box-shadow: 0 2px 0 var(--line); }
+@keyframes alHit { 0%, 70% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+:is(.case, .bgn-step).al-hit { animation: alHit 2.6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .al-tile { transition: none; } :is(.case, .bgn-step).al-hit { animation: none; outline: 3px solid var(--accent); } }
+/* the beginner method's path */
+.bgn-top { max-width: 820px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 16px; font-family: var(--font-fun); }
+@media (min-width: 700px) { .bgn-top { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: center; } }
+.bgn-path { list-style: none; margin: 0; padding: 22px 0 4px; display: flex; flex-direction: column; gap: 14px; }
+.bp-row { position: relative; display: flex; align-items: center; gap: 12px; padding-left: var(--x); }
+.bp-node { flex: none; width: 66px; height: 60px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; font: 900 22px var(--font-fun); transition: transform .08s, box-shadow .08s; }
+.bp-node.done { background: var(--gold); color: var(--gold-ink); box-shadow: 0 6px 0 var(--gold-edge); }
+.bp-node.now { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 0 var(--accent-edge), 0 0 0 6px var(--accent-soft); }
+.bp-node.todo { background: var(--sunk); color: var(--muted); box-shadow: 0 6px 0 var(--line-edge); }
+.bp-node:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--line-edge); }
+.bp-label { font-weight: 900; font-size: 15px; }
+.bp-row:has(.todo) .bp-label { color: var(--muted); }
+.bp-tip { position: absolute; left: calc(var(--x) + 33px); top: -26px; transform: translateX(-50%); padding: 3px 10px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--accent); font-weight: 900; font-size: 12px; box-shadow: 0 2px 0 var(--line); z-index: 1; }
+@keyframes bpHop { from { transform: translate(-50%, 0); } to { transform: translate(-50%, -4px); } }
+.bp-tip { animation: bpHop .7s ease-in-out infinite alternate; }
+.bp-next { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px; border: 2px solid var(--line); border-radius: 22px; background: var(--surface); }
+.bp-say { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; }
+.bp-say b { font-size: 17px; font-weight: 900; }
+.bp-say span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.bp-go { flex-basis: 100%; display: grid; place-items: center; text-decoration: none; }
+.bgn-step { scroll-margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .bp-tip { animation: none; } .bp-node { transition: none; } }
+/* the paywall (already chunky): Cubey in Pro's crown on top, plans and the list of what you unlock get the same
+   pressed-in edge, and while Pro is free the big button is the green "keep it free" one */
+.pw-plan { box-shadow: 0 3px 0 var(--line); }
+.pw-feats li { border: 2px solid var(--line); }
+.pw-mascot { height: 72px; }
+.pw-mascot .cubey .cb { stroke: rgb(0 0 0 / .28); }
+.pw.free-now .pw-later { background: var(--ready); color: var(--ready-ink); font-family: var(--font-fun); font-weight: 900; letter-spacing: .03em; box-shadow: 0 5px 0 var(--ready-edge); }
+.pw-go { font-family: var(--font-fun); font-weight: 900; letter-spacing: .03em; }
+@media (prefers-reduced-motion: reduce) { .pw-mascot .cubey { animation: none; } }
+/* the phone's bottom bar: Timer, Learn, Stats (the Solves & stats sheet) and Me (your account) */
+.tabs .tab-x { display: none; }
+@media (max-width: 860px) {
+  :root .top > .tabs > :is(a, .tab-x) { font-family: var(--font-fun); font-weight: 900; font-size: 12px; letter-spacing: .02em; text-transform: none; }
+  :root .top > .tabs > .tab-x { flex: 1 1 0; max-width: 200px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 6px; border: 0; background: none; color: var(--muted); border-radius: 12px; }
+  :root .top > .tabs > .tab-x svg { display: block; box-sizing: border-box; width: 60px; height: 32px; padding: 5px 18px; border-radius: 999px; }
+  :root .top > .tabs > a[aria-current="page"] { color: var(--accent); }
+  :root .top > .tabs > a[aria-current="page"] svg { background: var(--accent-soft); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
+}
 </style>
 <script>
   // Vercel Web Analytics: counts visits to subxcubing.com without cookies or anything that identifies a person
@@ -2043,6 +2268,8 @@ body.running .hw-pop { display: none; }
     <nav class="tabs" aria-label="Sections">
       <a href="#timer" data-view="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"></circle><path d="M12 10v4l2.5 2M10 2h4M12 2v4M19 6l1.5-1.5"></path></svg>Timer</a>
       <a href="#learn" data-view="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>Learn</a>
+      <button type="button" class="tab-x" data-tabx="stats" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Stats</button>
+      <button type="button" class="tab-x" data-tabx="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"></path></svg>Me</button>
     </nav>
     <label class="ctl skin-pick" for="skin">Look
       <select id="skin"><option value="">Classic</option><option value="minimal">Minimal</option><option value="midnight">Midnight</option><option value="terminal">Terminal</option><option value="speed">Speed</option><option value="dracula">Dracula</option><option value="pink">Pink</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="glass">Purple</option><option value="photo">Custom</option></select>
@@ -2166,6 +2393,7 @@ body.running .hw-pop { display: none; }
         </div>
       </div>
 
+      <div class="day-goal" id="dayGoal" role="status" hidden></div>
       <section class="scramble-card" id="scrCard" aria-label="Scramble">
         <div style="min-width:0">
           <div class="scramble-label" id="scrLabel"></div>
@@ -2269,10 +2497,9 @@ body.running .hw-pop { display: none; }
       </section>
       <section class="panel" id="goalPanel">
         <h2>Goal splits <b id="goalName"></b></h2>
-        <div class="seg step-seg" id="stepSeg" role="group" aria-label="Method to track"><button type="button" data-statm="beginner">Beginner</button><button type="button" data-statm="cfop">CFOP</button><button type="button" data-statm="roux">Roux</button></div>
         <table class="phase-table goal-table" id="goalTable"></table>
         <p class="lead" id="goalTip" style="margin:10px 0 0"></p>
-        <details class="disc"><summary>How it works</summary><p class="lead"><span id="goalHow"></span> Change your goal in Settings → Goal sub. With a smart cube, or with Tap at each step turned on, your own time for each step shows here too.</p></details>
+        <details class="disc"><summary>How it works</summary><p class="lead"><span id="goalHow"></span> Change your goal in Settings → Goal sub, and the method in Settings → Track steps for. With a smart cube, or with Tap at each step turned on, your own time for each step shows here too.</p></details>
       </section>
       <section class="panel">
         <h2>Trend <span class="ex-tag" hidden>· example</span> <span class="trend-range" id="trendRange"></span></h2>
@@ -2417,7 +2644,7 @@ body.running .hw-pop { display: none; }
 <div class="set-overlay stat-overlay" id="statSheet" hidden role="dialog" aria-modal="true" aria-labelledby="statTitle">
   <div class="set-sheet">
     <div class="set-head"><h2 id="statTitle">Solves &amp; stats</h2><button type="button" class="set-x" id="statClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
-    <div class="set-body box-home" id="statBody"></div>
+    <div class="set-body box-home" id="statBody"><section class="prog-hero" id="progHero" aria-label="Your progress"></section></div>
   </div>
 </div>
 <div class="set-overlay" id="setSheet" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -2857,6 +3084,14 @@ body.running .hw-pop { display: none; }
   let pwYearly = true;
   // about how much a year costs per month, rounded to the cent (or to a whole unit for prices in the hundreds and up)
   const pwPerMonth = (v, cur) => pwMoney(v / 12 >= 100 ? Math.round(v / 12) : Math.round(v / 12 * 100) / 100, cur);
+  // Cubey, the Sub-X cube, wearing Pro's gold crown (a function, so it's ready before the rest of the page has run)
+  function pwCubey() {
+    const st = (x, y, h, c) => `<rect x="${x}" y="${y}" width="22" height="${h}" rx="6" fill="${c}"/>`;
+    return '<svg class="cubey bob" width="72" height="72" viewBox="0 0 120 120" aria-hidden="true"><rect class="cb" x="16" y="26" width="88" height="86" rx="22" stroke-width="3"/>'
+      + [['#FF5A4E', '#FFFFFF', '#3DD68C'], ['#FFD43B', '#FF9A3C', '#4D8DFF'], ['#4D8DFF', '#3DD68C', '#FFFFFF']].map((row, r) => row.map((c, k) => st(24 + k * 25, 34 + r * 25, r === 2 ? 20 : 22, c)).join('')).join('')
+      + '<circle class="ce" cx="44" cy="70" r="6.5"/><circle class="ce" cx="76" cy="70" r="6.5"/><circle cx="46" cy="68" r="2.2" fill="#fff"/><circle cx="78" cy="68" r="2.2" fill="#fff"/><path class="cm" d="M50 86q10 9 20 0" fill="none" stroke-width="4" stroke-linecap="round"/>'
+      + '<path class="pw-crown" d="M44 14l8 10 8-12 8 12 8-10-4 16H48z" fill="#FFC531" stroke="#C99400" stroke-width="3" stroke-linejoin="round"/></svg>';
+  }
   function pwDraw() {
     const pro = isPro(), P = PRO_LIVE && PRO.plans, M = P && P.monthly, Y = P && P.annual;
     if (P && pwYearly && !Y && M) pwYearly = false;   // a plan the store doesn't offer can't stay picked
@@ -2867,7 +3102,7 @@ body.running .hw-pop { display: none; }
     let S = null, cube = '';
     try { S = achStats(); const K = streakInfo(S.streak); cube = streakCube(S.streak ? K.on : STREAK_DAYS, 64); } catch (e) {}
     const n = S ? S.n : 0, learned = S ? S.learned : 0, streak = S ? S.streak : 0;
-    $('pwMascot').innerHTML = cube;
+    $('pwMascot').innerHTML = pwCubey();   // Cubey with a gold crown (the streak cube's number is in the row below)
     $('pwStats').innerHTML = !pro && S ? [[streak, 'day streak'], [n, n === 1 ? 'solve' : 'solves'], [learned, learned === 1 ? 'case learned' : 'cases learned']]
       .filter(([v]) => v > 0).map(([v, l]) => `<li><b>${v.toLocaleString()}</b><span>${l}</span></li>`).join('') : '';
     $('pwTitle').textContent = pro ? 'You have Pro' : n ? 'Keep your momentum going' : 'Learn faster with Pro';
@@ -3796,7 +4031,19 @@ body.running .hw-pop { display: none; }
       const dark = /dark/.test(m.media);
       m.content = !skin ? m.dataset.c : db.skin === 'minimal' ? (dark ? '#0B0B0C' : '#FAFAF9') : bg;
     }
+    readyInk();
   };
+  // text on the look's green: dark on a bright green, white on a deep one (the green changes with the look and dark mode)
+  function readyInk() {
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--ready').trim(), c = document.createElement('canvas').getContext('2d');
+    c.fillStyle = '#000'; c.fillStyle = v || '#000'; const h = c.fillStyle;
+    if (!/^#[0-9a-f]{6}$/i.test(h)) return;
+    const L = [1, 3, 5].map(i => { const x = parseInt(h.slice(i, i + 2), 16) / 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; });
+    const lum = .2126 * L[0] + .7152 * L[1] + .0722 * L[2];
+    document.documentElement.style.setProperty('--ready-ink', lum > .3 ? '#0B1A12' : '#FFFFFF');
+  }
+  new MutationObserver(readyInk).observe(document.documentElement, { attributes: true, attributeFilter: ['data-skin', 'data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readyInk);
   if (db.skin && !$('skin').querySelector(`option[value="${db.skin}"]`)) db.skin = '';
   $('skin').value = db.skin || ''; applySkin();   // again here for the claude.ai page, which has no <head>
   $('skin').addEventListener('change', e => {
@@ -4630,10 +4877,8 @@ body.running .hw-pop { display: none; }
   }
   function statMethodUI() {
     const m = statMethod(); $('statMethod').value = m;
-    document.querySelectorAll('[data-statm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.statm === m));
   }
   $('statMethod').addEventListener('change', e => { setStatMethod(e.target.value); unfocus(e.target); });
-  $('stepSeg').addEventListener('click', e => { const b = e.target.closest('[data-statm]'); if (b) { setStatMethod(b.dataset.statm); unfocus(b); } });
 
   // ---------- goal splits: what each step should take for your sub-X goal ----------
   // With smart-cube solves or step taps, your own average per step is shown beside the target.
@@ -4660,7 +4905,7 @@ body.running .hw-pop { display: none; }
     const M = stepSet(), mine = lastRuns(db.solves[db.event] || [], 12).map(x => x.t);
     const avg = mine.length ? M.steps.map((_, i) => mine.reduce((a, t) => a + t[i], 0) / mine.length) : null;
     $('goalHow').textContent = M.how;
-    $('goalTable').innerHTML = `<thead><tr><th>Step</th><th class="num">Target</th><th class="num">Turns</th>${avg ? '<th class="num">You</th>' : ''}</tr></thead><tbody>` +
+    $('goalTable').innerHTML = `<thead><tr><th>${M.name} step</th><th class="num">Target</th><th class="num">Turns</th>${avg ? '<th class="num">You</th>' : ''}</tr></thead><tbody>` +
       M.steps.map((n, i) => { const t = total * M.share[i];
         return `<tr><td>${n}${M === STEP_SETS.cfop && i === 1 ? `<small>${(t / 4000).toFixed(1)} s a pair</small>` : ''}</td><td class="num">${(t / 1000).toFixed(1)} s</td><td class="num">≈${M.turns[i]}<small>${(M.turns[i] / (t / 1000)).toFixed(1)} TPS</small></td>${avg ? `<td class="num ${avg[i] > t ? 'over' : 'under'}">${(avg[i] / 1000).toFixed(1)} s</td>` : ''}</tr>`; }).join('') + '</tbody>';
     const worst = avg ? avg.map((v, i) => v - total * M.share[i]).reduce((b, v, i, a) => v > a[b] ? i : b, 0) : -1;
@@ -8091,19 +8336,42 @@ body.running .hw-pop { display: none; }
     if (!P || P.day !== dayStart()) { P = db.plan[learnMethod] = makePlan(learnMethod); save(); }
     const next = P.items.findIndex(it => planDone(it) < it.n);   // only the next task to do gets the solid button
     const rows = P.items.map((it, i) => {
-      const d = Math.min(planDone(it), it.n), ok = d >= it.n;
-      const title = it.kind === 'train' ? `${PAGE_NAME[it.page] || it.page}: ${it.n} timed tries` : it.kind === 'learn' ? `${(LEARN_ORDER.find(([k]) => k === it.page) || [, 'New cases'])[1]}: learn ${it.n} new case${it.n === 1 ? '' : 's'}` : `${it.n} timed solves`;
+      const d = Math.min(planDone(it), it.n), ok = d >= it.n, title = planTitle(it);
       return `<li class="plan-item${ok ? ' done' : ''}"><span class="plan-tick" aria-hidden="true">${ok ? '✓' : i + 1}</span>
         <div class="plan-main"><b>${esc(title)}</b><p>${esc(it.why)}</p><div class="plan-prog"><div class="plan-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${it.n}" aria-valuenow="${Math.min(d, it.n)}" aria-label="${d} of ${it.n} done"><i style="width:${Math.round(d / it.n * 100)}%"></i></div><span class="plan-count">${d}/${it.n}</span></div></div>
         <span class="plan-acts">${ok ? '' : `<button type="button" class="btn${i === next ? '' : ' ghost'}" data-plan="go:${i}">Start</button>`}</span><button type="button" class="plan-rm" data-plan="rm:${i}" aria-label="Remove ${esc(title)} from today's plan" title="Remove from today's plan">×</button></li>`;
     });
-    const all = P.items.length > 0 && P.items.every(it => planDone(it) >= it.n);
-    // someone new (no solves, nothing learned) may not be able to solve a cube yet
-    $('learnBody').innerHTML = `<section class="panel" style="max-width:780px">
-      ${all ? '<p class="callout plan-win"><b>Done for today</b>Nice work. A new plan comes tomorrow.</p>' : ''}
+    const all = P.items.length > 0 && P.items.every(it => planDone(it) >= it.n), doneN = P.items.filter(it => planDone(it) >= it.n).length;
+    // Today's practice: Cubey, how far you are, and one big button for the next task
+    const hero = !P.items.length ? '' : `<section class="today-hero" aria-labelledby="thTitle">
+      <div class="th-top">${CUBEY_SVG(58, all ? 'ring' : 'bob')}<div class="th-text"><small>TODAY'S PRACTICE</small><b id="thTitle">${all ? 'Done for today!' : doneN ? `Nice! ${doneN} of ${P.items.length} done` : `${plur(P.items.length, 'thing')} to practice`}</b><span>${all ? 'Nice work. A new plan comes tomorrow.' : `Next: ${esc(planTitle(P.items[next]))}`}</span></div></div>
+      <div class="th-steps" aria-hidden="true">${P.items.map((it, i) => `<i class="${planDone(it) >= it.n ? 'on' : i === next ? 'now' : ''}"></i>`).join('')}</div>
+      ${all ? '' : `<button type="button" class="th-go" data-plan="go:${next}">${doneN ? 'KEEP GOING' : 'START PRACTICE'}</button>`}
+    </section>`;
+    $('learnBody').innerHTML = `${hero}<section class="panel plan-panel">
+      ${all && !hero ? '<p class="callout plan-win"><b>Done for today</b>Nice work. A new plan comes tomorrow.</p>' : ''}
       ${P.items.length ? `<ol class="plan">${rows.join('')}</ol>` : '<p class="empty">You removed everything from today\'s plan. Make a new plan to get it back.</p>'}
       <div class="row-btns" style="margin-top:10px"><button type="button" class="mini-btn" data-plan="new">Make a new plan</button></div>
-    </section>`;
+    </section>${coursesHtml()}`;
+  }
+  const planTitle = it => it.kind === 'train' ? `${PAGE_NAME[it.page] || it.page}: ${it.n} timed tries` : it.kind === 'learn' ? `${(LEARN_ORDER.find(([k]) => k === it.page) || [, 'New cases'])[1]}: learn ${it.n} new case${it.n === 1 ? '' : 's'}` : `${it.n} timed solves`;
+  const plur = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;   // (plural, defined further down, isn't ready when Learn first draws)
+  // Cubey, the Sub-X cube (the same drawing as on the welcome card)
+  const CUBEY_SVG = (px, cls) => `<svg class="cubey${cls ? ' ' + cls : ''}" width="${px}" height="${px}" viewBox="0 0 120 120" aria-hidden="true"><rect class="cb" x="16" y="26" width="88" height="86" rx="22" stroke-width="3"/><rect x="24" y="34" width="22" height="22" rx="6" fill="#FF5A4E"/><rect x="49" y="34" width="22" height="22" rx="6" fill="#FFFFFF"/><rect x="74" y="34" width="22" height="22" rx="6" fill="#3DD68C"/><rect x="24" y="59" width="22" height="22" rx="6" fill="#FFD43B"/><rect x="49" y="59" width="22" height="22" rx="6" fill="#FF9A3C"/><rect x="74" y="59" width="22" height="22" rx="6" fill="#4D8DFF"/><rect x="24" y="84" width="22" height="20" rx="6" fill="#4D8DFF"/><rect x="49" y="84" width="22" height="20" rx="6" fill="#3DD68C"/><rect x="74" y="84" width="22" height="20" rx="6" fill="#FFFFFF"/><circle class="ce" cx="44" cy="70" r="6.5"/><circle class="ce" cx="76" cy="70" r="6.5"/><circle cx="46" cy="68" r="2.2" fill="#fff"/><circle cx="78" cy="68" r="2.2" fill="#fff"/><path class="cm" d="M50 86q10 9 20 0" fill="none" stroke-width="4" stroke-linecap="round"/></svg>`;
+  // Your courses: every set of cases for this method, with how many you've learned (a gold ring when it's all done)
+  function coursesHtml() {
+    const sets = learnMethod === 'roux' ? [['fb', 'First block', 'Build a 1×2×3 block on the left'], ['sb', 'Second block', 'The same block on the right'], ['cmll', 'CMLL', 'The top corners in one go'], ['lse', 'LSE', 'The last six edges with M and U']]
+      : [['f2l', 'F2L', 'Pair them up'], ['oll', '2-look OLL', 'Yellow on top in two steps'], ['pll2', '2-look PLL', 'Finish in two steps'], ['pll', 'PLL', 'Finish the solve in one'], ['ollf', 'OLL', 'Yellow on top in one'], ['coll', 'COLL', 'Corners and the solve together'], ['zbll', 'ZBLL', 'The whole last layer in one']];
+    const card = ([k, name, note]) => {
+      const all = ALL_CASES.filter(c => inCaseSet(k, c)), got = all.filter(c => db.learned[c.id]).length, full = all.length && got === all.length, c0 = all[0];
+      const pic = c0 ? caseDiagram(c0) : `<span class="course-num">${esc(name.slice(0, 2))}</span>`;
+      const ring = all.length ? `<span class="course-ring${full ? ' full' : ''}" role="img" aria-label="${got} of ${all.length} learned" style="--p:${Math.round(got / all.length * 360)}deg"><b>${full ? '★' : got}</b></span>` : '';
+      return `<button type="button" class="course" data-lset="${k}"><span class="course-pic" aria-hidden="true">${pic}</span><span class="course-main"><b>${esc(name)}${pageLocked(k) ? ' <small class="pro-tag">PRO</small>' : ''}</b><small>${esc(note)}${all.length ? ` · ${all.length} cases` : ''}</small></span>${ring}</button>`;
+    };
+    const B = Object.values(db.bgn || {}).filter(Boolean).length, known = ALL_CASES.filter(c => db.learned[c.id]).length;
+    const bgn = `<button type="button" class="course" data-method="beginner"><span class="course-pic" aria-hidden="true">${CUBEY_SVG(40)}</span><span class="course-main"><b>Beginner method</b><small>Solve your first cube · 7 steps</small></span><span class="course-ring${B >= BEGINNER.length ? ' full' : ''}" role="img" aria-label="${B} of ${BEGINNER.length} steps done" style="--p:${Math.round(B / BEGINNER.length * 360)}deg"><b>${B >= BEGINNER.length ? '★' : B}</b></span></button>`;
+    return `<section class="courses" aria-labelledby="coursesH"><div class="courses-h"><h3 id="coursesH">Your courses</h3><span>${plur(known, 'case')} learned</span></div>
+      <div class="course-list">${B < BEGINNER.length ? bgn : ''}${sets.map(card).join('')}${B >= BEGINNER.length ? bgn : ''}</div></section>`;
   }
   function planAction(a) {
     if (a === 'new') { delete db.plan[learnMethod]; save(); renderToday(); return; }
@@ -8235,6 +8503,7 @@ body.running .hw-pop { display: none; }
     if (!set.groups) { body.innerHTML = ''; return; }
     const all = count(learnSet), pct = all ? Math.round(done(learnSet) / all * 100) : null;
     let html = pct === null ? '' : `<div class="set-sum"><span><b>${done(learnSet)}</b> of ${all} learned</span><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${pct}% learned"><i style="width:${pct}%"></i></div></div>` + (done(learnSet) ? '' : '<p class="set-hint">Tap the ✓ on a card once you know it by heart.</p>');
+    if (learnSet !== 'zbll') html += albumHtml(set.groups, set);
     html += '<p class="set-hint">To get a case on your cube, hold a solved cube with yellow on top and green in front and do its scramble.</p>';
     if (proLocked() && (PRO_CASE_SETS.includes(learnSet) || MEMO_SETS.includes(learnSet))) html += freePicksHtml();
     const memoOn = MEMO_SETS.includes(learnSet);
@@ -8249,6 +8518,7 @@ body.running .hw-pop { display: none; }
       const n = s => ZBLL.filter(g => g.set === s).flatMap(g => g.items), had = s => n(s).filter(c => db.learned[c.id]).length;
       html += `<div class="chips" role="group" aria-label="Corner shape" style="margin-bottom:8px">${ZBLL_SETS.map(s => `<button type="button" class="chip" data-zbpage="${s}" aria-pressed="${s === shape}">${s}<small>${had(s)}/${n(s).length}</small></button>`).join('')}</div>`;
     }
+    if (learnSet === 'zbll') html += albumHtml(shown, set);   // under the corner shapes: the shape shown
     for (const g of shown) {
       const mode = g.mode || set.mode, coll = g.coll && COLL.flatMap(x => x.items).find(x => x.id === g.coll);
       const had = g.items.filter(c => db.learned[c.id]).length;
@@ -8257,7 +8527,7 @@ body.running .hw-pop { display: none; }
         if (!caseOpen(c.id)) { html += closedCaseHtml(c, g.pic || mode); continue; }
         const L = !!db.learned[c.id];
         const P = memoOn && !!db.memoPick[c.id];
-        html += `<article class="case${L ? ' learned' : ''}${P ? ' picked' : ''}"><div class="case-head">${caseDiagram({ ...c, mode: g.pic || mode }, true)}<div><h3>${esc(c.name)}${mode === 'pll' ? '<small>perm</small>' : ''}</h3>` +
+        html += `<article class="case${L ? ' learned' : ''}${P ? ' picked' : ''}" data-case="${c.id}"><div class="case-head">${caseDiagram({ ...c, mode: g.pic || mode }, true)}<div><h3>${esc(c.name)}${mode === 'pll' ? '<small>perm</small>' : ''}</h3>` +
           (c.tip ? `<p class="tip">${esc(c.tip)}</p>` : '') + `</div></div>` +
           `<button type="button" class="learn-tick" data-learn="${c.id}" aria-pressed="${L}" aria-label="Mark learned: ${esc(c.name)}" title="${L ? 'Learned' : 'Mark learned'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` +
           `<p class="alg">${esc(c.alg)}</p><p class="setup scr-line">Scramble: <span>${esc(caseScramble(c))}</span></p>` + caseTimesHtml(c.id) +
@@ -8268,6 +8538,37 @@ body.running .hw-pop { display: none; }
     body.innerHTML = html;
   }
 
+  // the sticker album: every case of the page as a small tile, coloured by new, learning (timed, not ticked yet) and
+  // known (ticked ✓). A tile scrolls to its card below, where you learn, drill or open it.
+  let albumF = 'all';
+  const ALBUM_TRAINER = { f2l: 'f2lt', f2lb: 'f2lt', oll: 'ollt', ollf: 'ollt', pll2: 'pllt', pll: 'pllt', coll: 'collt', zbll: 'zbllt' };
+  function albumHtml(groups, set) {
+    const D = caseData(), items = groups.flatMap(g => g.items.map(c => ({ c, md: g.pic || g.mode || set.mode })));
+    if (items.length < 4) return '';
+    const st = c => db.learned[c.id] ? 'k' : D.has(c.id) ? 'l' : 'n', n = { all: items.length, n: 0, l: 0, k: 0 };
+    for (const o of items) n[st(o.c)]++;
+    if (albumF !== 'all' && !n[albumF]) albumF = 'all';
+    const word = { n: 'new', l: 'learning', k: 'known' };
+    const tile = ({ c, md }) => {
+      const k = st(c), open = caseOpen(c.id);
+      return `<button type="button" class="al-tile st-${k}${open ? '' : ' shut'}" data-alcase="${c.id}" aria-label="${esc(c.name)}, ${open ? word[k] : 'not opened yet'}: show its card">${caseDiagram({ ...c, mode: md })}<b>${esc(c.name.replace(/^(OLL|F2L|COLL|ZBLL|CMLL)\s+/, ''))}</b>${k === 'k' && open ? '<i class="al-star" aria-hidden="true">★</i>' : ''}${open ? '' : '<i class="al-lock" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></i>'}</button>`;
+    };
+    const w = slowest(items.map(o => o.c).filter(c => caseOpen(c.id)), 1)[0], tr = ALBUM_TRAINER[learnSet];
+    const chip = ([k, name]) => `<button type="button" class="al-f al-${k}" role="radio" aria-checked="${albumF === k}" data-alf="${k}"><i aria-hidden="true"></i>${name} <small>${n[k]}</small></button>`;
+    return `<section class="album" aria-labelledby="alH"><div class="al-head"><h3 id="alH">Your sticker album</h3>
+        <div class="al-acts">${w ? `<button type="button" class="pill-btn" data-drill="${w.c.id}">Drill your slowest: ${esc(w.c.name)}</button>` : ''}${tr && !pageLocked(tr) ? `<button type="button" class="pill-btn" data-lset="${tr}">Train these</button>` : ''}</div></div>
+      <div class="al-fs" role="radiogroup" aria-label="Show">${[['all', 'All'], ['n', 'New'], ['l', 'Learning'], ['k', 'Known']].map(chip).join('')}</div>
+      <div class="al-grid">${items.filter(o => albumF === 'all' || st(o.c) === albumF).map(tile).join('')}</div></section>`;
+  }
+  document.addEventListener('click', e => {
+    const f = e.target.closest('[data-alf]');
+    if (f) { albumF = f.dataset.alf; renderLearn(); return; }
+    const t = e.target.closest('[data-alcase]'); if (!t) return;
+    const card = [...document.querySelectorAll('#learnBody article[data-case]')].find(a => a.dataset.case === t.dataset.alcase); if (!card) return;
+    card.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    card.classList.remove('al-hit'); void card.offsetWidth; card.classList.add('al-hit');
+    const go = card.querySelector('button'); if (go) go.focus({ preventScroll: true });
+  });
   // free picks: how many are left, and a Pro case you haven't opened (its picture and name, and a button to open it)
   function freePicksHtml() {
     const left = freeLeft(), used = FREE_PICKS - left;
@@ -8277,7 +8578,7 @@ body.running .hw-pop { display: none; }
   }
   function closedCaseHtml(c, mode) {
     const left = freeLeft();
-    return `<article class="case closed"><div class="case-head">${caseDiagram({ ...c, mode }, true)}<div><h3>${esc(c.name)}</h3><p class="tip">${left ? 'Open it with a free pick to see its algorithm, watch it in 3D and drill it.' : 'Part of Pro.'}</p></div></div>
+    return `<article class="case closed" data-case="${c.id}"><div class="case-head">${caseDiagram({ ...c, mode }, true)}<div><h3>${esc(c.name)}</h3><p class="tip">${left ? 'Open it with a free pick to see its algorithm, watch it in 3D and drill it.' : 'Part of Pro.'}</p></div></div>
       <div class="acts">${left ? `<button type="button" class="btn" data-freepick="${c.id}">Learn this one free <small>(${fpPlural(left, 'pick')} left)</small></button>` : '<button type="button" class="btn ghost" data-pro="plans">Open with Pro</button>'}</div></article>`;
   }
   document.addEventListener('click', e => {
@@ -8467,8 +8768,8 @@ body.running .hw-pop { display: none; }
   }
   function renderBeginner() {
     const D = db.bgn || {}, n = BEGINNER.filter((_, i) => D[i]).length;
-    $('learnBody').innerHTML = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${BEGINNER.length}" aria-valuenow="${n}" aria-label="${n} of ${BEGINNER.length} steps"><i style="width:${Math.round(n / BEGINNER.length * 100)}%"></i></div>
-      <div class="bgn">${BEGINNER.map((st, i) => `<section class="panel bgn-step${D[i] ? ' done' : ''}"><span class="plan-tick" aria-hidden="true">${D[i] ? '✓' : i + 1}</span><div>
+    $('learnBody').innerHTML = `${bgnPathHtml(D, n)}
+      <div class="bgn">${BEGINNER.map((st, i) => `<section class="panel bgn-step${D[i] ? ' done' : ''}" data-step="${i}"><span class="plan-tick" aria-hidden="true">${D[i] ? '✓' : i + 1}</span><div>
         <h3>${esc(st.t)}</h3><p class="bgn-goal">Goal: ${esc(st.goal)}</p><ol>${st.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>
         ${(st.algs || []).map(([name, alg]) => `<div class="bgn-alg"><b>${esc(name)}</b><code>${esc(alg)}</code></div>`).join('')}
         ${BGN_TOP[i] ? '<p class="bgn-goal">These look straight down at the top. The front is at the bottom of the picture.</p>' : ''}
@@ -8479,6 +8780,25 @@ body.running .hw-pop { display: none; }
         <button type="button" class="btn ghost" data-bgn="example" aria-expanded="${bgnEx.open}">${bgnEx.open ? 'Hide the example' : 'Show an example'}</button>${bgnExHtml()}</section>
       <p class="callout plan-win"><b>What next</b>Time your solves in the Timer. Once you're under about a minute, CFOP's 2-look OLL and PLL make the last layer much quicker, and you already know some of it. <button type="button" class="pill-btn" data-lset="oll" data-in="cfop">2-look OLL</button> <button type="button" class="pill-btn" data-lset="pll2" data-in="cfop">2-look PLL</button></p></div>`;
   }
+  // the path: the seven steps as a winding trail of round buttons (done, next, still to do). Nothing is locked: a
+  // button scrolls to its step. Under it, the next step and one big button.
+  const BP_X = [20, 72, 112, 72, 20, 72, 112];
+  function bgnPathHtml(D, n) {
+    const next = BEGINNER.findIndex((_, i) => !D[i]), ico = { done: 'M5 12.5l4.5 4.5L19 7', now: 'M12 2l3 7 7 .6-5.3 4.7 1.6 7L12 17.6 5.7 21.3l1.6-7L2 9.6 9 9z' };
+    const node = (st, i) => { const k = D[i] ? 'done' : i === next ? 'now' : 'todo';
+      return `<li class="bp-row" style="--x:${BP_X[i % BP_X.length]}px">${i === next ? `<span class="bp-tip" aria-hidden="true">${n ? 'NEXT' : 'START'}</span>` : ''}<button type="button" class="bp-node ${k}" data-bpstep="${i}" aria-label="Step ${i + 1}, ${esc(st.t)}${D[i] ? ', done' : i === next ? ', next' : ''}">${k === 'todo' ? `<b>${i + 1}</b>` : `<svg width="28" height="28" viewBox="0 0 24 24" fill="${k === 'now' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ico[k]}"></path></svg>`}</button><span class="bp-label">${esc(st.t)}</span></li>`; };
+    const st = BEGINNER[next];
+    return `<div class="bgn-top"><ol class="bgn-path" aria-label="The ${BEGINNER.length} steps, ${n} done">${BEGINNER.map(node).join('')}</ol>
+      <div class="bp-next">${CUBEY_SVG(52, next < 0 ? 'ring' : 'bob')}<div class="bp-say">${next < 0 ? '<b>You can solve the cube!</b><span>Time your solves on the timer and watch them get faster.</span>' : `<b>Step ${next + 1} · ${esc(st.t)}</b><span>Goal: ${esc(st.goal)}</span>`}</div>
+        ${next < 0 ? '<a class="th-go bp-go" href="#timer">TIME A SOLVE</a>' : `<button type="button" class="th-go bp-go" data-bpstep="${next}">${n ? 'KEEP GOING' : 'START'}</button>`}</div></div>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-bpstep]'); if (!b) return;
+    const el = document.querySelector(`#learnBody .bgn-step[data-step="${b.dataset.bpstep}"]`); if (!el) return;
+    el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.classList.remove('al-hit'); void el.offsetWidth; el.classList.add('al-hit');
+    const h = el.querySelector('button'); if (h) h.focus({ preventScroll: true });
+  });
   function bgnAction(a) {
     const [k, i, j] = a.split(':');
     if (k === 'done') { db.bgn = db.bgn || {}; db.bgn[i] = !db.bgn[i]; (db.bgnE = db.bgnE || {})[i] = Date.now(); save(); renderLearn(); return; }
@@ -9277,6 +9597,9 @@ body.running .hw-pop { display: none; }
     if (drill) { stop(Math.round(ms)); ignoreRelease = false; return; }
     const extra = { smart: true, mv: moves.map(x => x.m).join(' '), mt: moves.map(x => x.t) };   // moves for the Solution view
     let sp = null; try { sp = SmartCore.splits(SM.readySt, moves); } catch (e) {} if (sp) extra.splits = sp;
+    // where the Beginner and Roux steps ended, from the cube's real start: a solve started with the space bar or a tap
+    // needn't start from the scramble shown, so they can't always be worked out again from it later
+    try { const toks = moves.map(x => x.m), c = { beginner: SmartCore.methodEnds(SM.readySt, toks, false), roux: SmartCore.methodEnds(SM.readySt, toks, true) }; if (c.beginner || c.roux) extra.cuts = c; } catch (e) {}
     if (SM.rot) extra.rot = SM.rot.list.map(([t, n]) => [Math.max(0, Math.round(t - t0)), n]);   // a gyroscope cube: [ms since the first turn, rotation]
     stop(Math.round(ms), extra); ignoreRelease = false;
   }
@@ -10996,8 +11319,9 @@ body.running .hw-pop { display: none; }
     if (runMemo[m].has(s)) return runMemo[m].get(s);
     let out = null;
     try {
-      const mv = Cube.tokens(s.mv), T = s.mt, scr = Cube.tokens(s.scr);
-      const e = mv.length && mv.length === T.length && scr.length && scr.every(x => /^[URFDLB](2|')?$/.test(x)) ? SmartCore.methodEnds(Cube.apply(Cube.solved(3), 3, s.scr), mv, m === 'roux') : null;
+      const mv = Cube.tokens(s.mv), T = s.mt, scr = Cube.tokens(s.scr), kept = s.cuts && s.cuts[m];
+      const e = !mv.length || mv.length !== T.length ? null : s.cuts ? (Array.isArray(kept) && kept.length === STEP_SETS[m].steps.length && kept.every(Number.isInteger) && kept[kept.length - 1] === mv.length ? kept : null)
+        : scr.length && scr.every(x => /^[URFDLB](2|')?$/.test(x)) ? SmartCore.methodEnds(Cube.apply(Cube.solved(3), 3, s.scr), mv, m === 'roux') : null;   // saved with the solve, or from the scramble (older solves)
       if (e) {
         const at = k => k ? T[k - 1] : 0, from = e.map((_, i) => i ? e[i - 1] : 0);
         const n = e.map((k, i) => turnsIn(mv.slice(from[i], k), m === 'roux'));
@@ -11184,17 +11508,21 @@ body.running .hw-pop { display: none; }
   }).observe($('lastSplitGraph'));
   function renderLastSplit() {
     const panel = $('lastSplitPanel'); if (!panel) return;
-    const m = statMethod(), M = stepSet(), list = solvesFor(db.event); let s = null, x = null;
-    for (let i = list.length - 1; i >= 0 && !x; i--) if (!list[i].ex) { s = list[i]; x = solveSteps(s, m); }
+    // your newest solve with steps, split the way Settings → Track steps for says when it was solved that way,
+    // otherwise the way it was solved (a Roux solve can't be cut into CFOP steps)
+    const want = statMethod(), list = solvesFor(db.event); let s = null, x = null;
+    for (let i = list.length - 1; i >= 0 && !x; i--) if (!list[i].ex) { s = list[i]; x = solveSteps(s, want) || shownSteps(s) || solveSteps(s, 'beginner'); }
     panel.hidden = !x; if (!x) return;
+    const m = x.m, M = STEP_SETS[m];
     proCover(panel, proLocked(), 'Smart-cube splits are part of Pro');
     $('lastSplitTime').textContent = fmtSolve(s);
     $('lastSplitGraph').innerHTML = splitGraph(x, splitW(lastSplitW));
     $('lastSplitNote').textContent = stepList(x) + '.' + (x.manual ? ' Timed with your taps.' : `${x.pairs ? ` Pairs ${x.pairs.map(fmt).join(', ')}.` : ''} ${x.moves} turns, ${tpsText(x)}.`);
     if (s.rot) $('lastSplitNote').textContent += ' ' + rotText(s) + '.';
+    if (m !== want) $('lastSplitNote').textContent += ` Shown as ${M.name} steps: this solve didn't follow the ${STEP_SETS[want].name} steps.`;
     $('lastSplitLegend').innerHTML = M.steps.map((n, i) => `<span><i class="sq" style="background:${M.col[i]}"></i>${m === 'cfop' ? (i === 1 ? 'F2L (a notch for each pair)' : i ? n : 'cross') : M.abbr[i] === n || m === 'beginner' ? n : `${n} (${M.abbr[i]})`}</span>`).join('');
     $('lastSplitLegend').hidden = !!x.manual && m === 'cfop';
-    $('lastSplitMore').innerHTML = x.manual ? '' : solveDetailHtml(s);
+    $('lastSplitMore').innerHTML = x.manual ? '' : solveDetailHtml(s, m);
     const fold = $('lastSplitMore').querySelector('details');
     if (fold) fold.addEventListener('toggle', () => { db.detailFold = !fold.open; save(); });   // stays as you left it
   }
@@ -11214,10 +11542,10 @@ body.running .hw-pop { display: none; }
     }
     return { wasted, checks };
   }
-  function solveDetail(s) {
+  function solveDetail(s, m = statMethod()) {
     const mv = yourMoves(s); if (!mv || !s.mt || s.mt.length !== mv.length || !solvable(s)) return null;
-    const T = s.mt, x = statMethod() !== 'cfop' && smartRun(s, statMethod());
-    const a = x ? { total: x.moves, steps: x.cuts.map((to, i) => { const from = i ? x.cuts[i - 1] : 0; return { stage: stepSet().steps[i], from, to, ms: x.t[i], moves: mv.slice(from, to) }; }) } : Solver.analyse(s.scr, mv, s.mt);
+    const T = s.mt, x = m !== 'cfop' && smartRun(s, m);
+    const a = x ? { total: x.moves, steps: x.cuts.map((to, i) => { const from = i ? x.cuts[i - 1] : 0; return { stage: STEP_SETS[m].steps[i], from, to, ms: x.t[i], moves: mv.slice(from, to) }; }) } : Solver.analyse(s.scr, mv, s.mt);
     const rows = a.steps.filter(st => st.to > st.from).map(st => {
       let paused = 0;
       for (let j = st.from; j < st.to; j++) { const g = j ? T[j] - T[j - 1] : 0; if (g >= PAUSE_MS) paused += g; }
@@ -11226,8 +11554,8 @@ body.running .hw-pop { display: none; }
     const sum = f => rows.reduce((x, r) => x + r[f], 0);
     return { rows, paused: sum('paused'), wasted: sum('wasted'), checks: sum('checks'), turns: a.total };
   }
-  function solveDetailHtml(s) {
-    const d = solveDetail(s); if (!d || !d.rows.length) return '';
+  function solveDetailHtml(s, m) {
+    const d = solveDetail(s, m); if (!d || !d.rows.length) return '';
     const sec = ms => ms ? (ms / 1000).toFixed(1) + ' s' : '–';
     const worstP = d.rows.reduce((a, r) => r.paused > a.paused ? r : a), worstW = d.rows.reduce((a, r) => r.wasted > a.wasted ? r : a);
     const tips = [];
@@ -11686,7 +12014,60 @@ body.running .hw-pop { display: none; }
     if (!$('streakPop').hidden) streakPopFill(S.streak, K, S.today);
     achDay = dayKey(Date.now());
     $('achGrid').innerHTML = ACH.slice().sort((a, b) => !!db.ach[b[0]] - !!db.ach[a[0]]).map(([id, name, how]) => `<div class="ach ${db.ach[id] ? 'got' : 'locked'}"><b>${esc(name)}</b>${esc(how)}${db.ach[id] ? `<br>${shortDate(db.ach[id], false)}` : ''}</div>`).join('');
+    try { dayGoalUI(S); progHeroUI(S); } catch (e) { console.error(e); }
   }
+  // ---------- the playful screens: today's five solves on the timer, and the progress card at the top of Stats ----------
+  const DAY_GOAL = 5;
+  const solveDaySet = () => new Set(Object.values(db.solves).flat().filter(x => !x.ex && !x.f2l).map(x => dayKey(x.t)));
+  function bestRun(days) {   // the longest run of days in a row, ever
+    let best = 0, run = 0, prev = null;
+    for (const k of [...days].sort()) {
+      const d = new Date(k + 'T12:00'); run = prev && Math.round((d - prev) / 864e5) === 1 ? run + 1 : 1; prev = d; best = Math.max(best, run);
+    }
+    return best;
+  }
+  function dayGoalUI(S) {
+    const el = $('dayGoal'); if (!el) return;
+    el.hidden = !S.n || showingExamples();
+    if (el.hidden) return;
+    const t0 = dayStart(), c = Object.values(db.solves).flat().filter(x => !x.ex && !x.f2l && x.t >= t0).length, k = S.streak;
+    const title = c >= DAY_GOAL ? 'Daily goal done!' : `${c} of ${DAY_GOAL} solves today`;
+    const note = c >= DAY_GOAL ? (k > 1 ? `${k}-day streak. Cubey is proud of you.` : 'Day one of your streak. See you tomorrow!')
+      : c ? `Streak safe${k > 1 ? ` (${k} days)` : ''}. ${plural(DAY_GOAL - c, 'more solve')} for today's goal.`
+      : k ? `One solve keeps your ${k}-day streak going` : 'One solve starts a streak';
+    el.classList.toggle('done', c >= DAY_GOAL);
+    el.innerHTML = `<span class="dg-dots" aria-hidden="true">${Array.from({ length: DAY_GOAL }, (_, i) => `<i${i < c ? ' class="on"' : ''}></i>`).join('')}</span><span class="dg-text"><b>${esc(title)}</b><span>${esc(note)}</span></span>`;
+  }
+  const BADGE_ICO = { star: 'M12 2l3 7 7 .6-5.3 4.7 1.6 7L12 17.6 5.7 21.3l1.6-7L2 9.6 9 9z', tick: 'M5 12.5l4.5 4.5L19 7', flame: 'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z', grid: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z' };
+  const badgeKind = id => /^streak/.test(id) ? ['flame', '#FF9A3C'] : /^(sub|ao)/.test(id) ? ['star', '#FFC531'] : /^(learned|oll|pll|f2l|coll|bgn)/.test(id) ? ['grid', '#4D8DFF'] : ['tick', '#3DD68C'];
+  function progHeroUI(S) {
+    const el = $('progHero'); if (!el) return;
+    const days = solveDaySet(), best = Math.max(bestRun(days), S.streak), wk = [], d = new Date();
+    d.setDate(d.getDate() - 6);
+    for (let i = 0; i < 7; i++) { const k = dayKey(d), today = i === 6; wk.push(`<span class="ph-day${days.has(k) ? ' on' : ''}${today ? ' ph-now' : ''}"><small>${d.toLocaleDateString(undefined, { weekday: 'narrow' })}</small><i>${days.has(k) ? '✓' : today ? '?' : ''}</i></span>`); d.setDate(d.getDate() + 1); }
+    const pb = (n, v, top) => `<div class="ph-pb${top ? ' top' : ''}"><small>${n}</small><b>${v < Infinity ? fmt(v) : '–'}</b></div>`;
+    const got = ACH.filter(a => db.ach[a[0]]).sort((a, b) => db.ach[b[0]] - db.ach[a[0]]).slice(0, 3), next = ACH.find(a => !db.ach[a[0]]);
+    const badge = (a, on) => { const [ico, col] = badgeKind(a[0]); return `<button type="button" class="ph-badge${on ? ' got' : ''}" data-phach style="--c:${col}" title="${esc(a[2])}"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${BADGE_ICO[ico]}"></path></svg></span><b>${esc(a[1])}</b><small class="sr-only">${on ? 'earned' : 'next to earn'}: ${esc(a[2])}</small></button>`; };
+    el.innerHTML = `<div class="ph-streak"><svg class="cubey bob" width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="${BADGE_ICO.flame}" fill="#FF9A3C"></path><path d="M12 11c.5 2 3 3 3 6a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3 0 1 .5 1.5 1 1.5 0-1.5-.5-3 .5-4.5z" fill="#FFD43B"></path></svg>
+        <div><b>${S.streak}-day streak</b><span>${S.streak && S.streak >= best ? 'Your best ever. Keep it going!' : best ? `Your best is ${plural(best, 'day')}.` : 'Solve today to start one.'}</span></div></div>
+      <div class="ph-week" role="img" aria-label="Days you solved in the last week">${wk.join('')}</div>
+      <div class="ph-pbs" aria-label="Your 3×3 bests">${pb('3×3 SINGLE', S.best, true)}${pb('BEST AO5', S.ao5)}${pb('BEST AO12', S.ao12)}</div>
+      <div class="ph-badges-h"><b>Badges</b><button type="button" class="text-btn" data-phach>All ${ACH.filter(a => db.ach[a[0]]).length} of ${ACH.length}</button></div>
+      <div class="ph-badges">${got.map(a => badge(a, true)).join('')}${next ? badge(next, false) : ''}</div>`;
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-phach]')) return;
+    const p = $('achPanel'); if (!p) return;
+    p.open = true; p.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  // the phone's bottom bar: Stats opens the Solves & stats sheet (from the Timer), Me is your account
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-tabx]'); if (!b) return;
+    unfocus(b);
+    if (b.dataset.tabx === 'me') { $('acctBtn').click(); return; }
+    if (view !== 'timer') { location.hash = 'timer'; showView('timer'); }
+    $('statBtn').click();
+  });
   try { achCheck(); } catch (e) { console.error(e); }
   // at midnight (or coming back to the page the next day) the "done today" tick resets
   var achDay;
