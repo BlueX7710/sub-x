@@ -297,6 +297,23 @@ body.running .set-btn { visibility: hidden; }
 .set-body { overflow-y: auto; overscroll-behavior: contain; padding: 4px 22px 24px; }
 .set-body .bar-head { margin-top: 6px; }
 .set-body .skin-pick { margin-left: 0; }
+/* the Look picker: a card for each look, drawn in that look's own colors (set by skinGridDraw), so you see it before you pick */
+.skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin: 2px 0 16px; }
+.skin-grid:empty { display: none; }
+.skin-card { display: flex; flex-direction: column; gap: 6px; padding: 5px 5px 7px; margin: 0; border: 2px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 3px 0 var(--line); transition: transform .08s, box-shadow .08s; }
+.skin-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 3px 0 var(--accent); }
+.skin-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.sk-prev { height: 60px; border-radius: 11px; background: var(--sk-bg) center / cover no-repeat; border: 1px solid var(--sk-line); display: grid; place-items: center; overflow: hidden; }
+.sk-box { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 9px 7px; border-radius: 9px; background: var(--sk-box); border: 1px solid var(--sk-line); }
+.sk-box b { font-family: var(--sk-font); font-weight: var(--sk-w); font-size: 17px; line-height: 1; letter-spacing: -.02em; color: var(--sk-ink); font-variant-numeric: tabular-nums; }
+.sk-dots { display: flex; gap: 3px; }
+.sk-dots i { width: 11px; height: 5px; border-radius: 99px; }
+.sk-dots i:first-child { width: 24px; }   /* the look's accent: the color that most tells looks apart */
+.sk-add { font-size: 12px; font-weight: 800; color: var(--muted); text-align: center; line-height: 1.25; }
+.sk-name { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 3px; font-size: 13px; font-weight: 800; }
+.sk-name i { font-style: normal; color: var(--accent); visibility: hidden; }
+.skin-card[aria-pressed="true"] .sk-name i { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .skin-card { transition: none; } }
 .set-body .ctl input[type=number] { height: 36px; width: 72px; border-radius: 10px; text-align: center; font-size: 15px; }
 @keyframes setFade { from { opacity: 0; } }
 @keyframes setUp { from { opacity: 0; transform: translateY(24px); } }
@@ -1960,8 +1977,9 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
       <button type="button" class="tab-x" data-tabx="stats" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Stats</button>
     </nav>
     <label class="ctl skin-pick" for="skin">Look
-      <select id="skin"><option value="">Classic</option><option value="minimal">Minimal</option><option value="midnight">Midnight</option><option value="terminal">Terminal</option><option value="speed">Speed</option><option value="dracula">Dracula</option><option value="pink">Pink</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="glass">Purple</option><option value="photo">Custom</option></select>
+      <select id="skin" hidden><option value="">Classic</option><option value="minimal">Minimal</option><option value="midnight">Midnight</option><option value="terminal">Terminal</option><option value="speed">Speed</option><option value="dracula">Dracula</option><option value="pink">Pink</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="glass">Purple</option><option value="photo">Custom</option></select>
     </label>
+    <div class="skin-grid" id="skinGrid" role="group" aria-label="Look"></div>
     <button type="button" class="acct-btn set-btn" id="setBtn" aria-label="Settings" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
   </header>
 
@@ -3257,7 +3275,7 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
       const dark = /dark/.test(m.media);
       m.content = !skin ? m.dataset.c : db.skin === 'minimal' ? (dark ? '#0B0B0C' : '#FAFAF9') : bg;
     }
-    readyInk();
+    readyInk(); skinGridUI();
   };
   // text on the look's green: dark on a bright green, white on a deep one (the green changes with the look and dark mode)
   function readyInk() {
@@ -3276,13 +3294,68 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
     if (e.target.value === 'photo' && !photoGet()) try { photoSave(photoSeed()); } catch (err) {}
     db.skin = e.target.value; save(); applySkin(); unfocus(e.target);
   });
+  // ---------- the Look picker: a small card for each look, drawn in its own colors, so you see it before you pick ----------
+  // Each look's colors are read once (per light or dark, which Classic and Minimal follow) by switching the page to it
+  // for a moment in the same task, so nothing is drawn in between; Custom's come from what you saved.
+  const skinMemo = {};
+  function skinColors() {
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    if (skinMemo[dark]) return skinMemo[dark];
+    const root = document.documentElement, out = {};
+    for (const k of PHOTO_VARS) root.style.removeProperty(k);
+    for (const o of $('skin').options) {
+      if (o.value === 'photo') continue;
+      if (o.value) root.dataset.skin = o.value; else delete root.dataset.skin;
+      const cs = getComputedStyle(root), g = k => cs.getPropertyValue(k).trim();
+      out[o.value] = { bg: g('--bg'), box: g('--surface'), ink: g('--ink'), line: g('--line'), dots: [g('--accent'), g('--ready'), g('--hold')], font: g('--clock-font') || g('--font-display'), w: g('--clock-w') || '700', img: cs.backgroundImage !== 'none' ? cs.backgroundImage : '' };
+    }
+    applySkin();   // back to your own look
+    return skinMemo[dark] = out;
+  }
+  function skinGridDraw() {
+    const grid = $('skinGrid'); if (!grid) return;
+    const C = skinColors(), P = photoGet();
+    grid.textContent = '';
+    for (const o of $('skin').options) {
+      let c = C[o.value];
+      if (o.value === 'photo' && P) { const v = photoVars(P); c = { ...C[''], bg: v['--bg'], box: v['--surface'], ink: v['--ink'], line: v['--line'], dots: [v['--accent'], v['--ready'], v['--hold']], img: P.img ? `url("${P.img}")` : '' }; }
+      const b = document.createElement('button'), prev = document.createElement('span'), name = document.createElement('span');
+      b.type = 'button'; b.className = 'skin-card'; b.dataset.look = o.value;   // not data-skin: the looks' own rules match that
+      prev.className = 'sk-prev'; name.className = 'sk-name';
+      name.textContent = o.textContent; name.insertAdjacentHTML('beforeend', '<i aria-hidden="true">✓</i>');
+      if (c) {
+        for (const [k, v] of [['--sk-bg', c.bg], ['--sk-box', c.box], ['--sk-ink', c.ink], ['--sk-line', c.line], ['--sk-font', c.font], ['--sk-w', c.w]]) prev.style.setProperty(k, v);
+        if (c.img) prev.style.backgroundImage = c.img;
+        prev.innerHTML = `<span class="sk-box"><b>12.34</b><span class="sk-dots">${c.dots.map(() => '<i></i>').join('')}</span></span>`;
+        prev.querySelectorAll('.sk-dots i').forEach((d, i) => { d.style.background = c.dots[i]; });
+      } else prev.innerHTML = '<span class="sk-add">Your photo<br>or colors</span>';   // Custom, not set up yet
+      b.append(prev, name); grid.append(b);
+    }
+    skinGridUI();
+  }
+  function skinGridUI() {
+    const grid = $('skinGrid'); if (!grid) return;
+    for (const b of grid.children) b.setAttribute('aria-pressed', b.dataset.look === (db.skin || ''));
+  }
+  $('skinGrid').addEventListener('click', e => {
+    const b = e.target.closest('.skin-card'); if (!b) return;
+    unfocus(b);
+    if (b.dataset.look === (db.skin || '')) return;
+    const s = $('skin'); s.value = b.dataset.look; s.dispatchEvent(new Event('change'));
+    if (b.dataset.look === 'photo') { skinGridDraw(); $('photoBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }   // Custom: its colors, and the photo box under it
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!$('setSheet').hidden) skinGridDraw(); });
+  // read the looks' colors while the page is idle (not while timing), so Settings opens without that wait
+  (function skinWarm(n) {
+    (window.requestIdleCallback || (f => setTimeout(f, 2000)))(() => { if (state === 'idle' && document.visibilityState === 'visible') { try { skinColors(); } catch (e) {} } else if (n < 20) setTimeout(() => skinWarm(n + 1), 5000); }, { timeout: 10000 });
+  })(0);
   $('photoFile').addEventListener('change', async e => {
     const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
     pcClose();   // its unsaved picks first, so the new photo is added to them
     try {
       const P = await photoMake(f);
       photoSave(P);
-      db.skin = 'photo'; $('skin').value = 'photo'; save(); applySkin();
+      db.skin = 'photo'; $('skin').value = 'photo'; save(); applySkin(); skinGridDraw();
       toast('Your photo is on, with colors taken from it');
     } catch (err) { toast("Couldn't use that photo" + (err && err.message ? ': ' + err.message : '')); }
   });
@@ -8106,8 +8179,9 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
   // Settings: the gear at the top opens them in a sheet (the timer settings and the Look picker, moved in with their ids)
   $('setBody').append($('grpSettingsBox'));
   $('grpSettingsBox').insertBefore(document.querySelector('.skin-pick'), $('setBtns'));
+  $('grpSettingsBox').insertBefore($('skinGrid'), $('setBtns'));
   $('grpSettingsBox').insertBefore($('photoBox'), $('setBtns'));
-  function setOpen() { if (!$('setSheet').hidden) return; fsClose(); $('setSheet').hidden = false; dlgOpen($('setSheet'), $('setClose')); }
+  function setOpen() { if (!$('setSheet').hidden) return; fsClose(); $('setSheet').hidden = false; skinGridDraw(); dlgOpen($('setSheet'), $('setClose')); }
   function setShut() {
     if ($('setSheet').hidden) return;
     fsClose(); $('setSheet').hidden = true; $('sessPanel').hidden = true; panelAria(); dlgClose($('setSheet'));
