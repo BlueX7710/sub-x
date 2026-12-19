@@ -1940,6 +1940,18 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
 .pw.free-now .pw-later { background: var(--ready); color: var(--ready-ink); font-family: var(--font-fun); font-weight: 900; letter-spacing: .03em; box-shadow: 0 5px 0 var(--ready-edge); }
 .pw-go { font-family: var(--font-fun); font-weight: 900; letter-spacing: .03em; }
 @media (prefers-reduced-motion: reduce) { .pw-mascot .cubey { animation: none; } }
+#smartPanel .pin-btn { display: none; }
+/* words as big and bold as the design: nothing under 13px, the hint, menus and box text at 15px. In the rounded
+   looks every word is bold; the other looks keep their own weights */
+:root:is(:not([data-skin]), [data-skin="photo"], [data-skin="glass"]) body { font-weight: 700; }
+.hint, .goal-line { font-size: 15px; font-weight: 800; }
+.ctl, .ctl :is(button, select) { font-size: 15px; font-weight: 800; }
+.panel h2, .lesson summary { font-size: 15px; }
+.lead, .panel p, .set-body p, .callout { font-size: 15px; line-height: 1.45; }
+.scramble-label, .mini-btn, .text-btn { font-size: 13px; }
+:root .session-panel td + td { padding-left: 10px; }   /* a gap between Current and Best */
+.set-body label, .set-body .ctl, .set-row { font-size: 15px; }
+@media (max-width: 860px) { :root .top > .tabs > :is(a, .tab-x) { font-size: 13px; } #statBtn { display: none; } }   /* Stats in the bottom bar opens Solves & stats */
 /* the phone's bottom bar: Timer, Learn, Stats (the Solves & stats sheet) and Me (your account) */
 .tabs .tab-x { display: none; }
 @media (max-width: 860px) {
@@ -7838,7 +7850,8 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
     // pinned boxes stand in the side columns, not under the timer. An unpinned Session box (the stats) always leaves.
     const off = arr ? [] : offSideKeys();
     for (const b of BOXES) {
-      const pinned = pins.includes(b.k), gone = !arr && !pinned && (b.k === 'session' || off.includes(b.k));
+      // the Smart cube box never sits on the timer page: the Bluetooth button at the top connects, and its More opens this box
+      const pinned = b.k !== 'smart' && pins.includes(b.k), gone = !arr && !pinned && (b.k === 'session' || b.k === 'smart' || off.includes(b.k));
       const home = b.k === 'session' && sessHome ? sessHome
         : pinned ? (wide ? (simple ? $('sessHome') : leftBox(b) ? sideL : side) : $('underPanels'))
         : sheet || gone ? $('statBody') : three && leftBox(b) ? sideL : side;

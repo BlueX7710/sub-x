@@ -2257,6 +2257,18 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
 .pw.free-now .pw-later { background: var(--ready); color: var(--ready-ink); font-family: var(--font-fun); font-weight: 900; letter-spacing: .03em; box-shadow: 0 5px 0 var(--ready-edge); }
 .pw-go { font-family: var(--font-fun); font-weight: 900; letter-spacing: .03em; }
 @media (prefers-reduced-motion: reduce) { .pw-mascot .cubey { animation: none; } }
+#smartPanel .pin-btn { display: none; }
+/* words as big and bold as the design: nothing under 13px, the hint, menus and box text at 15px. In the rounded
+   looks every word is bold; the other looks keep their own weights */
+:root:is(:not([data-skin]), [data-skin="photo"], [data-skin="glass"]) body { font-weight: 700; }
+.hint, .goal-line { font-size: 15px; font-weight: 800; }
+.ctl, .ctl :is(button, select) { font-size: 15px; font-weight: 800; }
+.panel h2, .lesson summary { font-size: 15px; }
+.lead, .panel p, .set-body p, .callout { font-size: 15px; line-height: 1.45; }
+.scramble-label, .mini-btn, .text-btn { font-size: 13px; }
+:root .session-panel td + td { padding-left: 10px; }   /* a gap between Current and Best */
+.set-body label, .set-body .ctl, .set-row { font-size: 15px; }
+@media (max-width: 860px) { :root .top > .tabs > :is(a, .tab-x) { font-size: 13px; } }
 /* the phone's bottom bar: Timer, Learn, Stats (the Solves & stats sheet) and Me (your account) */
 .tabs .tab-x { display: none; }
 @media (max-width: 860px) {
@@ -2266,7 +2278,10 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
   :root .top > .tabs > :is(a, .tab-x)[aria-current="page"] { color: var(--accent); }
   :root .top > .tabs > :is(a, .tab-x)[aria-current="page"] svg { background: var(--accent-soft); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
   /* Me in the bottom bar is your account, so the round account button at the top isn't needed here */
-  :root .top > .acct-btn { display: none; }
+  /* (only the account button: the Bluetooth and Settings buttons share its round look and stay) */
+  :root .top > #acctBtn { display: none; }
+  /* the Stats button in the bottom bar opens Solves & stats, so the event row doesn't need its own button */
+  #statBtn { display: none; }
 }
 </style>
 <script>
@@ -3218,7 +3233,7 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
   });
   function openPaywall() {
     closeSheet(); if (PRO_LIVE) PRO.err = '';
-    pwDraw(); $('paywall').hidden = false; $('paywall').querySelector('.pw-scroll').scrollTop = 0;
+    pwDraw(); $('paywall').hidden = false; proCount(isPro() ? 'opened-has-pro' : 'opened'); $('paywall').querySelector('.pw-scroll').scrollTop = 0;
     const free = $('paywall').querySelector('.pw.free-now');
     dlgOpen($('paywall'), free ? $('pwFreeBtn') : $('pwGo').disabled || $('pwGo').hidden ? $('pwClose') : $('pwGo'));
     if (PRO_LIVE) { proLoadPlans(); if (proUser()) proRefresh(!isPro()); }   // not Pro: ask again, it may have been bought on another device
@@ -3374,7 +3389,12 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
   // Runs before the counter's script (it is deferred). The part after # is dropped: a link can hold someone's times there.
   if (typeof window.va === 'function') {
     let page = ''; try { page = (/SubX(GitHub)?\//.test(navigator.userAgent) ? '/app/' : '/web/') + useGroup(Date.now()); } catch (e) {}
-    window.va('beforeSend', ev => { const u = new URL(ev.url); u.hash = ''; if (page) u.pathname = page; return { ...ev, url: u.href }; });
+    window.va('beforeSend', ev => { const u = new URL(ev.url); u.hash = ''; if (page && !u.pathname.startsWith('/pro/')) u.pathname = page; return { ...ev, url: u.href }; });
+  }
+  // the Pro screen's steps, counted the same anonymous way as visits: /pro/app/opened, /pro/web/plan-yearly and so on.
+  // Only which step and app or website: no times, no account, nothing about the person. Vercel shows them under Pages.
+  function proCount(step) {
+    try { if (typeof window.va === 'function') window.va('pageview', { route: '/pro/' + step, path: (/SubX(GitHub)?\//.test(navigator.userAgent) ? '/pro/app/' : '/pro/web/') + step }); } catch (e) {}
   }
   // marks a case learned or not; learnE keeps when, so a sync takes the newer mark from either device
   function setLearned(id, on) { db.learned[id] = on; (db.learnE = db.learnE || {})[id] = Date.now(); if (on) (db.learnedAt = db.learnedAt || {})[id] = Date.now(); }
@@ -9834,7 +9854,8 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
     b.classList.toggle('on', !!SM.conn); b.classList.toggle('busy', busy);
     b.title = b.ariaLabel = name ? 'Smart cube: ' + name : busy ? 'Connecting the smart cube…' : 'Connect smart cube';
   }
-  function hwPanel() { hwPopClose(); unfold('smart'); if (view !== 'timer') { location.hash = 'timer'; showView('timer'); } $('smartPanel').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }
+  // the whole Smart cube box (brands, first-time help, battery): it lives in Solves & stats, so open that at the box
+  function hwPanel() { hwPopClose(); unfold('smart'); if (view !== 'timer') { location.hash = 'timer'; showView('timer'); } statOpen(); setTimeout(() => { const b = $('statBody'), p = $('smartPanel'); b.scrollTop += p.getBoundingClientRect().top - b.getBoundingClientRect().top - 8; }, 120); }
   // The card under the Bluetooth button: connect, pick your cube, type its address, see its battery, mark it solved or
   // disconnect, all without leaving the page. The panel's own parts (cube list, address box) move into the card while
   // it's open and go back after, so there's one of each.
@@ -10145,7 +10166,8 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
     // pinned boxes stand in the side columns, not under the timer. An unpinned Session box (the stats) always leaves.
     const off = arr ? [] : offSideKeys();
     for (const b of BOXES) {
-      const pinned = pins.includes(b.k), gone = !arr && !pinned && (b.k === 'session' || off.includes(b.k));
+      // the Smart cube box never sits on the timer page: the Bluetooth button at the top connects, and its More opens this box
+      const pinned = b.k !== 'smart' && pins.includes(b.k), gone = !arr && !pinned && (b.k === 'session' || b.k === 'smart' || off.includes(b.k));
       const home = b.k === 'session' && sessHome ? sessHome
         : pinned ? (wide ? (simple ? $('sessHome') : leftBox(b) ? sideL : side) : $('underPanels'))
         : sheet || gone ? $('statBody') : three && leftBox(b) ? sideL : side;
@@ -11365,16 +11387,16 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
   $('proFreeBtn').addEventListener('click', () => { db.pro = false; save(); proChanged(); toast('Testing: back to Free'); });
   $('proTest').addEventListener('change', e => { db.proTest = e.target.checked; if (!db.proTest) db.pro = false; save(); proChanged(); });
   $('pwClose').addEventListener('click', closePaywall);
-  $('pwFreeBtn').addEventListener('click', closePaywall);
+  $('pwFreeBtn').addEventListener('click', () => { proCount('kept-free'); closePaywall(); });
   $('pwRestore').addEventListener('click', () => { if (PRO_LIVE) proRestoreNow(); });
   $('psPlans').addEventListener('click', openPaywall);
   $('psLater').addEventListener('click', closeSheet);
-  document.querySelectorAll('[data-pw]').forEach(b => b.addEventListener('click', () => { pwYearly = b.dataset.pw === 'y'; pwDraw(); }));
+  document.querySelectorAll('[data-pw]').forEach(b => b.addEventListener('click', () => { pwYearly = b.dataset.pw === 'y'; proCount(pwYearly ? 'plan-yearly' : 'plan-monthly'); pwDraw(); }));
   $('pwAge').addEventListener('change', e => { $('pwAgeRow').classList.remove('need'); if (e.target.checked && /^Tick the box/.test(PRO.err)) { PRO.err = ''; pwDraw(); } });
   $('pwGo').addEventListener('click', () => {
     if (!PRO_LIVE && !db.proTest) { toast('Pro is coming soon. Until then every feature is free.'); return; }
     if (!PRO_LIVE) { db.pro = true; save(); closePaywall(); proChanged(); toast('Testing: pretend Pro is on'); return; }
-    proGo();
+    proCount(pwYearly ? 'checkout-yearly' : 'checkout-monthly'); proGo();
   });
   for (const id of ['paywall', 'proSheet']) $(id).addEventListener('click', e => { if (e.target === e.currentTarget) (id === 'paywall' ? closePaywall : closeSheet)(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('proSheet').hidden) closeSheet(); else if (!$('paywall').hidden) closePaywall(); });
