@@ -1941,9 +1941,39 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
 .pw-go { font-family: var(--font-fun); font-weight: 900; letter-spacing: .03em; }
 @media (prefers-reduced-motion: reduce) { .pw-mascot .cubey { animation: none; } }
 #smartPanel .pin-btn { display: none; }
+/* while the page loads: a skeleton of the Timer in the look's own colours, with the logo and no words. The script
+   takes it away when everything is drawn (and a timer in its own script does, in case anything goes wrong) */
+#boot { position: fixed; inset: 0; z-index: 9999; background: var(--bg); display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; box-sizing: border-box; overflow: hidden; transition: opacity .25s ease-out; }
+#boot.gone { opacity: 0; pointer-events: none; }
+#boot i { display: block; border-radius: 14px; background: linear-gradient(90deg, var(--sunk) 0%, color-mix(in srgb, var(--sunk) 55%, var(--surface)) 45%, var(--sunk) 90%) 0 0 / 300% 100%; animation: bootShine 1.3s linear infinite; }
+@keyframes bootShine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.bt-top { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.bt-top .brand { font-size: 24px; }
+.bt-top i { width: 36px; height: 36px; border-radius: 50%; }
+.bt-top i:first-of-type { margin-left: auto; }
+.bt-row { display: flex; gap: 8px; }
+.bt-row i { height: 36px; width: 92px; border-radius: 12px; }
+.bt-row i:nth-child(2) { width: 70px; } .bt-row i:nth-child(3) { width: 64px; height: 20px; align-self: center; }
+.bt-card { border: 2px solid var(--line); border-radius: 22px; background: var(--surface); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.bt-scr i { height: 16px; } .bt-scr i:nth-child(1) { width: 26%; height: 12px; } .bt-scr i:nth-child(3) { width: 72%; }
+.bt-clock { flex: 1; min-height: 220px; max-height: 420px; align-items: center; justify-content: center; border-radius: 28px; }
+.bt-clock i:first-child { width: 58%; max-width: 360px; height: 74px; border-radius: 20px; } .bt-clock i:last-child { width: 46%; max-width: 280px; height: 14px; }
+.bt-sess i { height: 14px; } .bt-sess i:nth-child(odd) { width: 60%; }
+.bt-bar { display: none; }
+@media (max-width: 860px) {
+  #boot { padding-bottom: 86px; }
+  .bt-bar { display: flex; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; padding: 10px 24px; box-sizing: border-box; justify-content: space-between; background: var(--surface); border-top: 2px solid var(--line); }
+  .bt-bar i { width: 44px; height: 44px; border-radius: 14px; }
+}
+@media (min-width: 861px) { #boot { padding: 18px 28px; } .bt-scr { min-height: 90px; } }
+@media (prefers-reduced-motion: reduce) { #boot i { animation: none; } #boot { transition: none; } }
+/* the logo: Cubey beside a heavy rounded Sub-X, as in the design */
+.brand { display: inline-flex; align-items: center; font-family: var(--font-fun); font-weight: 900; letter-spacing: -.01em; }
+.brand-cubey { width: 34px; height: 34px; flex: none; margin-right: 8px; }
+.top.tight .brand-cubey, .top.tighter .brand-cubey { width: 28px; height: 28px; }
 /* words as big and bold as the design: nothing under 13px, the hint, menus and box text at 15px. In the rounded
    looks every word is bold; the other looks keep their own weights */
-:root:is(:not([data-skin]), [data-skin="photo"], [data-skin="glass"]) body { font-weight: 700; }
+body { font-weight: 700; }
 .hint, .goal-line { font-size: 15px; font-weight: 800; }
 .ctl, .ctl :is(button, select) { font-size: 15px; font-weight: 800; }
 .panel h2, .lesson summary { font-size: 15px; }
@@ -1979,9 +2009,20 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
     <div class="set-body" id="setBody"></div>
   </div>
 </div>
+<div id="boot" aria-hidden="true">
+  <div class="bt-top"><span class="brand"><svg class="cubey brand-cubey" width="34" height="34" viewBox="0 0 120 120" aria-hidden="true"><rect class="cb" x="16" y="26" width="88" height="86" rx="22" stroke-width="3"/><rect x="24" y="34" width="22" height="22" rx="6" fill="#FF5A4E"/><rect x="49" y="34" width="22" height="22" rx="6" fill="#FFFFFF"/><rect x="74" y="34" width="22" height="22" rx="6" fill="#3DD68C"/><rect x="24" y="59" width="22" height="22" rx="6" fill="#FFD43B"/><rect x="49" y="59" width="22" height="22" rx="6" fill="#FF9A3C"/><rect x="74" y="59" width="22" height="22" rx="6" fill="#4D8DFF"/><rect x="24" y="84" width="22" height="20" rx="6" fill="#4D8DFF"/><rect x="49" y="84" width="22" height="20" rx="6" fill="#3DD68C"/><rect x="74" y="84" width="22" height="20" rx="6" fill="#FFFFFF"/><circle class="ce" cx="44" cy="70" r="6.5"/><circle class="ce" cx="76" cy="70" r="6.5"/><circle cx="46" cy="68" r="2.2" fill="#fff"/><circle cx="78" cy="68" r="2.2" fill="#fff"/><path class="cm" d="M50 86q10 9 20 0" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Sub-<span>X</span></span><i></i><i></i></div>
+  <div class="bt-row"><i></i><i></i><i></i></div>
+  <div class="bt-card bt-scr"><i></i><i></i><i></i></div>
+  <div class="bt-card bt-clock"><i></i><i></i></div>
+  <div class="bt-card bt-sess"><i></i><i></i><i></i></div>
+  <div class="bt-bar"><i></i><i></i><i></i><i></i></div>
+</div>
+<noscript><style>#boot { display: none; }</style></noscript>
+<script>setTimeout(function () { var b = document.getElementById('boot'); if (b) b.remove(); }, 6000);</script>
+
 <div class="wrap">
   <header class="top">
-    <h1 class="brand">Sub-<span>X</span></h1>
+    <h1 class="brand"><svg class="cubey brand-cubey" width="34" height="34" viewBox="0 0 120 120" aria-hidden="true"><rect class="cb" x="16" y="26" width="88" height="86" rx="22" stroke-width="3"/><rect x="24" y="34" width="22" height="22" rx="6" fill="#FF5A4E"/><rect x="49" y="34" width="22" height="22" rx="6" fill="#FFFFFF"/><rect x="74" y="34" width="22" height="22" rx="6" fill="#3DD68C"/><rect x="24" y="59" width="22" height="22" rx="6" fill="#FFD43B"/><rect x="49" y="59" width="22" height="22" rx="6" fill="#FF9A3C"/><rect x="74" y="59" width="22" height="22" rx="6" fill="#4D8DFF"/><rect x="24" y="84" width="22" height="20" rx="6" fill="#4D8DFF"/><rect x="49" y="84" width="22" height="20" rx="6" fill="#3DD68C"/><rect x="74" y="84" width="22" height="20" rx="6" fill="#FFFFFF"/><circle class="ce" cx="44" cy="70" r="6.5"/><circle class="ce" cx="76" cy="70" r="6.5"/><circle cx="46" cy="68" r="2.2" fill="#fff"/><circle cx="78" cy="68" r="2.2" fill="#fff"/><path class="cm" d="M50 86q10 9 20 0" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Sub-<span>X</span></h1>
     <button type="button" class="streak" id="streak" aria-haspopup="dialog" aria-expanded="false" hidden></button><div class="streak-pop" id="streakPop" role="dialog" aria-label="Your streak" hidden></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="flG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF4D1A"/><stop offset=".55" stop-color="#FF9A1A"/><stop offset="1" stop-color="#FFD23F"/></linearGradient></defs></svg>
     <nav class="tabs" aria-label="Sections">
       <a href="#timer" data-view="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"></circle><path d="M12 10v4l2.5 2M10 2h4M12 2v4M19 6l1.5-1.5"></path></svg>Timer</a>
@@ -8730,4 +8771,8 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
   if (db.rem && db.rem.on) remSchedule();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && db.rem && db.rem.on) remSchedule(); });
 })();
+</script>
+<script>
+  // the page is drawn: fade the loading skeleton out
+  requestAnimationFrame(function () { var b = document.getElementById('boot'); if (!b) return; b.classList.add('gone'); setTimeout(function () { b.remove(); }, 300); });
 </script>
