@@ -5488,7 +5488,7 @@ body { font-weight: 700; }
     const touch = matchMedia('(pointer: coarse)').matches;
     const key = touch ? 'Touch and hold the timer' : 'Hold <kbd>space</kbd>';
     const smart = typeof SM !== 'undefined' && SM.conn && SM.T;   // a smart cube following a generated scramble starts things itself
-    let idle = smart ? (useInspection() ? 'Inspection starts when the cube is scrambled, and your first turn starts the timer.' : 'Your first turn after the scramble starts the timer.')
+    let idle = smart ? (smartInsp() ? 'Inspection starts when the cube is scrambled, and your first turn starts the timer.' : 'Your first turn after the scramble starts the timer.')
       : useInspection() ? `${touch ? 'Tap the timer' : 'Press <kbd>space</kbd>'} to start inspection.` : `${key}, then let go to start.`;
     if (drill && drill.times.length) idle += `<br>${esc(drill.name)} drills: ${drill.times.slice(-6).map(fmt).join(' · ')}`;
     else if (!touch && justSolved) idle += '<br><kbd>1</kbd> OK · <kbd>2</kbd> +2 · <kbd>3</kbd> DNF · <kbd>Del</kbd> delete · <kbd>N</kbd> new scramble';
@@ -9916,15 +9916,19 @@ body { font-weight: 700; }
     $('scramble').innerHTML = trackSpans(T, T.toks);
     const fix = T.sync ? null : SmartCore.fixMoves(T, SM.cur);
     note.hidden = false; note.classList.toggle('err', !T.sync);
-    note.textContent = T.done ? (state === 'inspecting' || (state === 'idle' && useInspection() && view !== 'timer') ? 'Scrambled. Inspection is running: your first turn starts the timer.' : 'Scrambled. Your first turn starts the timer.')
+    note.textContent = T.done ? (state === 'inspecting' || (state === 'idle' && smartInsp() && view !== 'timer') ? 'Scrambled. Inspection is running: your first turn starts the timer.' : 'Scrambled. Your first turn starts the timer.')
       : T.sync ? `Follow the scramble on your smart cube: ${T.k} of ${T.toks.length} moves done.`
       : fix ? 'Off the scramble. Fix it with: ' + fix.join(' ')
       : "Your cube doesn't match the scramble. Solve it and follow the scramble from the start, or tap “My cube is solved” if it already is.";
   }
+  // a smart cube that's done scrambling starts the 15-second inspection by itself, whatever the Inspection setting
+  // (not in a drill, nor blindfolded, which has none)
+  function smartInsp() { return !drill && EV() !== '333bf'; }
+  function inspGo() { inspStart = performance.now(); holdFrom = 'inspecting'; setState('inspecting'); cancelAnimationFrame(raf); tickInspection(); }
   function smartReadyGo() {
     if (state !== 'idle' || view !== 'timer') return;   // on Learn the Timer waits: it arms when you come back
     if (overTimer() || (typeof RACE !== 'undefined' && RACE.open)) return;   // nor under race mode or a dialog
-    if (useInspection()) { inspStart = performance.now(); holdFrom = 'inspecting'; setState('inspecting'); cancelAnimationFrame(raf); tickInspection(); }
+    if (smartInsp()) inspGo();
     else { holdFrom = 'idle'; setState('smartReady'); showTime('0.00'); }
   }
   // a drill is done when its own step is: F2L pairs in, the top yellow (OLL), the top yellow with its corners
@@ -11876,7 +11880,7 @@ body { font-weight: 700; }
   }
   function pfShut() {
     const S = $('pfSheet'); if (S.hidden) return;
-    if (duelArm) { if (state === 'running') cancel(); duelArm = null; newScramble(); }   // closed before finishing: the try isn't used
+    if (duelArm) { if (state === 'running' || state === 'inspecting') cancel(); duelArm = null; newScramble(); }   // closed before finishing: the try isn't used
     S.hidden = true; dlgClose(S); FR.view = null; frMeDraw();
   }
   function pfDraw() {
@@ -11889,7 +11893,7 @@ body { font-weight: 700; }
     if (!d.mine && duelArm && duelArm.id === d.id) {   // the duel itself: the scramble, a big clock and Start / Stop
       const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T, run = state === 'running', ready = !sm || SM.T.done;
       h += `<div class="ds-row"><span class="ds-chip">Duel · one try</span></div><div class="ds-scr">${$('scramble').innerHTML}</div><p class="ds-note">${esc(dsNoteText(true))}</p>`;
-      h += `<button type="button" class="ds-run${run ? ' on' : ''}" id="duRun" data-act="dugo"${run && sm ? ' disabled' : ''} aria-label="${run ? 'Stop' : 'Start'}">${run ? clock.innerHTML : '0.00'}</button>`;
+      h += `<button type="button" class="ds-run${run ? ' on' : ''}" id="duRun" data-act="dugo"${run && sm ? ' disabled' : ''} aria-label="${run ? 'Stop' : 'Start'}">${run || state === 'inspecting' ? clock.innerHTML : '0.00'}</button>`;
       h += run ? `<button type="button" class="ds-go stop" data-act="dugo">${sm ? 'Done? Stop' : 'Stop'}</button>`
         : `<button type="button" class="ds-go" data-act="dugo"${ready ? '' : ' disabled'}>${ready ? 'Start' : 'Scramble your cube first'}</button><button type="button" class="ds-back" data-act="ducancel">Not now</button>`;
     } else if (!d.mine) {
@@ -11925,12 +11929,14 @@ body { font-weight: 700; }
     if (!duelArm || $('pfSheet').hidden) return;
     const r = $('duRun');
     if (r && state === 'running') { r.innerHTML = clock.innerHTML; if (!r.classList.contains('on')) pfDraw(); }
+    else if (r && state === 'inspecting') r.innerHTML = clock.innerHTML;   // the inspection countdown
     requestAnimationFrame(duTick);
   }
   function duGo() {   // the Start / Stop button and the big clock
     if (!duelArm) return;
     const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
     if (state === 'running') { if (!sm) { stop(); ignoreRelease = false; } else smartStopAsk(); return; }
+    if (state === 'inspecting') { holdFrom = 'inspecting'; start(); pfDraw(); return; }
     if (state !== 'idle' || (sm && !SM.T.done)) return;
     holdFrom = 'idle'; start(); pfDraw();
   }
@@ -12010,7 +12016,7 @@ body { font-weight: 700; }
     const act = b.dataset.act;
     if (act === 'dustart') duelStart(FR.view);
     else if (act === 'dugo') duGo();
-    else if (act === 'ducancel') { duelArm = null; newScramble(); pfDraw(); }
+    else if (act === 'ducancel') { if (state === 'inspecting') cancel(); duelArm = null; newScramble(); pfDraw(); }
     else if (act === 'dutell') duelTell(FR.view);
     else if (act === 'unfriend') frRemove(b.dataset.uid);
     else if (act === 'signin') { pfShut(); syncSignIn(); }
@@ -12041,7 +12047,7 @@ body { font-weight: 700; }
       const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T, run = state === 'running', ready = !sm || SM.T.done;
       h += `<div class="ds-scr" id="dsScr">${$('scramble').innerHTML}</div>`;
       h += `<p class="ds-note" id="dsNote">${esc(dsNoteText())}</p>`;
-      h += `<button type="button" class="ds-run${run ? ' on' : ''}" id="dsRun" data-act="go"${run && sm ? ' disabled' : ''} aria-label="${run ? 'Stop' : 'Start'}">${run ? clock.innerHTML : '0.00'}</button>`;
+      h += `<button type="button" class="ds-run${run ? ' on' : ''}" id="dsRun" data-act="go"${run && sm ? ' disabled' : ''} aria-label="${run ? 'Stop' : 'Start'}">${run || state === 'inspecting' ? clock.innerHTML : '0.00'}</button>`;
       h += run ? `<button type="button" class="ds-go stop" data-act="go">${sm ? 'Done? Stop' : 'Stop'}</button>`
         : `<button type="button" class="ds-go" data-act="go"${ready ? '' : ' disabled'}>${ready ? 'Start' : 'Scramble your cube first'}</button><button type="button" class="ds-back" data-act="cancel">Not now</button>`;
     } else if (!mine) {
@@ -12109,7 +12115,7 @@ body { font-weight: 700; }
   }
   function dsShut() {
     const S = $('dsSheet'); if (S.hidden) return;
-    if (dsArm) { if (state === 'running') cancel(); dsArm = null; newScramble(); dsDotDraw(); }   // closed before finishing: the try isn't used
+    if (dsArm) { if (state === 'running' || state === 'inspecting') cancel(); dsArm = null; newScramble(); dsDotDraw(); }   // closed before finishing: the try isn't used
     S.hidden = true; dlgClose(S); $('dsTab').setAttribute('aria-expanded', 'false'); clearInterval(DS.tick); dsUnlisten();
   }
   function dsDotDraw() { const d = $('dsDot'); if (d) d.hidden = !!dsMine() || !!dsArm; }
@@ -12127,7 +12133,7 @@ body { font-weight: 700; }
   function dsNoteText(duel) {
     const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
     if (state === 'running') return sm ? 'Solve it: the clock stops by itself when your cube is solved. If it doesn\'t, press Stop and your cube is checked.' : 'Tap the clock or Stop (or press any key) when it is solved.';
-    if (sm) return SM.T.done ? 'Scrambled. Your first turn starts the clock, or press Start.' : $('smartNote').textContent || 'Follow the scramble on your smart cube.';
+    if (sm) return SM.T.done ? (state === 'inspecting' ? 'Scrambled. Inspection is on: 15 seconds to look. Your first turn starts the clock.' : 'Scrambled. Your first turn starts the clock, or press Start.') : $('smartNote').textContent || 'Follow the scramble on your smart cube.';
     return duel ? 'Your friend gets this same scramble today. Scramble your cube, then press Start. You get one try.' : 'Everyone gets this same scramble today. Scramble your cube, then press Start. You get one try.';
   }
   // keep the big clock in the sheet in step with the timer while it runs
@@ -12135,12 +12141,14 @@ body { font-weight: 700; }
     if (!dsArm || $('dsSheet').hidden) return;
     const r = $('dsRun');
     if (r && state === 'running') { r.innerHTML = clock.innerHTML; if (!r.classList.contains('on')) dsDraw(); }
+    else if (r && state === 'inspecting') r.innerHTML = clock.innerHTML;   // the inspection countdown
     requestAnimationFrame(dsTick);
   }
   function dsGo() {   // the Start / Stop button and the big clock
     if (!dsArm) return;
     const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
     if (state === 'running') { if (!sm) { stop(); ignoreRelease = false; } else smartStopAsk(); return; }
+    if (state === 'inspecting') { holdFrom = 'inspecting'; start(); dsDraw(); return; }
     if (state !== 'idle' || (sm && !SM.T.done)) return;
     holdFrom = 'idle'; start(); dsDraw();
   }
@@ -12148,11 +12156,11 @@ body { font-weight: 700; }
   // clock (from smartMove; the timer's own check skips this while a dialog is open). Running turns go on as usual.
   function dsSmartMove(m, ts, ev, before) {
     const du = !!duelArm && !$('pfSheet').hidden;
-    if (!(du || (dsArm && !$('dsSheet').hidden)) || state !== 'idle' || !SM.T) return false;
+    if (!(du || (dsArm && !$('dsSheet').hidden)) || !(state === 'idle' || state === 'inspecting') || !SM.T) return false;
     if (SM.T.done) {
-      holdFrom = 'idle'; start(); runStart = ts; SM.kbStart = false;
+      holdFrom = state === 'inspecting' ? 'inspecting' : 'idle'; start(); runStart = ts; SM.kbStart = false;
       SM.readySt = before; SM.moves = [{ m, t: ts, lost: !!ev && ev.localTimestamp == null }]; SM.raw = ev ? [ev] : [];
-    } else { SmartCore.step(SM.T, SM.cur, m); smartShow(); }
+    } else { SmartCore.step(SM.T, SM.cur, m); smartShow(); if (SM.T.done) inspGo(); }   // scrambled: inspection starts
     if (du) { pfDraw(); duTick(); } else dsDraw();
     return true;
   }
@@ -12214,7 +12222,7 @@ body { font-weight: 700; }
     else if (b.dataset.act === 'tab') { if (b.dataset.tab === 'friends') frTab(); else { DS.tab = 'all'; DS.seen = new Set(); dsDraw(); } }
     else if (b.dataset.act === 'mefriends') { dsShut(); frMeGo(); }
     else if (b.dataset.act === 'prof') pfOpen(b.dataset.uid);
-    else if (b.dataset.act === 'cancel') { dsArm = null; newScramble(); dsDotDraw(); dsDraw(); }
+    else if (b.dataset.act === 'cancel') { if (state === 'inspecting') cancel(); dsArm = null; newScramble(); dsDotDraw(); dsDraw(); }
     else if (b.dataset.act === 'connect') { dsShut(); hwConnect(); }
     else if (b.dataset.act === 'signin') { dsShut(); syncSignIn(); }
   });
