@@ -13374,7 +13374,7 @@ body { font-weight: 700; }
         let body = plain[i % plain.length];
         if (i === 0 && streak) body = `🔥 Keep your ${streak}-day streak: a few solves today keep it going.`;
         else if (i === 1 && doneToday && streak) body = `🔥 Day ${streak + 1} of your streak is waiting. Today's Daily 5 is ready.`;
-        list.push({ id: REM_IDS[i], title: 'Sub-X', body, schedule: { at: d }, smallIcon: 'ic_stat_subx' });
+        list.push({ id: REM_IDS[i], title: 'Sub-X', body, schedule: { at: d, allowWhileIdle: true }, isExactNotification: false, smallIcon: 'ic_stat_subx' });   // wakes the phone (in Doze too) within a few minutes of the time: no exact-alarm permission needed
       }
       if (list.length) await L.schedule({ notifications: list });
     } catch (e) { console.error('reminder', e); }
