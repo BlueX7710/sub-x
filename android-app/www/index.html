@@ -4482,6 +4482,9 @@ body { font-weight: 700; }
 
   // ---------- scramble / drill ----------
   let scramble = '', drill = null; // drill = {name, alg, times: []}
+  // the Daily solve and duels borrow the timer but leave the Timer page as it was: its event, scramble and clock come back
+  let scrBack = null;
+  function scrKeep() { if (!scrBack) scrBack = { ev: db.event, mode: db.scrMode, scr: scramble, clock: clock.innerHTML }; }
   // comp sim: a round of five like at a competition. db.comp = {id, ev, scrs: [5 scrambles], cut, lim} (ms, 0 = none);
   // the round's solves carry comp: id, so penalties and deletes change the result too.
   const compOn = () => !drill && !!db.comp && db.comp.ev === db.event;
@@ -4841,6 +4844,13 @@ body { font-weight: 700; }
   }
   function newScramble() {
     dailyOn = null;
+    let back = null;
+    if (scrBack && !drill && !(typeof dsArm !== 'undefined' && dsArm) && !(typeof duelArm !== 'undefined' && duelArm)) {
+      back = scrBack; scrBack = null;
+      if (back.ev !== db.event && EVENTS[back.ev]) { db.event = back.ev; $('event').value = back.ev; fillSessions(); save(); renderStats(); }
+      clock.innerHTML = back.clock;
+      if (back.ev !== EV() || back.mode !== db.scrMode) back = null;
+    }
     if (drill) {
       scramble = (Cube.invert(Solver.faceTurns(drill.alg).join(' ')) + ' ' + ['', 'U', "U'", 'U2'][Math.floor(Math.random() * 4)]).trim();
       $('scrLabel').innerHTML = `<strong>Drill: ${esc(drill.name)}</strong><span>Setup moves</span><button class="mini-btn" id="exitDrill" type="button">Back to scrambles</button>`;
@@ -4876,7 +4886,7 @@ body { font-weight: 700; }
       drawNetFor(scramble); renderComp();
     } else if (f2lMode()) {
       const H = F2L_HANDS[db.scrMode];
-      scramble = genF2L(db.scrMode);
+      scramble = (back && back.scr) || genF2L(db.scrMode);
       $('scrLabel').innerHTML = `<strong>F2L · ${H.name}</strong><button class="mini-btn" id="newScr" type="button">New</button><button class="mini-btn" id="copyScr" type="button">Copy</button>`;
       $('drillNote').hidden = false;
       $('drillNote').textContent = `Hold a solved cube with white on the bottom and green in front, and do these moves. The cross stays solved: solve the four pairs with only ${H.moves} turns, without turning the cube. The timer stops at the end of F2L on a smart cube; otherwise stop it when the pairs are in. Tip: make a session for this so the times stay apart from full solves.`;
@@ -4906,7 +4916,7 @@ body { font-weight: 700; }
       $('scrCard').classList.add('drill');
       drawNetFor(scramble);
     } else {
-      scramble = genScramble(EV());
+      scramble = (back && back.scr) || genScramble(EV());
       $('scrLabel').innerHTML = `<span>Scramble</span><button class="mini-btn" id="newScr" type="button">New</button><button class="mini-btn" id="copyScr" type="button">Copy</button><button class="mini-btn" id="shareScr" type="button">Share</button>`;
       const dd = db.scrMode === 'daily' ? dailyDone() : null;
       $('drillNote').hidden = !dd;
@@ -5625,12 +5635,19 @@ body { font-weight: 700; }
     const inComp = compOn() && !compDone(compSolves());
     if (compOn() && !inComp) delete db.comp;   // the first solve after a finished round is a normal one
     if (inComp) { solve.comp = db.comp.id; if (db.comp.lim && eff(solve) >= db.comp.lim) solve.pen = 'dnf'; }   // +2 included (A1a5)
+    if (dsArm || duelArm) {   // the Daily solve or a duel: its own record, not a solve in your session
+      setState('idle');
+      if (dsArm && typeof dsSolved === 'function') dsSolved(solve);
+      if (duelArm && typeof duelSolved === 'function') duelSolved(solve);
+      save(); say(fmtSolve(solve));
+      if (typeof SM !== 'undefined' && SM.conn) SM.T = null;
+      afterPaint(newScramble);   // the Timer page as it was
+      return;
+    }
     if (dailyOn) { solve.daily = dailyOn; solve.dn = dailyIdx; }
     if (f2lMode() && !inComp) solve.f2l = db.scrMode;   // an F2L-only solve: no full-solve Solution for it
     if (friendScr && friendScr.scr === scramble) { solve.shared = true; friendScr = null; }
     db.solves[db.event].push(solve);
-    if (dsArm && typeof dsSolved === 'function') dsSolved(solve);
-    if (duelArm && typeof duelSolved === 'function') duelSolved(solve);
     justSolved = true; openIdx = -1; solIdx = -1; listAll = false;
     showResult(solve); setState('idle');   // the clock shows the time now; redrawing the stats waits for the screen
     save();   // but saving doesn't (a few ms even with thousands of solves), so closing the page now can't lose the solve
@@ -11922,7 +11939,7 @@ body { font-weight: 700; }
     if (d.mine || !SY.user) return;
     if (drill || compOn()) { toast('End the drill or comp sim round first, then start the duel.'); return; }
     if (state !== 'idle' || dsArm) return;
-    if (EV() !== '333') { db.event = '333'; $('event').value = '333'; fillSessions(); save(); renderStats(); }
+    scrKeep(); if (EV() !== '333') { db.event = '333'; $('event').value = '333'; fillSessions(); save(); }
     duelArm = { id: d.id, uid }; newScramble(); pfDraw(); duTick();
   }
   function duTick() {   // the big clock in the sheet keeps in step with the timer while it runs
@@ -12126,7 +12143,7 @@ body { font-weight: 700; }
     if (dsSmartOnly(day) && !(typeof SM !== 'undefined' && SM.conn)) { dsShut(); hwConnect(); return; }
     if (drill || compOn()) { toast('End the drill or comp sim round first, then start the Daily solve.'); return; }
     if (state !== 'idle') return;
-    if (EV() !== '333') { db.event = '333'; $('event').value = '333'; fillSessions(); save(); renderStats(); }
+    scrKeep(); if (EV() !== '333') { db.event = '333'; $('event').value = '333'; fillSessions(); save(); }
     dsArm = day; newScramble(); dsDotDraw(); dsDraw(); dsTick();
   }
   // what to do now, under the scramble
