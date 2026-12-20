@@ -1585,7 +1585,7 @@ body.running .acct-btn { visibility: hidden; }
   :root .top > .tabs > a svg { display: block; box-sizing: border-box; width: 60px; height: 32px; padding: 5px 18px; border-radius: 999px; transition: background-color .2s, color .2s; }
   :root .top > .tabs > a[aria-current="page"] { color: var(--ink); background: none; box-shadow: none; }
   :root .top > .tabs > a[aria-current="page"] svg { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
-  body { height: auto; min-height: 100%; padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }   /* a body fixed to the screen height let long pages end under the bottom bar */
+  body { height: auto; min-height: 100%; padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }   /* a body fixed to the screen height let long pages end under the bottom bar; 112px clears the bar and the raised Daily button */
   .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
   body.timing .top > .tabs { opacity: 0; pointer-events: none; }
 }
@@ -2422,6 +2422,14 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
 .ph-fline { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .ph-farea { fill: color-mix(in srgb, var(--accent) 14%, transparent); }
 .ph-fdot { fill: var(--accent); }
+/* touch or hover the line to see that point's average and when it was */
+.ph-fplot { position: relative; touch-action: pan-y; cursor: crosshair; -webkit-tap-highlight-color: transparent; user-select: none; }
+.ph-fguide { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: color-mix(in srgb, var(--accent) 45%, transparent); pointer-events: none; }
+.ph-fpin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface); pointer-events: none; }
+.ph-ftip { position: absolute; bottom: calc(100% + 6px); transform: translateX(-50%); padding: 6px 10px; border-radius: 12px; background: var(--ink); color: var(--surface); white-space: nowrap; text-align: center; pointer-events: none; box-shadow: 0 4px 14px rgb(0 0 0 / .2); }
+.ph-ftip b { display: block; font: 900 17px var(--font-fun); font-variant-numeric: tabular-nums; }
+.ph-ftip small { display: block; font-size: 11px; font-weight: 800; opacity: .75; }
+.ph-fguide[hidden], .ph-fpin[hidden], .ph-ftip[hidden] { display: none; }
 .ph-ffoot { display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px; font-weight: 800; color: var(--muted); }
 .ph-ffoot b { color: var(--ink); }
 .ph-fempty { margin: 6px 0 2px; color: var(--muted); font-size: 14px; }
@@ -12990,9 +12998,28 @@ body { font-weight: 700; }
     const last = pts[pts.length - 1], diff = (pts[0][1] - last[1]) / 1000, days = Math.round((now - pts[0][0]) / 864e5);
     const when = days >= 14 ? `${Math.round(days / 7)} weeks ago` : days >= 2 ? `${days} days ago` : 'Earlier';
     const said = Math.abs(diff) < .05 ? 'About the same' : `${Math.abs(diff).toFixed(1)} s ${diff > 0 ? 'faster' : 'slower'}`;
-    return `<section class="ph-fast">${head}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Your ao${n} over time: ${said}"><path class="ph-farea" d="${line} L${X(pts.length - 1).toFixed(1)} ${H} L${X(0).toFixed(1)} ${H} Z"/><path class="ph-fline" d="${line}"/><circle class="ph-fdot" cx="${X(pts.length - 1).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="5"/></svg>
+    FAST = FAST || {}; FAST.pts = pts.map((p, i) => ({ t: p[0], v: p[1], x: X(i) / W, y: Y(p[1]) / H })); FAST.n = n;
+    return `<section class="ph-fast">${head}<div class="ph-fplot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Your ao${n} over time: ${said}"><path class="ph-farea" d="${line} L${X(pts.length - 1).toFixed(1)} ${H} L${X(0).toFixed(1)} ${H} Z"/><path class="ph-fline" d="${line}"/><circle class="ph-fdot" cx="${X(pts.length - 1).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="5"/></svg><i class="ph-fguide" hidden></i><i class="ph-fpin" hidden></i><span class="ph-ftip" role="status" hidden></span></div>
       <div class="ph-ffoot"><span>${when}</span><b>${said}</b><span>Today</span></div></section>`;
   }
+  // the point nearest your finger or pointer: its average, and when (pinned until you touch elsewhere on a phone)
+  var FAST = FAST || { pts: [], n: 5 };   // a var: fasterHtml may run before this line
+  function fastShow(plot, clientX) {
+    const r = plot.getBoundingClientRect(), f = (clientX - r.left) / r.width, P = FAST.pts; if (!P.length) return;
+    let i = 0; for (let k = 1; k < P.length; k++) if (Math.abs(P[k].x - f) < Math.abs(P[i].x - f)) i = k;
+    const p = P[i], g = plot.querySelector('.ph-fguide'), pin = plot.querySelector('.ph-fpin'), tip = plot.querySelector('.ph-ftip');
+    const left = p.x * 100 + '%', top = p.y * plot.querySelector('svg').getBoundingClientRect().height + 'px';
+    g.style.left = pin.style.left = left; pin.style.top = top;
+    const d = new Date(p.t), day = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    tip.innerHTML = `<b>${esc(fmt(p.v))}</b><small>ao${FAST.n} · ${esc(day)}, ${esc(time)}</small>`;
+    g.hidden = pin.hidden = tip.hidden = false;
+    const tw = tip.offsetWidth / 2, x = p.x * r.width;   // keep the bubble inside the box
+    tip.style.left = Math.min(r.width - tw, Math.max(tw, x)) + 'px';
+  }
+  function fastHide(plot) { if (plot) for (const el of plot.querySelectorAll('.ph-fguide, .ph-fpin, .ph-ftip')) el.hidden = true; }
+  document.addEventListener('pointerdown', e => { const pl = e.target.closest('.ph-fplot'); document.querySelectorAll('.ph-fplot').forEach(x => { if (x !== pl) fastHide(x); }); if (pl) fastShow(pl, e.clientX); });
+  document.addEventListener('pointermove', e => { const pl = e.target.closest && e.target.closest('.ph-fplot'); if (pl && (e.pointerType === 'mouse' || e.buttons)) fastShow(pl, e.clientX); });
+  document.addEventListener('pointerout', e => { const pl = e.target.closest && e.target.closest('.ph-fplot'); if (pl && e.pointerType === 'mouse' && !pl.contains(e.relatedTarget)) fastHide(pl); });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-fastn]'); if (!b) return;
     db.fastN = +b.dataset.fastn; save(); try { progHeroUI(achStats()); } catch (x) { console.error(x); }
