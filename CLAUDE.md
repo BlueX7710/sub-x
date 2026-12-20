@@ -39,6 +39,9 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   Firestore `onSnapshot`, polling as a fallback). Smart cube only until `DS_SMART_END` (27 Dec 2026), enforced in the page and the
   rules. `DS_BOTS` adds made-up times seeded by the date. The "Daily top 10" achievement is given by `dsJudge` once the day is over.
   Needs `server/firestore.rules` published in the Firebase console, or the board stays "Offline".
+  Friends (in the same sheet): `friendCodes/{code}` maps a 6-character code to a uid and name; the list itself is `db.friends`
+  (synced). Links are `?friend=<code>`. Rules are deployed with `npx firebase-tools deploy --only firestore:rules --project sub-x-feb6b`
+  from a folder holding `firestore.rules` and a `firebase.json` that points at it (the CLI is signed in on the owner's PC).
 - App versions: the app adds `SubX/<version>` to its user agent (`appendUserAgent` in
   `capacitor.config.json`). The site gives scrambles that cancel out to apps older than 1.4 (`OLD_APP` in
   the page), so raising the minimum means a new release on GitHub first, then pushing the site. Apps older than 1.8

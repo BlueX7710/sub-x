@@ -215,6 +215,25 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .ds-name input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; }
 .ds-board-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ds-board-h b { font-size: 17px; font-weight: 900; }
+.ds-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--sunk); }
+.ds-seg button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 800; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.ds-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .14); }
+.ds-seg i { font-style: normal; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: 11px; display: inline-grid; place-items: center; }
+.ds-board li.not-yet .ds-tm { font-family: inherit; font-size: 13px; color: var(--muted); }
+.ds-board li.not-yet .ds-nm { color: var(--muted); }
+:root .ds-board li.not-yet .ds-rk { background: var(--sunk); color: var(--muted); }
+.ds-tm { display: inline-flex; align-items: center; gap: 6px; }
+.fr-x { width: 26px; height: 26px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 12px; cursor: pointer; display: grid; place-items: center; }
+@media (hover: hover) { .fr-x:hover { background: var(--sunk); color: var(--hold); } }
+.fr-in { margin-top: 10px; }
+.fr-add { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 18px; background: var(--sunk); }
+.fr-row { display: flex; gap: 8px; }
+.fr-row input { flex: 1; min-width: 0; height: 44px; border-radius: 12px; font-family: var(--font-mono); font-size: 16px; letter-spacing: .12em; text-transform: uppercase; }
+.fr-row input::placeholder { font-family: var(--font-body); letter-spacing: 0; text-transform: none; }
+.fr-row .btn { min-width: 76px; }
+.fr-err { margin: 0; font-size: 13px; color: var(--hold); }
+.fr-mine { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); }
+.fr-mine b { font-family: var(--font-mono); font-size: 16px; letter-spacing: .12em; color: var(--ink); }
 .ds-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
 .ds-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .ds-live.on { color: var(--ready); }
@@ -11451,6 +11470,80 @@ body { font-weight: 700; }
     L.push(...dsBots(day));
     return L.sort((a, b) => a.ms - b.ms || a.at - b.at);
   }
+  // ---------- friends: add someone by their friend code (friendCodes/<code>, rules in server/firestore.rules) or a
+  // link (?friend=<code>). Your list is kept with your data (db.friends, synced like the rest), so it's yours alone:
+  // adding someone doesn't tell them, and they see you only if they add you too. The Daily board's Friends view shows
+  // you and them, with today's time or "Not yet".
+  const FR = { times: {}, day: '', busy: false, err: '', typed: '', making: false };
+  const FR_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no O, 0, I or 1: codes are read aloud and typed
+  { const c = new URLSearchParams(location.search).get('friend'); if (c && /^[A-Za-z0-9]{6}$/.test(c)) { FR.link = c.toUpperCase(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} } }
+  function frBoard(L) {
+    const F = db.friends || [], ids = new Set(F.map(f => f.uid)), out = L.filter(x => x.me || ids.has(x.uid)).map(x => ({ ...x, friend: ids.has(x.uid) }));
+    for (const f of F) if (!out.some(x => x.uid === f.uid)) {
+      const t = FR.day === dsDay() && FR.times[f.uid];
+      out.push(t ? { ...t, uid: f.uid, name: t.name || f.name, friend: true } : { uid: f.uid, name: f.name, ms: Infinity, at: 0, friend: true, notYet: true });
+    }
+    return out.sort((a, b) => a.ms - b.ms || a.at - b.at || String(a.name).localeCompare(String(b.name)));
+  }
+  // today's times of friends further down than the live board reaches (it holds the fastest 200)
+  async function frLoadTimes() {
+    const F = db.friends || [], day = dsDay(); if (!F.length || !syncHere) return;
+    if (FR.day !== day) { FR.times = {}; FR.day = day; }
+    const want = F.filter(f => !DS.real.some(x => x.uid === f.uid) && !FR.times[f.uid]); if (!want.length) return;
+    try {
+      const { fs, D } = await fbLoad();
+      await Promise.all(want.map(async f => { const d = await fs.getDoc(fs.doc(D, 'daily', day, 'results', f.uid)); if (d.exists()) FR.times[f.uid] = d.data(); }));
+    } catch (e) {}
+    dsDraw();
+  }
+  async function frMyCode() {
+    if (!SY.user) return null;
+    if (db.frCode && db.frCodeUid === SY.user.uid) return db.frCode;
+    if (FR.making) return null;
+    FR.making = true; dsDraw();
+    try {
+      const { fs, D } = await fbLoad();
+      for (let i = 0; i < 6; i++) {
+        const c = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => FR_ABC[b % 32]).join('');
+        try { await fs.setDoc(fs.doc(D, 'friendCodes', c), { uid: SY.user.uid, name: foName().slice(0, 20) || 'Cuber', at: Date.now() }); db.frCode = c; db.frCodeUid = SY.user.uid; save(); break; }
+        catch (e) { if (!/permission/i.test(String(e && (e.code || e.message)))) throw e; }   // taken: try another
+      }
+    } catch (e) { FR.err = "Couldn't make your friend code. Check your connection."; }
+    FR.making = false; dsDraw();
+    return db.frCode && db.frCodeUid === SY.user.uid ? db.frCode : null;
+  }
+  async function frAdd(raw) {
+    const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    FR.err = ''; FR.typed = c;
+    if (!SY.user) { dsDraw(); return; }
+    if (!/^[A-Z0-9]{6}$/.test(c)) { FR.err = 'A friend code is 6 letters and numbers.'; dsDraw(); return; }
+    if (c === db.frCode) { FR.err = "That's your own code. Send it to a friend so they can add you."; dsDraw(); return; }
+    FR.busy = true; dsDraw();
+    try {
+      const { fs, D } = await fbLoad(), d = await fs.getDoc(fs.doc(D, 'friendCodes', c));
+      const v = d.exists() ? d.data() : null;
+      if (!v || typeof v.uid !== 'string') FR.err = 'Nobody has that code. Check it and try again.';
+      else if (v.uid === SY.user.uid) FR.err = "That's your own code.";
+      else if ((db.friends || []).some(f => f.uid === v.uid)) FR.err = `${v.name || 'They'} is already your friend.`;
+      else {
+        db.friends = (db.friends || []).concat({ uid: v.uid, name: String(v.name || 'Cuber').slice(0, 20), code: c, at: Date.now() });
+        save(); FR.typed = ''; toast(`${String(v.name || 'Cuber').slice(0, 20)} is now your friend`); frLoadTimes();
+      }
+    } catch (e) { FR.err = "Couldn't look up that code. Check your connection."; }
+    FR.busy = false; dsDraw();
+  }
+  function frRemove(uid) {
+    const f = (db.friends || []).find(x => x.uid === uid); if (!f) return;
+    db.friends = db.friends.filter(x => x.uid !== uid); save(); dsDraw();
+    toast(`${f.name} removed from your friends`, () => { if (!(db.friends || []).some(x => x.uid === uid)) { db.friends = (db.friends || []).concat(f); save(); dsDraw(); } });
+  }
+  async function frShare() {
+    const c = await frMyCode(); if (!c) return;
+    const url = `${SHARE_BASE}?friend=${c}`, text = `Add me as a friend on Sub-X: my friend code is ${c}. Then we can race on the Daily solve every day.`;
+    try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Sub-X friend code', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied. Send it to a friend.'); } catch (e) { toast('Your friend code: ' + c); }
+  }
+  function frTab() { DS.tab = 'friends'; FR.err = ''; DS.seen = new Set(); dsDraw(); if (SY.user) { frMyCode(); frLoadTimes(); } }
   function dsClock() {
     const el = $('dsClock'); if (!el) return;
     const left = Math.max(0, dsDayStart(dsDay()) + 864e5 - Date.now()), h = Math.floor(left / 36e5), m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1000) % 60;
@@ -11460,7 +11553,7 @@ body { font-weight: 700; }
   }
   function dsDraw() {
     const B = $('dsBody'); if (!B || $('dsSheet').hidden) return;
-    if ((document.activeElement && document.activeElement.id === 'dsName') || (dsArm && state === 'running' && $('dsRun') && $('dsRun').classList.contains('on'))) { DS.later = true; return; }   // not while you type your name, nor mid-solve
+    if ((document.activeElement && ['dsName', 'frCode'].includes(document.activeElement.id)) || (dsArm && state === 'running' && $('dsRun') && $('dsRun').classList.contains('on'))) { DS.later = true; return; }   // not while you type your name, nor mid-solve
     DS.later = false; DS.botN = dsBots(dsDay()).length;
     const day = dsDay(), mine = dsMine(), smartWk = dsSmartOnly(day), conn = typeof SM !== 'undefined' && !!SM.conn;
     $('dsTitle').textContent = dsNice(day);
@@ -11484,15 +11577,19 @@ body { font-weight: 700; }
     }
     h += '</div>';
     if (SY.user && !(mine && mine.sent)) h += `<div class="ds-name"><label for="dsName">Your name on the board</label><input class="field" id="dsName" maxlength="20" value="${esc(foName())}"></div>`;
-    h += `<div class="ds-board-h"><b>Leaderboard</b><span class="ds-live${DS.live ? ' on' : ''}"><i></i>${DS.live ? 'Live' : syncHere && !DS.failed ? 'Connecting…' : 'Offline'} · ${plural(L.length, 'cuber')}</span></div>`;
-    if (!L.length) h += '<div class="ds-board"><div class="ds-empty">Nobody yet today. Be the first.</div></div>';
+    const fr = DS.tab === 'friends', F = fr ? frBoard(L) : L, fMyIdx = F.findIndex(x => x.me);
+    h += `<div class="ds-board-h"><div class="ds-seg" role="group" aria-label="Show"><button type="button" data-act="tab" data-tab="all" aria-pressed="${!fr}">Everyone</button><button type="button" data-act="tab" data-tab="friends" aria-pressed="${fr}">Friends${(db.friends || []).length ? ` <i>${db.friends.length}</i>` : ''}</button></div><span class="ds-live${DS.live ? ' on' : ''}"><i></i>${DS.live ? 'Live' : syncHere && !DS.failed ? 'Connecting…' : 'Offline'} · ${fr ? plural(F.filter(x => !x.notYet).length, 'solve') : plural(L.length, 'cuber')}</span></div>`;
+    if (fr && !SY.user) h += `<div class="ds-board"><div class="ds-empty">Sign in to add friends and see how you do against them every day.<br><button type="button" class="pill-btn fr-in" data-act="signin">Sign in</button></div></div>`;
+    else if (!F.length) h += `<div class="ds-board"><div class="ds-empty">${fr ? 'No friends yet. Add one with their friend code below.' : 'Nobody yet today. Be the first.'}</div></div>`;
     else {
-      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${i + 1}</span><span class="ds-nm"><span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${esc(dsFmt(x.ms))}</span></li>`;
-      L.slice(0, show).forEach((x, i) => { rows.push(row(x, i)); if (i === 9 && L.length > 10) rows.push('<li class="ds-cut">Top 10 earn a badge when the day ends</li>'); });
-      if (myIdx >= show) rows.push('<li class="ds-gap">⋯</li>', row(L[myIdx], myIdx));
-      h += `<ol class="ds-board" aria-label="Today's leaderboard">${rows.join('')}</ol>`;
-      DS.seen = new Set(L.map(x => x.uid));
+      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm"><span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}${fr && x.friend ? `<button type="button" class="fr-x" data-act="unfriend" data-uid="${esc(x.uid)}" aria-label="Remove ${esc(String(x.name || 'friend'))} from your friends">✕</button>` : ''}</span></li>`;
+      F.slice(0, show).forEach((x, i) => { rows.push(row(x, i)); if (!fr && i === 9 && F.length > 10) rows.push('<li class="ds-cut">Top 10 earn a badge when the day ends</li>'); });
+      if (fMyIdx >= show) rows.push('<li class="ds-gap">⋯</li>', row(F[fMyIdx], fMyIdx));
+      h += `<ol class="ds-board${fr ? ' fr' : ''}" aria-label="${fr ? "Today's times of you and your friends" : "Today's leaderboard"}">${rows.join('')}</ol>`;
+      DS.seen = new Set(F.map(x => x.uid));
     }
+    if (fr && SY.user) h += `<div class="fr-add"><div class="fr-row"><label class="sr-only" for="frCode">Friend code</label><input class="field" id="frCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Friend code, like K7QM2X" value="${esc(FR.typed || '')}"><button type="button" class="btn" data-act="addfriend"${FR.busy ? ' disabled' : ''}>Add</button></div>`
+      + `${FR.err ? `<p class="fr-err">${esc(FR.err)}</p>` : ''}<p class="fr-mine">Your friend code <b>${db.frCode && db.frCodeUid === SY.user.uid ? esc(db.frCode) : FR.making ? '…' : '——'}</b><button type="button" class="text-btn" data-act="sharecode">Share my code</button></p></div>`;
     if (DS.err) h += `<p class="drill-note err">${esc(DS.err)}</p>`;
     const tops = Object.keys(db.dsTop || {}).length;
     h += `<p class="ds-foot">A new Daily solve every day: the same scramble for everyone.${tops ? ` You've been in the top 10 on ${plural(tops, 'day')}.` : ''}</p>`;
@@ -11509,7 +11606,7 @@ body { font-weight: 700; }
       if ($('dsSheet').hidden || DS.day !== day) return;
       const D = DS.D || (DS.D = F.getFirestore(appM.getApp()));
       const q = F.query(F.collection(D, 'daily', day, 'results'), F.orderBy('ms'), F.limit(200));
-      DS.unsub = F.onSnapshot(q, s => { DS.real = s.docs.map(d => ({ uid: d.id, ...d.data() })); DS.live = true; DS.err = ''; dsDraw(); },
+      DS.unsub = F.onSnapshot(q, s => { DS.real = s.docs.map(d => ({ uid: d.id, ...d.data() })); DS.live = true; DS.err = ''; dsDraw(); if (DS.tab === 'friends') frLoadTimes(); },
         () => { DS.unsub = null; DS.live = false; dsPoll(); });
     } catch (e) { dsPoll(); }
   }
@@ -11603,7 +11700,10 @@ body { font-weight: 700; }
     } catch (e) { DS.err = /permission/i.test(String(e && (e.code || e.message))) ? "The board didn't take your time. Try again later." : 'Could not post your time. Check your connection.'; }
     DS.sending = false; dsDraw();
   }
-  function dsAuth(u) { if (u) dsSend(); dsDraw(); if (u) setTimeout(dsJudge, 3000); }
+  function dsAuth(u) {
+    if (u) dsSend(); dsDraw(); if (u) setTimeout(dsJudge, 3000);
+    if (u && FR.link) { FR.typed = FR.link; FR.link = null; dsOpen(); frTab(); }   // opened from a friend's link: their code is ready to add
+  }
   // after a day is over, its board is final: work out where you finished, and give the badge for a top 10
   async function dsJudge() {
     const today = dsDay(), days = Object.keys(db.ds || {}).filter(d => d < today && db.ds[d].sent && db.ds[d].rank == null);
@@ -11631,12 +11731,17 @@ body { font-weight: 700; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'start') dsStart();
     else if (b.dataset.act === 'go') dsGo();
+    else if (b.dataset.act === 'tab') { if (b.dataset.tab === 'friends') frTab(); else { DS.tab = 'all'; DS.seen = new Set(); dsDraw(); } }
+    else if (b.dataset.act === 'addfriend') frAdd($('frCode') && $('frCode').value);
+    else if (b.dataset.act === 'unfriend') frRemove(b.dataset.uid);
+    else if (b.dataset.act === 'sharecode') frShare();
     else if (b.dataset.act === 'cancel') { dsArm = null; newScramble(); dsDotDraw(); dsDraw(); }
     else if (b.dataset.act === 'connect') { dsShut(); hwConnect(); }
     else if (b.dataset.act === 'signin') { dsShut(); syncSignIn(); }
   });
   $('dsSheet').addEventListener('change', e => { if (e.target.id === 'dsName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; foName(); save(); } });
-  $('dsSheet').addEventListener('focusout', e => { if (e.target.id === 'dsName' && DS.later) setTimeout(dsDraw, 0); });
+  $('dsSheet').addEventListener('focusout', e => { if (e.target.id === 'frCode') FR.typed = e.target.value; if (['dsName', 'frCode'].includes(e.target.id) && DS.later) setTimeout(dsDraw, 0); });
+  $('dsSheet').addEventListener('keydown', e => { if (e.target.id === 'frCode' && e.key === 'Enter') { e.preventDefault(); frAdd(e.target.value); } });
   document.addEventListener('keydown', e => {
     if ($('dsSheet').hidden || DLG[DLG.length - 1]?.el !== $('dsSheet')) return;
     if (e.key === 'Escape') { e.preventDefault(); dsShut(); return; }
@@ -11645,6 +11750,7 @@ body { font-weight: 700; }
     if (state === 'running' || (e.code === 'Space' && !spaceForFocus())) { e.preventDefault(); dsGo(); }
   });
   setTimeout(() => { try { dsDotDraw(); } catch (e) { console.error(e); } }, 0);
+  setTimeout(() => { if (FR.link && !SY.user) { FR.typed = FR.link; dsOpen(); frTab(); } }, 2500);   // a friend's link, not signed in: the sheet asks you to
   setInterval(() => { dsDotDraw(); dsJudge(); }, 600000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { dsDotDraw(); dsJudge(); } });
   async function proLoadPlans() {
