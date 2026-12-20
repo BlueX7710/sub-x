@@ -147,7 +147,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .fo-vs td.win { color: var(--ready); font-weight: 600; }
 .fo-score { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin: 4px 0 8px; }
 body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 100%; margin: 0 auto; }
-/* Daily solve: one scramble for everyone each day (it changes at midnight Jakarta time), one try, a live leaderboard. Its button sits in the middle of
+/* Daily solve: one scramble for everyone each day, one try, a live leaderboard. Its button sits in the middle of
    the phone's bottom bar (a tab in the header on computers) and opens a sheet. */
 .tabs .tab-ds { position: relative; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 15px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 6px 14px; border-radius: 7px; }
 @media (hover: hover) { .tabs .tab-ds:hover { color: var(--ink); } }
@@ -183,6 +183,7 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .ds-kicker { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .ds-head h2 { font-size: 26px; line-height: 1.1; margin-top: 2px; }
 .ds-body { display: flex; flex-direction: column; gap: 14px; }
+.ds-body > * { flex-shrink: 0; }   /* the sheet scrolls; the board keeps all its rows rather than being squeezed to fit */
 .ds-hero { position: relative; overflow: hidden; border-radius: 22px; padding: 18px 18px 16px; color: #fff; isolation: isolate;
   background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 65%, #fff 0%) 0%, transparent 60%), linear-gradient(160deg, color-mix(in srgb, var(--accent) 88%, #000) 0%, #0B1020 100%); }
 .ds-hero::after { content: ''; position: absolute; z-index: -1; right: -40px; bottom: -46px; width: 170px; height: 170px; border-radius: 38px; transform: rotate(22deg); opacity: .14;
@@ -199,6 +200,14 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .ds-time { margin: 10px 0 2px; font-family: var(--font-fun); font-size: 56px; font-weight: 900; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #fff; }
 .ds-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: rgb(255 255 255 / .82); }
 .ds-sub b { color: #fff; font-weight: 900; }
+.ds-scr { margin: 14px 0 6px; font-family: var(--font-fun); font-weight: 900; font-size: 20px; line-height: 1.5; letter-spacing: .02em; word-spacing: .2em; color: #fff; }
+.ds-scr .snext { color: #fff; }
+.ds-note { margin: 0 0 12px; font-size: 13px; line-height: 1.4; color: rgb(255 255 255 / .75); }
+.ds-run { display: block; width: 100%; min-height: 120px; margin: 0 0 12px; border: 0; border-radius: 18px; background: rgb(255 255 255 / .1); color: #fff; font-family: var(--font-fun); font-size: 64px; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ds-run.on { background: rgb(255 255 255 / .16); }
+.ds-run:disabled { cursor: default; }
+.ds-go.stop { background: #FF5A4E; color: #fff; }
+.ds-back { display: block; margin: 10px auto 0; border: 0; background: none; padding: 4px 8px; color: rgb(255 255 255 / .75); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .ds-small { margin-top: 10px; font-size: 13px; color: rgb(255 255 255 / .7); }
 .ds-small button { border: 0; background: none; padding: 0; color: #fff; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ds-name { display: flex; align-items: center; gap: 10px; }
@@ -9811,6 +9820,7 @@ body { font-weight: 700; }
       if (SmartCore.isSolved(SM.cur) || (f2lMode() && SmartCore.f2lSolvedTop(SM.cur)) || (drill && drillDone(SM.cur))) smartFinish();   // F2L practice stops when the pairs are in, a drill when its step is done
       return;
     }
+    if (typeof dsSmartMove === 'function' && dsSmartMove(m, ts, ev, before)) return;   // the Daily solve in its sheet
     // (idle too: inspection was canceled with Esc, but the cube is still scrambled, as the note says)
     if ((state === 'inspecting' || state === 'smartReady' || (state === 'idle' && view === 'timer' && !drill && !overTimer() && !(typeof RACE !== 'undefined' && RACE.open))) && SM.T && SM.T.done) {
       start(); runStart = ts; SM.kbStart = false;     // the first turn starts the timer
@@ -11408,7 +11418,6 @@ body { font-weight: 700; }
   const DS_TZ = 7 * 36e5;   // the day runs on Jakarta time (UTC+7): 00.00 WIB is 17.00 UTC the day before
   const dsDay = () => new Date(Date.now() + DS_TZ).toISOString().slice(0, 10);
   const dsDayStart = day => Date.parse(day + 'T00:00:00Z') - DS_TZ;   // when that day began, in ms
-  const dsResetAt = () => new Date(dsDayStart(dsDay()) + 864e5).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });   // midnight WIB on this device's clock
   function dsSmartOnly(day) { return day < DS_SMART_END; }
   function dsScramble(day) { return genScramble('333', seeded(`sub-x daily solve ${day}`)); }
   const dsNice = day => new Date(day + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -11451,19 +11460,26 @@ body { font-weight: 700; }
   }
   function dsDraw() {
     const B = $('dsBody'); if (!B || $('dsSheet').hidden) return;
-    if (document.activeElement && document.activeElement.id === 'dsName') { DS.later = true; return; }   // not while you type your name
+    if ((document.activeElement && document.activeElement.id === 'dsName') || (dsArm && state === 'running' && $('dsRun') && $('dsRun').classList.contains('on'))) { DS.later = true; return; }   // not while you type your name, nor mid-solve
     DS.later = false; DS.botN = dsBots(dsDay()).length;
     const day = dsDay(), mine = dsMine(), smartWk = dsSmartOnly(day), conn = typeof SM !== 'undefined' && !!SM.conn;
     $('dsTitle').textContent = dsNice(day);
     const L = dsBoard(), myIdx = L.findIndex(x => x.me), rank = myIdx + 1;
     let h = `<div class="ds-hero"><div class="ds-row"><span class="ds-clock" id="dsClock"></span>${smartWk ? `<span class="ds-chip">${DS_SMART_ICO} Smart cube only · through ${esc(dsNice(new Date(Date.parse(DS_SMART_END) - 864e5).toISOString().slice(0, 10)))}</span>` : '<span class="ds-chip">3×3 · one try</span>'}</div>`;
-    if (!mine) {
+    if (!mine && dsArm === day) {   // the solve itself, here in the sheet: the scramble, a big clock and Start / Stop
+      const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T, run = state === 'running', ready = !sm || SM.T.done;
+      h += `<div class="ds-scr" id="dsScr">${$('scramble').innerHTML}</div>`;
+      h += `<p class="ds-note" id="dsNote">${esc(dsNoteText())}</p>`;
+      h += `<button type="button" class="ds-run${run ? ' on' : ''}" id="dsRun" data-act="go"${run && sm ? ' disabled' : ''} aria-label="${run ? 'Stop' : 'Start'}">${run ? clock.innerHTML : '0.00'}</button>`;
+      h += run ? (sm ? '' : '<button type="button" class="ds-go stop" data-act="go">Stop</button>')
+        : `<button type="button" class="ds-go" data-act="go"${ready ? '' : ' disabled'}>${ready ? 'Start' : 'Scramble your cube first'}</button><button type="button" class="ds-back" data-act="cancel">Not now</button>`;
+    } else if (!mine) {
       h += `<h3>One scramble. One try.</h3><p>Everyone in the world gets the same scramble today. ${smartWk ? 'This first week only smart-cube solves count.' : 'Do it once and see where you land.'} The scramble shows when you start.</p>`;
       h += smartWk && !conn ? `<button type="button" class="ds-go" id="dsGo" data-act="connect">${DS_SMART_ICO} Connect my smart cube</button>` : '<button type="button" class="ds-go" id="dsGo" data-act="start">Start my solve</button>';
     } else {
       const top = mine.ms < DS_DNF && rank > 0 && rank <= 10;
       h += `<div class="ds-time">${esc(dsFmt(mine.ms))}</div><div class="ds-sub">${rank > 0 ? `<span><b>#${rank}</b> of ${L.length} today</span>` : ''}${top ? '<span class="ds-chip gold">Top 10</span>' : ''}</div>`;
-      const left = top ? 'Stay in the top 10 until the day ends to earn the badge.' : `A new scramble comes out at ${dsResetAt()} your time.`;
+      const left = top ? 'Stay in the top 10 until the day ends to earn the badge.' : 'A new scramble comes out when the countdown ends.';
       h += `<div class="ds-small">${!SY.user && syncHere ? `Only you can see this time. <button type="button" data-act="signin">Sign in</button> to put it on the board.` : DS.sending ? 'Posting your time…' : mine.sent ? `On the board. ${left}` : smartWk && !mine.smart ? 'Not on the board: this week only smart-cube times count.' : left}</div>`;
     }
     h += '</div>';
@@ -11471,7 +11487,7 @@ body { font-weight: 700; }
     h += `<div class="ds-board-h"><b>Leaderboard</b><span class="ds-live${DS.live ? ' on' : ''}"><i></i>${DS.live ? 'Live' : syncHere && !DS.failed ? 'Connecting…' : 'Offline'} · ${plural(L.length, 'cuber')}</span></div>`;
     if (!L.length) h += '<div class="ds-board"><div class="ds-empty">Nobody yet today. Be the first.</div></div>';
     else {
-      const show = 25, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${i + 1}</span><span class="ds-nm"><span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${esc(dsFmt(x.ms))}</span></li>`;
+      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${i + 1}</span><span class="ds-nm"><span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${esc(dsFmt(x.ms))}</span></li>`;
       L.slice(0, show).forEach((x, i) => { rows.push(row(x, i)); if (i === 9 && L.length > 10) rows.push('<li class="ds-cut">Top 10 earn a badge when the day ends</li>'); });
       if (myIdx >= show) rows.push('<li class="ds-gap">⋯</li>', row(L[myIdx], myIdx));
       h += `<ol class="ds-board" aria-label="Today's leaderboard">${rows.join('')}</ol>`;
@@ -11479,7 +11495,7 @@ body { font-weight: 700; }
     }
     if (DS.err) h += `<p class="drill-note err">${esc(DS.err)}</p>`;
     const tops = Object.keys(db.dsTop || {}).length;
-    h += `<p class="ds-foot">A new Daily solve every day at 00.00 Jakarta time (${esc(dsResetAt())} your time).${tops ? ` You've been in the top 10 on ${plural(tops, 'day')}.` : ''}</p>`;
+    h += `<p class="ds-foot">A new Daily solve every day: the same scramble for everyone.${tops ? ` You've been in the top 10 on ${plural(tops, 'day')}.` : ''}</p>`;
     B.innerHTML = h; dsClock();
   }
   // live: Firestore's full SDK (loaded only while the sheet is open) sends every new time to everyone watching;
@@ -11519,6 +11535,7 @@ body { font-weight: 700; }
   }
   function dsShut() {
     const S = $('dsSheet'); if (S.hidden) return;
+    if (dsArm) { if (state === 'running') cancel(); dsArm = null; newScramble(); dsDotDraw(); }   // closed before finishing: the try isn't used
     S.hidden = true; dlgClose(S); $('dsTab').setAttribute('aria-expanded', 'false'); clearInterval(DS.tick); dsUnlisten();
   }
   function dsDotDraw() { const d = $('dsDot'); if (d) d.hidden = !!dsMine() || !!dsArm; }
@@ -11530,21 +11547,49 @@ body { font-weight: 700; }
     if (drill || compOn()) { toast('End the drill or comp sim round first, then start the Daily solve.'); return; }
     if (state !== 'idle') return;
     if (EV() !== '333') { db.event = '333'; $('event').value = '333'; fillSessions(); save(); renderStats(); }
-    dsArm = day; dsShut();
-    if (view !== 'timer') { location.hash = 'timer'; showView('timer'); }
-    newScramble(); dsDotDraw();
-    toast(dsSmartOnly(day) ? 'Scramble your smart cube to match. Your first turn after that starts the clock.' : 'Here is today\'s scramble. You get one try.');
+    dsArm = day; newScramble(); dsDotDraw(); dsDraw(); dsTick();
+  }
+  // what to do now, under the scramble
+  function dsNoteText() {
+    const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
+    if (state === 'running') return sm ? 'Solve it: the clock stops by itself when your cube is solved.' : 'Tap the clock or Stop (or press any key) when it is solved.';
+    if (sm) return SM.T.done ? 'Scrambled. Your first turn starts the clock, or press Start.' : $('smartNote').textContent || 'Follow the scramble on your smart cube.';
+    return 'Everyone gets this same scramble today. Scramble your cube, then press Start. You get one try.';
+  }
+  // keep the big clock in the sheet in step with the timer while it runs
+  function dsTick() {
+    if (!dsArm || $('dsSheet').hidden) return;
+    const r = $('dsRun');
+    if (r && state === 'running') { r.innerHTML = clock.innerHTML; if (!r.classList.contains('on')) dsDraw(); }
+    requestAnimationFrame(dsTick);
+  }
+  function dsGo() {   // the Start / Stop button and the big clock
+    if (!dsArm) return;
+    const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
+    if (state === 'running') { if (!sm) { stop(); ignoreRelease = false; } return; }
+    if (state !== 'idle' || (sm && !SM.T.done)) return;
+    holdFrom = 'idle'; start(); dsDraw();
+  }
+  // a smart cube's turn while the Daily solve waits in the sheet: follow the scramble, then the first turn starts the
+  // clock (from smartMove; the timer's own check skips this while a dialog is open). Running turns go on as usual.
+  function dsSmartMove(m, ts, ev, before) {
+    if (!dsArm || $('dsSheet').hidden || state !== 'idle' || !SM.T) return false;
+    if (SM.T.done) {
+      holdFrom = 'idle'; start(); runStart = ts; SM.kbStart = false;
+      SM.readySt = before; SM.moves = [{ m, t: ts, lost: !!ev && ev.localTimestamp == null }]; SM.raw = ev ? [ev] : [];
+    } else { SmartCore.step(SM.T, SM.cur, m); smartShow(); }
+    dsDraw(); return true;
   }
   // the timer finished a solve while set up for the Daily solve (called from stop)
   function dsSolved(solve) {
     const day = dsArm; dsArm = null; dsDotDraw();
-    if (day !== dsDay()) { toast("A new day's Daily solve came out during that solve, so it wasn't counted. Try today's."); return; }
-    if (dsSmartOnly(day) && !solve.smart) { toast("Not counted: this week the Daily solve needs a smart cube. Your try wasn't used."); return; }
+    if (day !== dsDay()) { toast("A new day's Daily solve came out during that solve, so it wasn't counted. Try today's."); dsDraw(); return; }
+    if (dsSmartOnly(day) && !solve.smart) { toast("Not counted: this week the Daily solve needs a smart cube. Your try wasn't used."); dsDraw(); return; }
     db.ds = db.ds || {}; if (db.ds[day]) return;
     const ms = eff(solve);
     db.ds[day] = { ms: ms === Infinity ? DS_DNF : Math.round(ms), smart: !!solve.smart, t: solve.t };
     solve.dsd = day; save(); dsDotDraw(); dsSend();
-    setTimeout(dsOpen, 1200);   // after the time has shown on the clock
+    if ($('dsSheet').hidden) setTimeout(dsOpen, 1200); else { DS.later = false; dsDraw(); }
   }
   async function dsSend() {
     const day = dsDay(), r = dsMine();
@@ -11585,12 +11630,20 @@ body { font-weight: 700; }
     if (e.target === e.currentTarget) { dsShut(); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'start') dsStart();
+    else if (b.dataset.act === 'go') dsGo();
+    else if (b.dataset.act === 'cancel') { dsArm = null; newScramble(); dsDotDraw(); dsDraw(); }
     else if (b.dataset.act === 'connect') { dsShut(); hwConnect(); }
     else if (b.dataset.act === 'signin') { dsShut(); syncSignIn(); }
   });
   $('dsSheet').addEventListener('change', e => { if (e.target.id === 'dsName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; foName(); save(); } });
   $('dsSheet').addEventListener('focusout', e => { if (e.target.id === 'dsName' && DS.later) setTimeout(dsDraw, 0); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dsSheet').hidden && DLG[DLG.length - 1]?.el === $('dsSheet')) { e.preventDefault(); dsShut(); } });
+  document.addEventListener('keydown', e => {
+    if ($('dsSheet').hidden || DLG[DLG.length - 1]?.el !== $('dsSheet')) return;
+    if (e.key === 'Escape') { e.preventDefault(); dsShut(); return; }
+    // in the solve: Space starts, any key stops (as on the timer)
+    if (!dsArm || e.repeat || typing(e.target)) return;
+    if (state === 'running' || (e.code === 'Space' && !spaceForFocus())) { e.preventDefault(); dsGo(); }
+  });
   setTimeout(() => { try { dsDotDraw(); } catch (e) { console.error(e); } }, 0);
   setInterval(() => { dsDotDraw(); dsJudge(); }, 600000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { dsDotDraw(); dsJudge(); } });
