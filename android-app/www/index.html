@@ -234,6 +234,55 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .fr-err { margin: 0; font-size: 13px; color: var(--hold); }
 .fr-mine { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); }
 .fr-mine b { font-family: var(--font-mono); font-size: 16px; letter-spacing: .12em; color: var(--ink); }
+.fr-go { padding: 12px 14px; border-radius: 16px; background: var(--sunk); }
+/* Friends on the Me page: your profile, your friend code, your friends; a friend's profile and today's duel in a sheet */
+.fr-panel .fr-add { margin-top: 14px; }
+.av { --av: #4D8DFF; flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-family: var(--font-fun); font-weight: 900; font-size: 19px; line-height: 1; text-shadow: 0 1px 2px rgb(0 0 0 / .25);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--av) 68%, #fff) 0%, var(--av) 58%, color-mix(in srgb, var(--av) 78%, #000) 100%); }
+.av.big { width: 64px; height: 64px; border-radius: 22px; font-size: 28px; }
+.pf-card { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; background: var(--sunk); }
+.pf-edit .pf-card { padding: 0; background: none; }
+.pf-who { min-width: 0; flex: 1; display: block; }
+.pf-who b { display: block; font-size: 18px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-who > span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.pf-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.pf-stats div { padding: 8px 2px; border-radius: 12px; background: var(--sunk); text-align: center; min-width: 0; }
+.pf-stats small { display: block; font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.pf-stats b { display: block; font-family: var(--font-fun); font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.pf-edit { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: var(--sunk); }
+.pf-edit label, .pf-lbl { display: block; font-size: 13px; font-weight: 800; color: var(--muted); }
+.pf-edit input { display: block; width: 100%; height: 42px; margin-top: 4px; border-radius: 12px; }
+.pf-sw { display: grid; grid-template-columns: repeat(8, minmax(0, 40px)); gap: 8px; margin-top: 6px; }
+.pf-sw button { width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 30%; background: var(--av); cursor: pointer; }
+.pf-sw button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--sunk), 0 0 0 5px var(--av); }
+.fr-list { list-style: none; margin: 14px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--surface); }
+.fr-list li { display: flex; align-items: center; border-top: 1px solid var(--line); }
+.fr-list li:first-child { border-top: 0; }
+.fr-li { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 6px 10px 12px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+@media (hover: hover) { .fr-li:hover { background: var(--sunk); } }
+.fr-li .pf-who b { font-size: 15px; }
+.fr-list .fr-x { flex: none; margin-right: 8px; }
+.du-chip { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.du-chip.go { background: var(--accent); color: var(--accent-ink); }
+.du-chip.won { background: color-mix(in srgb, var(--ready) 20%, transparent); color: var(--ready); }
+.du-chip.lost { background: color-mix(in srgb, var(--hold) 16%, transparent); color: var(--hold); }
+.fr-none { margin: 14px 0 0; padding: 18px; border: 1px dashed var(--line); border-radius: 18px; text-align: center; font-size: 14px; color: var(--muted); }
+.pf-cmp { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pf-cmp th, .pf-cmp td { padding: 9px 6px; border-top: 1px solid var(--line); text-align: right; font-size: 14px; }
+.pf-cmp thead th { border-top: 0; font-size: 12px; font-weight: 800; color: var(--muted); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-cmp tbody th { text-align: left; font-weight: 700; color: var(--muted); }
+.pf-cmp td { font-family: var(--font-fun); font-weight: 800; }
+.pf-cmp td.win { color: var(--ready); font-weight: 900; }
+.pf-rm { align-self: center; }
+.du-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; margin: 14px 0 8px; text-align: center; }
+.du-vs small { display: block; font-size: 12px; font-weight: 800; color: rgb(255 255 255 / .72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.du-vs b { display: block; font-family: var(--font-fun); font-size: 34px; font-weight: 900; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+.du-vs .won b { color: #FFE27A; }
+.du-vs i { font-style: normal; font-size: 13px; font-weight: 900; color: rgb(255 255 255 / .6); }
+.ds-hero .du-res { margin: 6px 0 4px; font-size: 18px; font-weight: 900; color: #fff; }
+.ds-nmb { min-width: 0; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline dotted; text-underline-offset: 3px; }
+/* the Smart cube box isn't in Progress any more (the Bluetooth button at the top connects); its "More" still opens it there */
+#statBody:not(.hw-more) > #smartPanel { display: none; }
 .ds-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
 .ds-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .ds-live.on { color: var(--ready); }
@@ -2764,6 +2813,7 @@ body { font-weight: 700; }
           <button type="button" class="text-btn danger" id="delOpen" hidden>Delete account</button>
         </div>
       </section>
+      <section class="panel fr-panel" id="frPanel" aria-labelledby="frPanelH"></section>
       <section class="panel acct-plan">
         <h2>Your plan <b class="plan-badge" id="planBadge">Free</b></h2>
         <p class="lead" id="planText"></p>
@@ -2879,6 +2929,12 @@ body { font-weight: 700; }
   <div class="set-sheet ds-sheet">
     <div class="set-head ds-head"><div><span class="ds-kicker">Daily solve</span><h2 id="dsTitle">Today</h2></div><button type="button" class="set-x" id="dsClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
     <div class="set-body ds-body" id="dsBody"></div>
+  </div>
+</div>
+<div class="set-overlay" id="pfSheet" hidden role="dialog" aria-modal="true" aria-labelledby="pfTitle">
+  <div class="set-sheet ds-sheet">
+    <div class="set-head ds-head"><div><span class="ds-kicker">Friend</span><h2 id="pfTitle">Profile</h2></div><button type="button" class="set-x" id="pfClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="set-body ds-body" id="pfBody"></div>
   </div>
 </div>
 <div class="set-overlay" id="subSheet" hidden role="dialog" aria-modal="true" aria-labelledby="subTitle">
@@ -4337,7 +4393,7 @@ body { font-weight: 700; }
     for (const k of ['timer', 'learn', 'account']) $('view-' + k).hidden = k !== v;
     $('acctBtn').setAttribute('aria-current', v === 'account' ? 'page' : 'false');
     document.querySelector('[data-tabx="me"]')?.setAttribute('aria-current', v === 'account' ? 'page' : 'false');
-    if (v === 'account') planUI();
+    if (v === 'account') { planUI(); setTimeout(() => { if (typeof frMeShow === 'function') frMeShow(); }, 0); }
     document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.view === v ? 'page' : 'false'));
     if (v === 'learn') renderLearn();
     if (v === 'timer' && typeof SM !== 'undefined' && SM.T && SM.T.done) { smartShow(); smartReadyGo(); }   // scrambled before you went
@@ -4738,6 +4794,13 @@ body { font-weight: 700; }
       $('drillNote').textContent = 'Hold a solved cube with yellow on top and green in front, do these setup moves, then solve the case. You may need to turn the top layer first so the case lines up. Drill times stay out of your session: each case keeps its own, shown on its card in Learn.';
       $('scrCard').classList.add('drill');
       $('net').hidden = false; drawNet(scramble, 3, PAL_LL);
+    } else if (duelArm) {   // a duel with a friend: one scramble for the two of you today, one try (the friends block below)
+      scramble = duelScramble(duelArm.id);
+      $('scrLabel').innerHTML = `<strong>Duel · one try</strong><button class="mini-btn" id="duCancel" type="button">Not now</button>`;
+      $('drillNote').hidden = false;
+      $('drillNote').textContent = 'You and your friend get this same scramble today, one try each. The lower time wins.';
+      $('scrCard').classList.add('drill');
+      drawNetFor(scramble);
     } else if (dsArm) {   // the Daily solve: everyone's scramble for the day, one try (the Daily solve block below)
       scramble = dsScramble(dsArm);
       $('scrLabel').innerHTML = `<strong>Daily solve · one try</strong><button class="mini-btn" id="dsCancel" type="button">Not now</button>`;
@@ -5513,6 +5576,7 @@ body { font-weight: 700; }
     if (friendScr && friendScr.scr === scramble) { solve.shared = true; friendScr = null; }
     db.solves[db.event].push(solve);
     if (dsArm && typeof dsSolved === 'function') dsSolved(solve);
+    if (duelArm && typeof duelSolved === 'function') duelSolved(solve);
     justSolved = true; openIdx = -1; solIdx = -1; listAll = false;
     showResult(solve); setState('idle');   // the clock shows the time now; redrawing the stats waits for the screen
     save();   // but saving doesn't (a few ms even with thousands of solves), so closing the page now can't lose the solve
@@ -5547,7 +5611,7 @@ body { font-weight: 700; }
     e.preventDefault();
     const inp = $('addTime'), r = parseTyped(inp.value);
     if (!r) { toast('Type a time like 12.34 or 1:02.34, or DNF.'); return; }
-    if (drill || compOn() || (typeof RACE !== 'undefined' && RACE.open) || state !== 'idle' || dsArm) { toast('You can type a time when no drill, comp sim round, Daily solve or solve is running.'); return; }
+    if (drill || compOn() || (typeof RACE !== 'undefined' && RACE.open) || state !== 'idle' || dsArm || duelArm) { toast('You can type a time when no drill, comp sim round, Daily solve, duel or solve is running.'); return; }
     lastPen = r.pen; stop(r.ms); ignoreRelease = false; lastPen = null;
     const L = db.solves[db.event], last = L[L.length - 1]; if (last) { last.typed = true; save(); }
     inp.value = ''; inp.blur();
@@ -5690,6 +5754,7 @@ body { font-weight: 700; }
     else if (b.id === 'compAgain') { $('compCut').value = db.compCut || ''; $('compLim').value = db.compLim || ''; compStart(); }
     else if (b.id === 'exitDrill') { drill = null; newScramble(); setState('idle'); showTime('0.00'); }
     else if (b.id === 'dsCancel') { dsArm = null; newScramble(); }
+    else if (b.id === 'duCancel') { duelArm = null; newScramble(); }
     else if (b.dataset.tr) { if (!(e.detail && b.closest('.tr-clock[data-trbox], .bf-cover') && performance.now() - (TR.downAt || 0) < 1500)) trNext(); }   // a press on the clock box (or the blind cover that replaced it under your finger) already did it
     else if (b.dataset.f2lt) f2ltAction(b.dataset.f2lt);
     else if (b.dataset.bf) bfAction(b.dataset.bf);
@@ -10031,7 +10096,7 @@ body { font-weight: 700; }
     b.title = b.ariaLabel = name ? 'Smart cube: ' + name : busy ? 'Connecting the smart cube…' : 'Connect smart cube';
   }
   // the whole Smart cube box (brands, first-time help, battery): it lives in Solves & stats, so open that at the box
-  function hwPanel() { hwPopClose(); unfold('smart'); if (view !== 'timer') { location.hash = 'timer'; showView('timer'); } statOpen(); setTimeout(() => { const b = $('statBody'), p = $('smartPanel'); b.scrollTop += p.getBoundingClientRect().top - b.getBoundingClientRect().top - 8; }, 120); }
+  function hwPanel() { hwPopClose(); unfold('smart'); if (view !== 'timer') { location.hash = 'timer'; showView('timer'); } $('statBody').classList.add('hw-more'); statOpen(); setTimeout(() => { const b = $('statBody'), p = $('smartPanel'); b.scrollTop += p.getBoundingClientRect().top - b.getBoundingClientRect().top - 8; }, 120); }
   // The card under the Bluetooth button: connect, pick your cube, type its address, see its battery, mark it solved or
   // disconnect, all without leaving the page. The panel's own parts (cube list, address box) move into the card while
   // it's open and go back after, so there's one of each.
@@ -10394,7 +10459,7 @@ body { font-weight: 700; }
   function statShut() {
     if ($('statSheet').hidden) return;
     if (moving) boxMove(false);
-    $('statSheet').hidden = true; placeSides(); dlgClose($('statSheet'));
+    $('statSheet').hidden = true; $('statBody').classList.remove('hw-more'); placeSides(); dlgClose($('statSheet'));
   }
   $('statBtn').addEventListener('click', e => { unfocus(e.currentTarget); statOpen(); });
   $('statClose').addEventListener('click', statShut);
@@ -11015,7 +11080,8 @@ body { font-weight: 700; }
       clearTimeout(SY.timer); SY.busy = true;   // no sync puts it back while it goes
       const meta = await fs.getDoc(ref()), n = meta.exists() ? (meta.data().parts || 0) : 0;
       const fb = await fs.getDocs(fs.collection(D, 'users', uid, 'feedback')).catch(() => null);
-      await Promise.all([...Array.from({ length: Math.max(n, 8) }, (_, i) => fs.deleteDoc(ref('parts', String(i))).catch(() => {})), ...(fb ? fb.docs.map(d => fs.deleteDoc(d.ref).catch(() => {})) : [])]);
+      await Promise.all([...Array.from({ length: Math.max(n, 8) }, (_, i) => fs.deleteDoc(ref('parts', String(i))).catch(() => {})), ...(fb ? fb.docs.map(d => fs.deleteDoc(d.ref).catch(() => {})) : []),
+        fs.deleteDoc(fs.doc(D, 'profiles', uid)).catch(() => {}), ...(db.frCode && db.frCodeUid === uid ? [fs.deleteDoc(fs.doc(D, 'friendCodes', db.frCode)).catch(() => {})] : [])]);
       await fs.deleteDoc(ref());
       try { await auth.deleteUser(SY.user); }
       catch (e) {
@@ -11470,13 +11536,25 @@ body { font-weight: 700; }
     L.push(...dsBots(day));
     return L.sort((a, b) => a.ms - b.ms || a.at - b.at);
   }
-  // ---------- friends: add someone by their friend code (friendCodes/<code>, rules in server/firestore.rules) or a
-  // link (?friend=<code>). Your list is kept with your data (db.friends, synced like the rest), so it's yours alone:
-  // adding someone doesn't tell them, and they see you only if they add you too. The Daily board's Friends view shows
-  // you and them, with today's time or "Not yet".
-  const FR = { times: {}, day: '', busy: false, err: '', typed: '', making: false };
+  // ---------- friends, profiles and duels (website and app only; they need sign-in). They live on the Me page (#frPanel).
+  // Add someone by their friend code (friendCodes/<code>) or a link (?friend=<code>). Your list is kept with your data
+  // (db.friends, synced like the rest), so it's yours alone: adding someone doesn't tell them, and they see you only if
+  // they add you too. Everyone signed in has a profile (profiles/<uid>: name, colour, motto and their 3×3 bests, sent
+  // from here when it changes) that friends open. A duel is one scramble for a pair of friends each day
+  // (duels/<day>_<uid>_<uid>, the two uids in order, the day on Jakarta time like the Daily solve): one try each, the
+  // lower time wins. The rules show your friend's time only once you've posted yours (results/<uid>), and a "played"
+  // mark (played/<uid>) tells them you've had your go. The Daily board's Friends view shows you and them, with today's
+  // time or "Not yet". All of it is in server/firestore.rules.
+  const FR = { times: {}, day: '', busy: false, err: '', typed: '', making: false, prof: {}, duel: {}, edit: false, pick: null, view: null, loadedAt: 0, mineP: null };
+  var duelArm = null;   // the duel the timer is set up for, { id, uid } (a var: newScramble reads it before this runs)
   const FR_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no O, 0, I or 1: codes are read aloud and typed
   { const c = new URLSearchParams(location.search).get('friend'); if (c && /^[A-Za-z0-9]{6}$/.test(c)) { FR.link = c.toUpperCase(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} } }
+  const AV_C = ['#4D8DFF', '#FF5A4E', '#22C27A', '#F2A81E', '#9B6BFF', '#FF6FAE', '#14B8C4', '#FF8A3D'];
+  const avIdx = (uid, c) => Number.isInteger(c) && c >= 0 && c < AV_C.length ? c : [...String(uid || '')].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % AV_C.length;
+  const avHtml = (name, uid, c, big, id) => `<span class="av${big ? ' big' : ''}"${id ? ` id="${id}"` : ''} style="--av:${AV_C[avIdx(uid, c)]}" aria-hidden="true">${esc(([...String(name || '').trim()][0] || '?').toUpperCase())}</span>`;
+  const frName = uid => { const p = FR.prof[uid], f = (db.friends || []).find(x => x.uid === uid); return String((p && p.name) || (f && f.name) || 'Cuber').slice(0, 20); };
+  const pfFmt = ms => ms > 0 ? fmt(ms) : '–';
+  const pfGap = ms => (ms / 1000).toFixed(2) + ' s';
   function frBoard(L) {
     const F = db.friends || [], ids = new Set(F.map(f => f.uid)), out = L.filter(x => x.me || ids.has(x.uid)).map(x => ({ ...x, friend: ids.has(x.uid) }));
     for (const f of F) if (!out.some(x => x.uid === f.uid)) {
@@ -11496,11 +11574,12 @@ body { font-weight: 700; }
     } catch (e) {}
     dsDraw();
   }
+  function frRedraw() { dsDraw(); frMeDraw(); pfDraw(); }
   async function frMyCode() {
     if (!SY.user) return null;
     if (db.frCode && db.frCodeUid === SY.user.uid) return db.frCode;
     if (FR.making) return null;
-    FR.making = true; dsDraw();
+    FR.making = true; frRedraw();
     try {
       const { fs, D } = await fbLoad();
       for (let i = 0; i < 6; i++) {
@@ -11509,16 +11588,16 @@ body { font-weight: 700; }
         catch (e) { if (!/permission/i.test(String(e && (e.code || e.message)))) throw e; }   // taken: try another
       }
     } catch (e) { FR.err = "Couldn't make your friend code. Check your connection."; }
-    FR.making = false; dsDraw();
+    FR.making = false; frRedraw();
     return db.frCode && db.frCodeUid === SY.user.uid ? db.frCode : null;
   }
   async function frAdd(raw) {
     const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     FR.err = ''; FR.typed = c;
-    if (!SY.user) { dsDraw(); return; }
-    if (!/^[A-Z0-9]{6}$/.test(c)) { FR.err = 'A friend code is 6 letters and numbers.'; dsDraw(); return; }
-    if (c === db.frCode) { FR.err = "That's your own code. Send it to a friend so they can add you."; dsDraw(); return; }
-    FR.busy = true; dsDraw();
+    if (!SY.user) { frMeDraw(); return; }
+    if (!/^[A-Z0-9]{6}$/.test(c)) { FR.err = 'A friend code is 6 letters and numbers.'; frMeDraw(); return; }
+    if (c === db.frCode) { FR.err = "That's your own code. Send it to a friend so they can add you."; frMeDraw(); return; }
+    FR.busy = true; frMeDraw();
     try {
       const { fs, D } = await fbLoad(), d = await fs.getDoc(fs.doc(D, 'friendCodes', c));
       const v = d.exists() ? d.data() : null;
@@ -11528,22 +11607,270 @@ body { font-weight: 700; }
       else {
         db.friends = (db.friends || []).concat({ uid: v.uid, name: String(v.name || 'Cuber').slice(0, 20), code: c, at: Date.now() });
         save(); FR.typed = ''; toast(`${String(v.name || 'Cuber').slice(0, 20)} is now your friend`); frLoadTimes();
+        frLoadOne(fs, D, SY.user.uid, dsDay(), v.uid).then(frRedraw);
       }
     } catch (e) { FR.err = "Couldn't look up that code. Check your connection."; }
-    FR.busy = false; dsDraw();
+    FR.busy = false; frRedraw();
   }
   function frRemove(uid) {
     const f = (db.friends || []).find(x => x.uid === uid); if (!f) return;
-    db.friends = db.friends.filter(x => x.uid !== uid); save(); dsDraw();
-    toast(`${f.name} removed from your friends`, () => { if (!(db.friends || []).some(x => x.uid === uid)) { db.friends = (db.friends || []).concat(f); save(); dsDraw(); } });
+    if (FR.view === uid) pfShut();
+    db.friends = db.friends.filter(x => x.uid !== uid); save(); frRedraw();
+    toast(`${frName(uid)} removed from your friends`, () => { if (!(db.friends || []).some(x => x.uid === uid)) { db.friends = (db.friends || []).concat(f); save(); frRedraw(); } });
+  }
+  async function frShareText(title, text, url, copied) {
+    try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title, text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast(copied); } catch (e) { toast(text); }
   }
   async function frShare() {
     const c = await frMyCode(); if (!c) return;
-    const url = `${SHARE_BASE}?friend=${c}`, text = `Add me as a friend on Sub-X: my friend code is ${c}. Then we can race on the Daily solve every day.`;
-    try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Sub-X friend code', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied. Send it to a friend.'); } catch (e) { toast('Your friend code: ' + c); }
+    frShareText('Sub-X friend code', `Add me as a friend on Sub-X: my friend code is ${c}. Then we can duel every day on the same scramble.`, `${SHARE_BASE}?friend=${c}`, 'Copied. Send it to a friend.');
   }
-  function frTab() { DS.tab = 'friends'; FR.err = ''; DS.seen = new Set(); dsDraw(); if (SY.user) { frMyCode(); frLoadTimes(); } }
+  function frTab() { DS.tab = 'friends'; FR.err = ''; DS.seen = new Set(); dsDraw(); if (SY.user) frLoadTimes(); }
+  // ---- profiles
+  // your own, from your solves (3×3 bests in ms, 0 while there's none)
+  function profMine() {
+    const S = achStats(), c = v => typeof v === 'number' && v > 0 && v < Infinity ? Math.round(v) : 0, P = db.prof || {};
+    return { name: foName().replace(/[<>]/g, '').trim().slice(0, 20) || 'Cuber', color: avIdx(SY.user && SY.user.uid, P.color), motto: String(P.motto || '').slice(0, 40),
+      pb: c(S.best), ao5: c(S.ao5), ao12: c(S.ao12), n: S.n | 0, streak: S.streak | 0 };
+  }
+  async function profSend(force) {
+    if (!SY.user || !syncHere || FR.profSending) return;
+    const p = FR.mineP = profMine(), sig = SY.user.uid + JSON.stringify(p);
+    if (!force && db.profSig === sig) return;
+    FR.profSending = true;
+    try { const { fs, D } = await fbLoad(); await fs.setDoc(fs.doc(D, 'profiles', SY.user.uid), { ...p, at: Date.now() }); db.profSig = sig; save(); } catch (e) {}
+    FR.profSending = false;
+  }
+  const pfStats = p => `<div class="pf-stats">${[['Single', pfFmt(p.pb)], ['ao5', pfFmt(p.ao5)], ['ao12', pfFmt(p.ao12)], ['Solves', (p.n || 0).toLocaleString()], ['Streak', String(p.streak || 0)]].map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>`;
+  // ---- duels
+  const duelId = (day, a, b) => `${day}_${a < b ? a + '_' + b : b + '_' + a}`;
+  const duelScramble = id => genScramble('333', seeded('sub-x duel ' + id));
+  function duelNow(uid) {   // today's duel with this friend: its id, your try (db.duels) and what's known of theirs
+    const id = duelId(dsDay(), SY.user ? SY.user.uid : 'me', uid), mine = (db.duels || {})[id] || null, st = FR.duel[id] || {};
+    const them = mine && typeof mine.them === 'number' ? mine.them : typeof st.them === 'number' ? st.them : null;
+    return { id, mine, them, played: !!st.played || them != null };
+  }
+  function duelChip(uid) {
+    const d = duelNow(uid);
+    if (!d.mine) return d.played ? '<span class="du-chip go">Your turn</span>' : '<span class="du-chip">Duel</span>';
+    if (d.them == null) return '<span class="du-chip">Waiting</span>';
+    return d.mine.ms < d.them ? '<span class="du-chip won">You won</span>' : d.mine.ms > d.them ? '<span class="du-chip lost">You lost</span>' : '<span class="du-chip">Tie</span>';
+  }
+  function duelRecord(uid) {   // head to head, over every day you both played
+    let w = 0, l = 0;
+    for (const r of Object.values(db.duels || {})) if (r.uid === uid && typeof r.them === 'number') { if (r.ms < r.them) w++; else if (r.ms > r.them) l++; }
+    return [w, l];
+  }
+  // a friend's profile and duel marks, and their time in any duel of the last week you're still waiting on
+  async function frLoadOne(fs, D, me, day, uid) {
+    try { const p = await fs.getDoc(fs.doc(D, 'profiles', uid)); if (p.exists()) FR.prof[uid] = p.data(); } catch (e) {}
+    const week = new Date(Date.now() + DS_TZ - 7 * 864e5).toISOString().slice(0, 10), all = db.duels || {};
+    const ids = new Set([duelId(day, me, uid), ...Object.keys(all).filter(k => all[k].uid === uid && all[k].sent && typeof all[k].them !== 'number' && k.slice(0, 10) >= week)]);
+    await Promise.all([...ids].map(async id => {
+      const st = FR.duel[id] = FR.duel[id] || {}, mine = all[id];
+      try { st.played = (await fs.getDoc(fs.doc(D, 'duels', id, 'played', uid))).exists(); } catch (e) {}
+      if (mine && mine.sent && st.played && typeof mine.them !== 'number') try {
+        const r = await fs.getDoc(fs.doc(D, 'duels', id, 'results', uid));
+        if (r.exists() && typeof r.data().ms === 'number') { st.them = mine.them = r.data().ms; save(); }
+      } catch (e) {}
+    }));
+  }
+  async function frMeLoad(force) {
+    if (!SY.user || !syncHere || FR.loading || (!force && Date.now() - FR.loadedAt < 30000)) return;
+    FR.loading = true;
+    try {
+      const { fs, D } = await fbLoad(), me = SY.user.uid, day = dsDay();
+      for (const id of Object.keys(db.duels || {})) if (!db.duels[id].sent && id.slice(0, 10) === day) duelSend(id);   // posted offline: send it now
+      await Promise.all((db.friends || []).map(f => frLoadOne(fs, D, me, day, f.uid)));
+    } catch (e) {}
+    FR.loading = false; FR.loadedAt = Date.now(); frMeDraw(); pfDraw();
+  }
+  // ---- the Friends box on the Me page
+  function frMeShow() { frMeDraw(); if (SY.user) { frMyCode(); profSend().then(() => frMeDraw()); frMeLoad(); } }
+  function frMeGo() {
+    if (view !== 'account') { location.hash = 'account'; showView('account'); }
+    setTimeout(() => { const P = $('frPanel'); if (P) P.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }, 80);
+  }
+  function frMeDraw() {
+    const P = $('frPanel'); if (!P || view !== 'account') return;
+    const f0 = document.activeElement; if (f0 && P.contains(f0) && f0.tagName === 'INPUT') { FR.later = true; return; }   // not while you type
+    FR.later = false;
+    if (FR.edit && $('pfName')) return;   // the profile form is open: a redraw would lose what you changed
+    const F = db.friends || [];
+    let h = `<h2 id="frPanelH">Friends${SY.user && F.length ? ` <b class="plan-badge">${F.length}</b>` : ''}</h2>`;
+    if (!SY.user) {
+      P.innerHTML = h + (syncHere ? '<p class="lead">Sign in above to make your profile, add friends with a friend code and duel them: the same scramble for both of you, every day.</p>'
+        : '<p class="lead">Friends need sign-in, which this copy of Sub-X doesn\'t have.</p>');
+      return;
+    }
+    const me = FR.mineP || (FR.mineP = profMine());
+    if (FR.edit) {
+      const c = FR.pick == null ? me.color : FR.pick;
+      h += `<div class="pf-edit"><div class="pf-card">${avHtml(me.name, SY.user.uid, c, true, 'pfAv')}<div class="pf-who"><b>Your profile</b><span>Your friends see this when they open you.</span></div></div>`
+        + `<label>Name<input class="field" id="pfName" maxlength="20" autocomplete="nickname" value="${esc(me.name)}"></label>`
+        + `<label>Motto<input class="field" id="pfMotto" maxlength="40" placeholder="Like: sub-15 by summer" value="${esc(me.motto)}"></label>`
+        + `<div><span class="pf-lbl" id="pfSwL">Colour</span><div class="pf-sw" role="group" aria-labelledby="pfSwL">${AV_C.map((x, i) => `<button type="button" data-act="color" data-c="${i}" style="--av:${x}" aria-pressed="${i === c}" aria-label="Colour ${i + 1}"></button>`).join('')}</div></div>`
+        + '<div class="row-btns"><button type="button" class="btn" data-act="editsave">Save</button><button type="button" class="text-btn" data-act="editcancel">Cancel</button></div></div>';
+    } else {
+      h += `<div class="pf-card">${avHtml(me.name, SY.user.uid, me.color, true)}<div class="pf-who"><b>${esc(me.name)}</b><span>${me.motto ? esc(me.motto) : 'Add a motto and pick a colour'}</span></div><button type="button" class="pill-btn" data-act="edit">Edit</button></div>` + pfStats(me);
+    }
+    h += `<div class="fr-add"><div class="fr-row"><label class="sr-only" for="frCode">Friend code</label><input class="field" id="frCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Friend code, like K7QM2X" value="${esc(FR.typed || '')}"><button type="button" class="btn" data-act="addfriend"${FR.busy ? ' disabled' : ''}>Add</button></div>`
+      + `${FR.err ? `<p class="fr-err">${esc(FR.err)}</p>` : ''}<p class="fr-mine">Your friend code <b>${db.frCode && db.frCodeUid === SY.user.uid ? esc(db.frCode) : FR.making ? '…' : '——'}</b><button type="button" class="text-btn" data-act="sharecode">Share my code</button></p></div>`;
+    if (!F.length) h += '<p class="fr-none">No friends yet. Share your code, or type a friend\'s code above.</p>';
+    else h += `<ul class="fr-list" aria-label="Your friends">${F.map(f => {
+      const p = FR.prof[f.uid] || {}, n = frName(f.uid);
+      return `<li><button type="button" class="fr-li" data-act="prof" data-uid="${esc(f.uid)}">${avHtml(n, f.uid, p.color)}<span class="pf-who"><b>${esc(n)}</b><span>${p.pb ? '3×3 best ' + esc(fmt(p.pb)) : p.motto ? esc(p.motto) : 'See profile'}</span></span>${duelChip(f.uid)}</button>`
+        + `<button type="button" class="fr-x" data-act="unfriend" data-uid="${esc(f.uid)}" aria-label="Remove ${esc(n)} from your friends">✕</button></li>`;
+    }).join('')}</ul>`;
+    P.innerHTML = h;
+  }
+  function frEditSave() {
+    const n = ($('pfName').value || '').replace(/[<>]/g, '').trim().slice(0, 20), m = ($('pfMotto').value || '').replace(/[<>]/g, '').trim().slice(0, 40);
+    if (n) db.foName = n;
+    db.prof = { ...(db.prof || {}), motto: m, color: FR.pick == null ? avIdx(SY.user && SY.user.uid, (db.prof || {}).color) : FR.pick };
+    save(); FR.edit = false; FR.pick = null; FR.mineP = profMine(); document.activeElement && document.activeElement.blur && document.activeElement.blur();
+    frMeDraw(); profSend(true); toast('Profile saved');
+  }
+  // ---- a friend's profile, and today's duel with them, in a sheet
+  function pfOpen(uid) {
+    if (!uid || !(db.friends || []).some(f => f.uid === uid)) return;
+    if (!$('dsSheet').hidden) dsShut();
+    const S = $('pfSheet'); FR.view = uid; FR.mineP = SY.user ? profMine() : null;
+    if (S.hidden) { S.hidden = false; dlgOpen(S, $('pfClose')); }
+    pfDraw();
+    if (SY.user && syncHere) fbLoad().then(({ fs, D }) => frLoadOne(fs, D, SY.user.uid, dsDay(), uid)).then(() => { pfDraw(); frMeDraw(); }, () => {});
+  }
+  function pfShut() {
+    const S = $('pfSheet'); if (S.hidden) return;
+    if (duelArm) { if (state === 'running') cancel(); duelArm = null; newScramble(); }   // closed before finishing: the try isn't used
+    S.hidden = true; dlgClose(S); FR.view = null; frMeDraw();
+  }
+  function pfDraw() {
+    const B = $('pfBody'), uid = FR.view; if (!B || $('pfSheet').hidden || !uid) return;
+    if (duelArm && state === 'running' && $('duRun') && $('duRun').classList.contains('on')) return;   // mid-solve: duTick keeps the clock going
+    const p = FR.prof[uid] || {}, name = frName(uid), me = FR.mineP || {}, d = duelNow(uid), [w, l] = duelRecord(uid);
+    $('pfTitle').textContent = name;
+    let h = `<div class="pf-card">${avHtml(name, uid, p.color, true)}<div class="pf-who"><b>${esc(name)}</b><span>${p.motto ? esc(p.motto) : p.at ? 'No motto yet' : "Their profile fills in once they open Sub-X signed in."}</span></div></div>`;
+    h += '<div class="ds-hero">';
+    if (!d.mine && duelArm && duelArm.id === d.id) {   // the duel itself: the scramble, a big clock and Start / Stop
+      const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T, run = state === 'running', ready = !sm || SM.T.done;
+      h += `<div class="ds-row"><span class="ds-chip">Duel · one try</span></div><div class="ds-scr">${$('scramble').innerHTML}</div><p class="ds-note">${esc(dsNoteText(true))}</p>`;
+      h += `<button type="button" class="ds-run${run ? ' on' : ''}" id="duRun" data-act="dugo"${run && sm ? ' disabled' : ''} aria-label="${run ? 'Stop' : 'Start'}">${run ? clock.innerHTML : '0.00'}</button>`;
+      h += run ? (sm ? '' : '<button type="button" class="ds-go stop" data-act="dugo">Stop</button>')
+        : `<button type="button" class="ds-go" data-act="dugo"${ready ? '' : ' disabled'}>${ready ? 'Start' : 'Scramble your cube first'}</button><button type="button" class="ds-back" data-act="ducancel">Not now</button>`;
+    } else if (!d.mine) {
+      h += `<div class="ds-row"><span class="ds-chip">Today's duel</span>${d.played ? `<span class="ds-chip gold">${esc(name)} has played</span>` : w + l ? `<span class="ds-chip">Head to head ${w}–${l}</span>` : ''}</div>`;
+      h += `<h3>You vs ${esc(name)}</h3><p>One scramble just for you two today, one try each. The lower time wins. ${d.played ? "You'll see their time once you've done yours." : "They'll see who won when they've had their go."}</p>`;
+      h += SY.user ? '<button type="button" class="ds-go" data-act="dustart">Start the duel</button>' : '<button type="button" class="ds-go" data-act="signin">Sign in to duel</button>';
+    } else {
+      const both = d.them != null, meW = both && d.mine.ms < d.them, themW = both && d.them < d.mine.ms, dnf = both && (d.mine.ms >= DS_DNF || d.them >= DS_DNF);
+      h += `<div class="ds-row"><span class="ds-chip">Today's duel</span>${w + l ? `<span class="ds-chip">Head to head ${w}–${l}</span>` : ''}</div>`;
+      h += `<div class="du-vs"><div class="${meW ? 'won' : ''}"><small>You</small><b>${esc(dsFmt(d.mine.ms))}</b></div><i>vs</i><div class="${themW ? 'won' : ''}"><small>${esc(name)}</small><b>${both ? esc(dsFmt(d.them)) : '?'}</b></div></div>`;
+      if (!both) h += `<p>${!d.mine.sent ? (FR.duSending ? 'Sending your time…' : "Your time goes once you're online.") : d.played ? `Getting ${esc(name)}'s time…` : `Waiting for ${esc(name)}. You'll see who won once they've played.`}</p>${d.played ? '' : `<button type="button" class="ds-go" data-act="dutell">Tell ${esc(name)} it's their turn</button>`}`;
+      else h += `<p class="du-res">${meW ? `You win${dnf ? '' : ' by ' + esc(pfGap(d.them - d.mine.ms))}!` : themW ? `${esc(name)} wins${dnf ? '' : ' by ' + esc(pfGap(d.mine.ms - d.them))}` : "It's a tie"}</p><p>A new duel comes out tomorrow.</p>`;
+    }
+    h += '</div>';
+    const rows = [['3×3 single', 'pb'], ['Best ao5', 'ao5'], ['Best ao12', 'ao12'], ['Solves', 'n', 1], ['Day streak', 'streak', 1]];
+    h += `<table class="pf-cmp"><thead><tr><th scope="col"><span class="sr-only">Stat</span></th><th scope="col">${esc(name)}</th><th scope="col">You</th></tr></thead><tbody>${rows.map(([lab, k, hi]) => {
+      const a = +p[k] || 0, b = +me[k] || 0, show = v => hi ? v.toLocaleString() : pfFmt(v);
+      const aw = hi ? a > b : a > 0 && (!b || a < b), bw = hi ? b > a : b > 0 && (!a || b < a);
+      return `<tr><th scope="row">${lab}</th><td class="${aw ? 'win' : ''}">${esc(show(a))}</td><td class="${bw ? 'win' : ''}">${esc(show(b))}</td></tr>`;
+    }).join('')}</tbody></table>`;
+    h += `<button type="button" class="text-btn danger pf-rm" data-act="unfriend" data-uid="${esc(uid)}">Remove ${esc(name)} from friends</button>`;
+    B.innerHTML = h;
+  }
+  function duelStart(uid) {
+    const d = duelNow(uid);
+    if (d.mine || !SY.user) return;
+    if (drill || compOn()) { toast('End the drill or comp sim round first, then start the duel.'); return; }
+    if (state !== 'idle' || dsArm) return;
+    if (EV() !== '333') { db.event = '333'; $('event').value = '333'; fillSessions(); save(); renderStats(); }
+    duelArm = { id: d.id, uid }; newScramble(); pfDraw(); duTick();
+  }
+  function duTick() {   // the big clock in the sheet keeps in step with the timer while it runs
+    if (!duelArm || $('pfSheet').hidden) return;
+    const r = $('duRun');
+    if (r && state === 'running') { r.innerHTML = clock.innerHTML; if (!r.classList.contains('on')) pfDraw(); }
+    requestAnimationFrame(duTick);
+  }
+  function duGo() {   // the Start / Stop button and the big clock
+    if (!duelArm) return;
+    const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
+    if (state === 'running') { if (!sm) { stop(); ignoreRelease = false; } return; }
+    if (state !== 'idle' || (sm && !SM.T.done)) return;
+    holdFrom = 'idle'; start(); pfDraw();
+  }
+  // the timer finished a solve while set up for a duel (called from stop)
+  function duelSolved(solve) {
+    const a = duelArm; duelArm = null;
+    if (!a || !SY.user) return;
+    if (a.id.slice(0, 10) !== dsDay()) { toast("A new day's duel came out during that solve, so it wasn't counted. Try today's."); pfDraw(); return; }
+    db.duels = db.duels || {}; if (db.duels[a.id]) return;
+    const ms = eff(solve);
+    db.duels[a.id] = { uid: a.uid, ms: ms === Infinity ? DS_DNF : Math.round(ms), t: solve.t };
+    solve.duel = a.id; save(); duelSend(a.id);
+    if ($('pfSheet').hidden) setTimeout(() => pfOpen(a.uid), 1200); else pfDraw();
+  }
+  async function duelSend(id) {
+    const r = (db.duels || {})[id]; if (!r || r.sent || !SY.user || !syncHere || FR.duSending) return;
+    FR.duSending = true; pfDraw();
+    try {
+      const { fs, D } = await fbLoad(), me = SY.user.uid, ref = fs.doc(D, 'duels', id, 'results', me);
+      try { await fs.setDoc(ref, { name: foName().slice(0, 20) || 'Cuber', ms: Math.max(1000, r.ms), at: Date.now() }); }
+      catch (e) { if (!(await fs.getDoc(ref)).exists()) throw e; }   // already posted from another device: that one stands
+      try { await fs.setDoc(fs.doc(D, 'duels', id, 'played', me), { at: Date.now() }); } catch (e) {}
+      r.sent = true; save();
+      FR.duSending = false;
+      await frLoadOne(fs, D, me, id.slice(0, 10), r.uid);
+    } catch (e) { toast("Couldn't send your duel time. It goes when you're back online."); }
+    FR.duSending = false; pfDraw(); frMeDraw();
+  }
+  function duelTell(uid) {
+    frShareText('Sub-X duel', `I've done our Sub-X duel for today, ${frName(uid)}. Your turn: open Sub-X, go to Me, then Friends, and tap my name.`, SHARE_BASE + '#account', 'Copied. Send it to your friend.');
+  }
+  $('frPanel').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'signin') syncSignIn();
+    else if (act === 'addfriend') frAdd($('frCode') && $('frCode').value);
+    else if (act === 'unfriend') frRemove(b.dataset.uid);
+    else if (act === 'sharecode') frShare();
+    else if (act === 'prof') pfOpen(b.dataset.uid);
+    else if (act === 'edit') { FR.edit = true; FR.pick = null; frMeDraw(); $('pfName') && $('pfName').focus(); }
+    else if (act === 'editcancel') { FR.edit = false; FR.pick = null; document.activeElement && document.activeElement.blur && document.activeElement.blur(); frMeDraw(); }
+    else if (act === 'editsave') frEditSave();
+    else if (act === 'color') {   // just the swatches and the preview change, so what you typed stays
+      FR.pick = +b.dataset.c;
+      $('frPanel').querySelectorAll('.pf-sw button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      const av = $('pfAv'); if (av) av.style.setProperty('--av', AV_C[FR.pick]);
+    }
+  });
+  $('frPanel').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'frCode') { e.preventDefault(); frAdd(e.target.value); }
+    else if (e.target.id === 'pfName' || e.target.id === 'pfMotto') { e.preventDefault(); frEditSave(); }
+  });
+  $('frPanel').addEventListener('focusout', e => { if (e.target.id === 'frCode') FR.typed = e.target.value; if (FR.later) setTimeout(() => { if (!FR.edit) frMeDraw(); }, 0); });
+  $('pfClose').addEventListener('click', pfShut);
+  $('pfSheet').addEventListener('click', e => {
+    if (e.target === e.currentTarget) { pfShut(); return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'dustart') duelStart(FR.view);
+    else if (act === 'dugo') duGo();
+    else if (act === 'ducancel') { duelArm = null; newScramble(); pfDraw(); }
+    else if (act === 'dutell') duelTell(FR.view);
+    else if (act === 'unfriend') frRemove(b.dataset.uid);
+    else if (act === 'signin') { pfShut(); syncSignIn(); }
+  });
+  document.addEventListener('keydown', e => {
+    if ($('pfSheet').hidden || DLG[DLG.length - 1]?.el !== $('pfSheet')) return;
+    if (e.key === 'Escape') { e.preventDefault(); pfShut(); return; }
+    // in the duel: Space starts, any key stops (as on the timer)
+    if (!duelArm || e.repeat || typing(e.target)) return;
+    if (state === 'running' || (e.code === 'Space' && !spaceForFocus())) { e.preventDefault(); duGo(); }
+  });
   function dsClock() {
     const el = $('dsClock'); if (!el) return;
     const left = Math.max(0, dsDayStart(dsDay()) + 864e5 - Date.now()), h = Math.floor(left / 36e5), m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1000) % 60;
@@ -11553,7 +11880,7 @@ body { font-weight: 700; }
   }
   function dsDraw() {
     const B = $('dsBody'); if (!B || $('dsSheet').hidden) return;
-    if ((document.activeElement && ['dsName', 'frCode'].includes(document.activeElement.id)) || (dsArm && state === 'running' && $('dsRun') && $('dsRun').classList.contains('on'))) { DS.later = true; return; }   // not while you type your name, nor mid-solve
+    if ((document.activeElement && document.activeElement.id === 'dsName') || (dsArm && state === 'running' && $('dsRun') && $('dsRun').classList.contains('on'))) { DS.later = true; return; }   // not while you type your name, nor mid-solve
     DS.later = false; DS.botN = dsBots(dsDay()).length;
     const day = dsDay(), mine = dsMine(), smartWk = dsSmartOnly(day), conn = typeof SM !== 'undefined' && !!SM.conn;
     $('dsTitle').textContent = dsNice(day);
@@ -11580,16 +11907,15 @@ body { font-weight: 700; }
     const fr = DS.tab === 'friends', F = fr ? frBoard(L) : L, fMyIdx = F.findIndex(x => x.me);
     h += `<div class="ds-board-h"><div class="ds-seg" role="group" aria-label="Show"><button type="button" data-act="tab" data-tab="all" aria-pressed="${!fr}">Everyone</button><button type="button" data-act="tab" data-tab="friends" aria-pressed="${fr}">Friends${(db.friends || []).length ? ` <i>${db.friends.length}</i>` : ''}</button></div><span class="ds-live${DS.live ? ' on' : ''}"><i></i>${DS.live ? 'Live' : syncHere && !DS.failed ? 'Connecting…' : 'Offline'} · ${fr ? plural(F.filter(x => !x.notYet).length, 'solve') : plural(L.length, 'cuber')}</span></div>`;
     if (fr && !SY.user) h += `<div class="ds-board"><div class="ds-empty">Sign in to add friends and see how you do against them every day.<br><button type="button" class="pill-btn fr-in" data-act="signin">Sign in</button></div></div>`;
-    else if (!F.length) h += `<div class="ds-board"><div class="ds-empty">${fr ? 'No friends yet. Add one with their friend code below.' : 'Nobody yet today. Be the first.'}</div></div>`;
+    else if (!F.length) h += `<div class="ds-board"><div class="ds-empty">${fr ? 'No friends yet.<br><button type="button" class="pill-btn fr-in" data-act="mefriends">Add friends</button>' : 'Nobody yet today. Be the first.'}</div></div>`;
     else {
-      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm"><span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}${fr && x.friend ? `<button type="button" class="fr-x" data-act="unfriend" data-uid="${esc(x.uid)}" aria-label="Remove ${esc(String(x.name || 'friend'))} from your friends">✕</button>` : ''}</span></li>`;
+      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm">${fr && x.friend ? `<button type="button" class="ds-nmb" data-act="prof" data-uid="${esc(x.uid)}">${esc(frName(x.uid))}</button>` : `<span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>`}${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}</span></li>`;
       F.slice(0, show).forEach((x, i) => { rows.push(row(x, i)); if (!fr && i === 9 && F.length > 10) rows.push('<li class="ds-cut">Top 10 earn a badge when the day ends</li>'); });
       if (fMyIdx >= show) rows.push('<li class="ds-gap">⋯</li>', row(F[fMyIdx], fMyIdx));
       h += `<ol class="ds-board${fr ? ' fr' : ''}" aria-label="${fr ? "Today's times of you and your friends" : "Today's leaderboard"}">${rows.join('')}</ol>`;
       DS.seen = new Set(F.map(x => x.uid));
     }
-    if (fr && SY.user) h += `<div class="fr-add"><div class="fr-row"><label class="sr-only" for="frCode">Friend code</label><input class="field" id="frCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Friend code, like K7QM2X" value="${esc(FR.typed || '')}"><button type="button" class="btn" data-act="addfriend"${FR.busy ? ' disabled' : ''}>Add</button></div>`
-      + `${FR.err ? `<p class="fr-err">${esc(FR.err)}</p>` : ''}<p class="fr-mine">Your friend code <b>${db.frCode && db.frCodeUid === SY.user.uid ? esc(db.frCode) : FR.making ? '…' : '——'}</b><button type="button" class="text-btn" data-act="sharecode">Share my code</button></p></div>`;
+    if (fr && SY.user) h += `<p class="fr-mine fr-go">Add friends, see their profiles and duel them on the Me page.<button type="button" class="text-btn" data-act="mefriends">Go to Friends</button></p>`;
     if (DS.err) h += `<p class="drill-note err">${esc(DS.err)}</p>`;
     const tops = Object.keys(db.dsTop || {}).length;
     h += `<p class="ds-foot">A new Daily solve every day: the same scramble for everyone.${tops ? ` You've been in the top 10 on ${plural(tops, 'day')}.` : ''}</p>`;
@@ -11647,11 +11973,11 @@ body { font-weight: 700; }
     dsArm = day; newScramble(); dsDotDraw(); dsDraw(); dsTick();
   }
   // what to do now, under the scramble
-  function dsNoteText() {
+  function dsNoteText(duel) {
     const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
     if (state === 'running') return sm ? 'Solve it: the clock stops by itself when your cube is solved.' : 'Tap the clock or Stop (or press any key) when it is solved.';
     if (sm) return SM.T.done ? 'Scrambled. Your first turn starts the clock, or press Start.' : $('smartNote').textContent || 'Follow the scramble on your smart cube.';
-    return 'Everyone gets this same scramble today. Scramble your cube, then press Start. You get one try.';
+    return duel ? 'Your friend gets this same scramble today. Scramble your cube, then press Start. You get one try.' : 'Everyone gets this same scramble today. Scramble your cube, then press Start. You get one try.';
   }
   // keep the big clock in the sheet in step with the timer while it runs
   function dsTick() {
@@ -11670,12 +11996,14 @@ body { font-weight: 700; }
   // a smart cube's turn while the Daily solve waits in the sheet: follow the scramble, then the first turn starts the
   // clock (from smartMove; the timer's own check skips this while a dialog is open). Running turns go on as usual.
   function dsSmartMove(m, ts, ev, before) {
-    if (!dsArm || $('dsSheet').hidden || state !== 'idle' || !SM.T) return false;
+    const du = !!duelArm && !$('pfSheet').hidden;
+    if (!(du || (dsArm && !$('dsSheet').hidden)) || state !== 'idle' || !SM.T) return false;
     if (SM.T.done) {
       holdFrom = 'idle'; start(); runStart = ts; SM.kbStart = false;
       SM.readySt = before; SM.moves = [{ m, t: ts, lost: !!ev && ev.localTimestamp == null }]; SM.raw = ev ? [ev] : [];
     } else { SmartCore.step(SM.T, SM.cur, m); smartShow(); }
-    dsDraw(); return true;
+    if (du) { pfDraw(); duTick(); } else dsDraw();
+    return true;
   }
   // the timer finished a solve while set up for the Daily solve (called from stop)
   function dsSolved(solve) {
@@ -11702,7 +12030,8 @@ body { font-weight: 700; }
   }
   function dsAuth(u) {
     if (u) dsSend(); dsDraw(); if (u) setTimeout(dsJudge, 3000);
-    if (u && FR.link) { FR.typed = FR.link; FR.link = null; dsOpen(); frTab(); }   // opened from a friend's link: their code is ready to add
+    if (u && FR.link) { FR.typed = FR.link; FR.link = null; frMeGo(); }   // opened from a friend's link: their code is ready to add, on the Me page
+    else if (view === 'account') setTimeout(frMeShow, 0);
   }
   // after a day is over, its board is final: work out where you finished, and give the badge for a top 10
   async function dsJudge() {
@@ -11732,16 +12061,14 @@ body { font-weight: 700; }
     if (b.dataset.act === 'start') dsStart();
     else if (b.dataset.act === 'go') dsGo();
     else if (b.dataset.act === 'tab') { if (b.dataset.tab === 'friends') frTab(); else { DS.tab = 'all'; DS.seen = new Set(); dsDraw(); } }
-    else if (b.dataset.act === 'addfriend') frAdd($('frCode') && $('frCode').value);
-    else if (b.dataset.act === 'unfriend') frRemove(b.dataset.uid);
-    else if (b.dataset.act === 'sharecode') frShare();
+    else if (b.dataset.act === 'mefriends') { dsShut(); frMeGo(); }
+    else if (b.dataset.act === 'prof') pfOpen(b.dataset.uid);
     else if (b.dataset.act === 'cancel') { dsArm = null; newScramble(); dsDotDraw(); dsDraw(); }
     else if (b.dataset.act === 'connect') { dsShut(); hwConnect(); }
     else if (b.dataset.act === 'signin') { dsShut(); syncSignIn(); }
   });
   $('dsSheet').addEventListener('change', e => { if (e.target.id === 'dsName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; foName(); save(); } });
-  $('dsSheet').addEventListener('focusout', e => { if (e.target.id === 'frCode') FR.typed = e.target.value; if (['dsName', 'frCode'].includes(e.target.id) && DS.later) setTimeout(dsDraw, 0); });
-  $('dsSheet').addEventListener('keydown', e => { if (e.target.id === 'frCode' && e.key === 'Enter') { e.preventDefault(); frAdd(e.target.value); } });
+  $('dsSheet').addEventListener('focusout', e => { if (e.target.id === 'dsName' && DS.later) setTimeout(dsDraw, 0); });
   document.addEventListener('keydown', e => {
     if ($('dsSheet').hidden || DLG[DLG.length - 1]?.el !== $('dsSheet')) return;
     if (e.key === 'Escape') { e.preventDefault(); dsShut(); return; }
@@ -11750,7 +12077,7 @@ body { font-weight: 700; }
     if (state === 'running' || (e.code === 'Space' && !spaceForFocus())) { e.preventDefault(); dsGo(); }
   });
   setTimeout(() => { try { dsDotDraw(); } catch (e) { console.error(e); } }, 0);
-  setTimeout(() => { if (FR.link && !SY.user) { FR.typed = FR.link; dsOpen(); frTab(); } }, 2500);   // a friend's link, not signed in: the sheet asks you to
+  setTimeout(() => { if (FR.link && !SY.user) { FR.typed = FR.link; frMeGo(); } }, 2500);   // a friend's link, not signed in: the Me page asks you to sign in
   setInterval(() => { dsDotDraw(); dsJudge(); }, 600000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { dsDotDraw(); dsJudge(); } });
   async function proLoadPlans() {
