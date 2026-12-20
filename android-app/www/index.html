@@ -2578,8 +2578,7 @@ body { font-weight: 700; }
   /* Me in the bottom bar is your account, so the round account button at the top isn't needed here */
   /* (only the account button: the Bluetooth and Settings buttons share its round look and stay) */
   :root .top > #acctBtn { display: none; }
-  /* the Stats button in the bottom bar opens Solves & stats, so the event row doesn't need its own button */
-  #statBtn { display: none; }
+  /* Stats left the bottom bar for Friends: the event row's own Solves & stats button opens it */
 }
 </style>
 <script>
@@ -12136,7 +12135,7 @@ body { font-weight: 700; }
   const FQ = { inbox: [], at: 0, busy: false, sent: {} };
   const frAll = () => db.friends || [];
   const frIsOk = f => f && f.st !== 'out';
-  const frOnline = p => !!(p && typeof p.on === 'number' && Date.now() - p.on < 150000);
+  const frOnline = p => !!(p && typeof p.on === 'number' && Date.now() - p.on < 300000);
   function frSeen(p) {
     if (!p || typeof p.on !== 'number') return '';
     const m = Math.round((Date.now() - p.on) / 60000);
@@ -12198,9 +12197,10 @@ body { font-weight: 700; }
   // you're on screen: friends see "Online now" (a minute at a time)
   async function frPing() {
     if (!SY.user || !syncHere || document.hidden || !frAll().some(frIsOk)) return;
+    FQ.pinged = Date.now();
     try { const { fs, D } = await fbLoad(); await fs.updateDoc(fs.doc(D, 'profiles', SY.user.uid), { on: Date.now() }); } catch (e) { profSend(true); }
   }
-  setInterval(() => { frPing(); if (view === 'friends' && !document.hidden && SY.user) { frMeLoad(true); if (Date.now() - FQ.at > 25000) frSync(); } }, 60000);
+  setInterval(() => { if (Date.now() - (FQ.pinged || 0) > 110000) frPing(); if (view === 'friends' && !document.hidden && SY.user) { frMeLoad(true); if (Date.now() - FQ.at > 25000) frSync(); } }, 60000);
   setInterval(() => { if (SY.user && !document.hidden && view !== 'friends') frSync(); }, 180000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && SY.user) { frPing(); if (Date.now() - FQ.at > 30000) frSync(); } });
 
@@ -12244,6 +12244,7 @@ body { font-weight: 700; }
   function btInvShow() {
     const el = $('btInv'); frBadge();
     if (!BT.inv || BT.id) { el.hidden = true; return; }
+    if (['running', 'inspecting', 'holding', 'ready'].includes(state)) { el.hidden = true; clearTimeout(BT.invW); BT.invW = setTimeout(btInvShow, 2000); return; }
     const uid = BT.inv.uid, p = FR.prof[uid] || {}, n = frName(uid);
     el.innerHTML = `${avHtml(n, uid, p.color)}<div><b>${esc(n)}</b><span>wants a live battle</span></div><button type="button" class="btn" data-bt="join">Join</button><button type="button" class="text-btn" data-bt="no">Not now</button>`;
     el.hidden = false;
@@ -12285,7 +12286,7 @@ body { font-weight: 700; }
   // the sheet: their cube on top, yours at the bottom
   function btOpen(uid) {
     const S = $('btSheet');
-    Object.assign(BT, { id: btId(uid), uid, r: 0, phase: 'wait', me: {}, them: {}, room: BT.rooms[uid] || null, cnt0: 0, themGo: 0, theirN: null, n: 0, mv: [], counted: {} });
+    Object.assign(BT, { id: btId(uid), uid, r: 0, phase: 'wait', me: {}, them: {}, themRaw: null, room: BT.rooms[uid] || null, cnt0: 0, themGo: 0, theirN: null, n: 0, mv: [], counted: {} });
     const p = FR.prof[uid] || {}, n = frName(uid), meP = FR.mineP || profMine();
     $('btBody').innerHTML = `<div class="bt-side them"><div class="bt-who">${avHtml(n, uid, p.color)}<div><b>${esc(n)}</b><span id="btThemSt"></span></div><span class="bt-clk" id="btThemClk">–</span></div><canvas class="bt-cube" id="btThemCube" width="10" height="10" aria-label="${esc(n)}'s cube"></canvas></div>`
       + '<div class="ds-hero bt-mid"><div class="bt-score" id="btScore"></div><div class="ds-scr bt-scr" id="btScr"></div><p class="ds-note" id="btNote"></p><div class="bt-btns" id="btBtns"></div></div>'
@@ -12305,8 +12306,9 @@ body { font-weight: 700; }
     } catch (e) {}
   }
   function btThem(T) {
+    BT.themRaw = T;
+    if (!BT.r || T.r !== BT.r) return;   // a round not started here yet (or an old battle's): btRound picks it up
     const was = BT.them || {};
-    if (typeof T.r === 'number' && T.r < BT.r) return;   // still on the last round
     BT.them = T;
     if (T.st === 'go' && was.st !== 'go') BT.themGo = performance.now();
     // their cube: play the new turns, or jump to where it is
@@ -12332,14 +12334,16 @@ body { font-weight: 700; }
   function btRound(r) {
     if (state === 'running' || state === 'inspecting') cancel();
     BT.r = r; BT.me = { st: 'in' }; BT.phase = 'scr'; BT.cnt0 = 0; BT.themGo = 0;
-    if (!BT.them || BT.them.r !== r) BT.them = { st: 'in' };
+    BT.them = BT.themRaw && BT.themRaw.r === r ? BT.themRaw : { st: 'in' };
+    if (BT.them.st === 'go') BT.themGo = performance.now();
     scrKeep(); if (EV() !== '333') { db.event = '333'; $('event').value = '333'; fillSessions(); save(); }
     duelArm = { id: BT.id, uid: BT.uid, live: true }; newScramble();
     const scr = Cube.apply(Cube.solved(3), 3, scramble);
     btCubeSet(BT.mine, typeof SM !== 'undefined' && SM.conn ? SM.cur : scr);
-    if (BT.theirN == null) btCubeSet(BT.opp, scr);
+    if (BT.them.f && BT.them.f.length === 54) { btCubeSet(BT.opp, SmartCore.fromFacelets(BT.them.f)); BT.theirN = BT.them.n | 0; }
+    else if (BT.theirN == null) btCubeSet(BT.opp, scr);
     btPut({ st: 'in', ms: 0, pen: '', ...btCubeOf() }, true);
-    btDraw();
+    btCheck(); btDraw();
   }
   function btReady(on) {
     if (BT.phase !== 'scr') return;
@@ -12481,9 +12485,9 @@ body { font-weight: 700; }
     const a = b.dataset.bt;
     if (a === 'go') btGo();
     else if (a === 'leave') btLeave();
-    else if (a === 'close') btShut();
+    else if (a === 'close') { if (BT.phase === 'left') btLeave(); else btShut(); }
   });
-  $('btClose').addEventListener('click', () => { if (BT.id && ['wait', 'scr', 'count', 'insp', 'run', 'done'].includes(BT.phase)) btLeave(); else btShut(); });
+  $('btClose').addEventListener('click', () => { if (BT.id && ['wait', 'scr', 'count', 'insp', 'run', 'done', 'left'].includes(BT.phase)) btLeave(); else btShut(); });
   document.addEventListener('keydown', e => {
     if ($('btSheet').hidden || DLG[DLG.length - 1]?.el !== $('btSheet')) return;
     if (e.key === 'Escape') { e.preventDefault(); $('btClose').click(); return; }
@@ -12655,6 +12659,11 @@ body { font-weight: 700; }
     if (u && FR.link) { FR.typed = FR.link; FR.link = null; frMeGo(); }   // opened from a friend's link: their code is ready to add, on the Friends tab
     else if (view === 'friends') setTimeout(frMeShow, 0);
     if (u) setTimeout(() => { frSync(); frPing(); }, 1500);
+    else if (typeof BT !== 'undefined') {
+      if (BT.id) btShut();
+      for (const k of Object.keys(BT.watch)) { try { BT.watch[k](); } catch (e) {} delete BT.watch[k]; }
+      FQ.inbox = []; BT.inv = null; btInvShow();
+    }
   }
   // after a day is over, its board is final: work out where you finished, and give the badge for a top 10
   async function dsJudge() {
