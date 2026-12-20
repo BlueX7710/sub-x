@@ -284,14 +284,43 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .in-sec h3 { margin: 0 0 8px; font-size: 15px; }
 .in-none { margin: 0; color: var(--muted); }
 .in-body .fr-add { margin-top: 0; }
-.bt-inv { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 60; width: min(440px, calc(100% - 24px)); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 16px 40px rgb(0 0 0 / .3), inset 0 0 0 2px var(--accent); animation: setUp .24s cubic-bezier(.2, .8, .2, 1); }
+.bt-inv { touch-action: none; position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 60; width: min(440px, calc(100% - 24px)); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 16px 40px rgb(0 0 0 / .3), inset 0 0 0 2px var(--accent); animation: setUp .24s cubic-bezier(.2, .8, .2, 1); }
 .bt-inv[hidden] { display: none; }
 .bt-inv > div { flex: 1; min-width: 0; }
 .bt-inv b { display: block; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bt-inv span { font-size: 13px; color: var(--muted); }
 .bt-inv .btn { min-height: 38px; padding: 0 16px; }
-.bt-sheet { width: min(520px, 100%); max-height: min(96vh, 920px); }
-.bt-body { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+/* the battle fills the screen; pulled down (or the arrow) it shrinks to a bar at the bottom, and pulled up it comes back */
+#btSheet { padding: 0; align-items: stretch; justify-content: center; }
+#btSheet .bt-sheet { width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; padding-bottom: env(safe-area-inset-bottom, 0px); transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+#btSheet .set-head { touch-action: none; cursor: grab; padding-top: max(10px, env(safe-area-inset-top, 0px)); }
+.bt-grip { display: flex; justify-content: center; padding: 6px 0 0; touch-action: none; cursor: grab; }
+.bt-grip i { width: 44px; height: 5px; border-radius: 999px; background: var(--line); }
+.bt-hd-btns { display: flex; gap: 6px; }
+.bt-body { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding-top: 4px; flex: 1; width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box; }
+.bt-mini { display: none; }
+#btSheet.bt-min { inset: auto 0 var(--btb, 0px) 0; background: none; padding: 0; animation: none; pointer-events: none; }
+#btSheet.bt-min .bt-sheet { height: auto; max-width: 560px; margin: 0 auto; border-radius: 20px 20px 0 0; padding-bottom: 0; pointer-events: auto; animation: none; box-shadow: 0 -8px 30px rgb(0 0 0 / .3), inset 0 0 0 2px var(--accent); }
+#btSheet.bt-min :is(.set-head, .bt-body, .bt-grip) { display: none; }
+#btSheet.bt-min .bt-mini { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; touch-action: none; cursor: grab; }
+.bt-mini b { flex: 1; min-width: 0; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-mini .bt-mclk { font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+.bt-mini .bt-mclk span { color: var(--muted); }
+.bt-mini svg { flex: none; color: var(--muted); }
+.bt-mini::before { content: ""; position: absolute; left: 50%; top: 5px; width: 36px; height: 4px; margin-left: -18px; border-radius: 999px; background: var(--line); }
+#btSheet.bt-min .bt-sheet { position: relative; }
+/* the scramble blurs once your cube is scrambled */
+.bt-scr { position: relative; transition: filter .25s ease, opacity .25s ease; }
+.bt-scr.blur .bt-scr-t { filter: blur(7px); opacity: .55; user-select: none; }
+.bt-scr-t { display: block; transition: filter .25s ease, opacity .25s ease; }
+.bt-scr-ok { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 4px 12px; border-radius: 999px; background: rgb(0 0 0 / .35); color: #fff; font-size: 14px; white-space: nowrap; }
+/* the round in numbers, yours next to theirs */
+.bt-stats { width: 100%; margin: 10px 0 4px; border-collapse: collapse; color: #fff; font-size: 14px; }
+.bt-stats th, .bt-stats td { padding: 4px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.bt-stats th { font-size: 12px; opacity: .75; font-weight: 900; }
+.bt-stats td:first-child, .bt-stats th:first-child { text-align: left; opacity: .8; font-weight: 700; }
+.bt-stats td.win { font-weight: 900; color: #FFE27A; }
+.bt-stats tr + tr td { border-top: 1px solid rgb(255 255 255 / .14); }
 .bt-side { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 20px; background: var(--sunk); }
 .bt-who { align-self: stretch; display: flex; align-items: center; gap: 10px; }
 .bt-who > div { flex: 1; min-width: 0; }
@@ -299,7 +328,7 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .bt-who span { font-size: 13px; color: var(--muted); }
 .bt-who .av { width: 36px; height: 36px; border-radius: 12px; font-size: 16px; }
 .bt-who .bt-clk { color: var(--ink); font-family: var(--font-mono); font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 4.2ch; text-align: right; }
-.bt-cube { width: min(140px, 26vh); aspect-ratio: 1; }
+.bt-cube { width: min(56vw, 27vh, 280px); aspect-ratio: 1; touch-action: none; }
 .bt-mid { margin: 0; text-align: center; padding: 14px 16px; }
 .bt-mid .ds-scr { margin: 4px 0 6px; font-size: 17px; }
 .bt-mid .ds-note { margin: 0 0 10px; }
@@ -309,7 +338,9 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .bt-score span { opacity: .6; }
 .bt-score[hidden] { display: none; }
 .ds-go.on { background: rgb(255 255 255 / .25); color: #fff; box-shadow: none; }
-@media (max-height: 700px) { .bt-cube { width: min(120px, 26vh); } .bt-who .bt-clk { font-size: 24px; } }
+#btSheet.bt-done .bt-cube { width: min(30vw, 11vh, 130px); }   /* the round's numbers need the room */
+.bt-done .bt-stats { font-size: 13px; }
+@media (max-height: 700px) { .bt-cube { width: min(50vw, 24vh); } .bt-who .bt-clk { font-size: 24px; } }
 @media (max-width: 380px) {   /* small phones: the five buttons fit, and the Daily button stays in the middle */
   :root .top > .tabs > :is(a, .tab-x) { padding: 2px 1px; }
   :root .top > .tabs > :is(a, .tab-x) svg { width: 50px; padding: 5px 13px; }
@@ -3035,8 +3066,10 @@ body { font-weight: 700; }
 </div>
 <div class="bt-inv" id="btInv" hidden role="alert"></div>
 <div class="set-overlay" id="btSheet" hidden role="dialog" aria-modal="true" aria-labelledby="btTitle">
-  <div class="set-sheet ds-sheet bt-sheet">
-    <div class="set-head ds-head"><div><span class="ds-kicker">Live battle</span><h2 id="btTitle">Battle</h2></div><button type="button" class="set-x" id="btClose" aria-label="Leave the battle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+  <div class="set-sheet ds-sheet bt-sheet" id="btPanel">
+    <button type="button" class="bt-mini" id="btMini" aria-label="Open the battle"><b id="btMiniT">Battle</b><span class="bt-mclk" id="btMiniClk"></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+    <div class="bt-grip" aria-hidden="true"><i></i></div>
+    <div class="set-head ds-head"><div><span class="ds-kicker">Live battle</span><h2 id="btTitle">Battle</h2></div><div class="bt-hd-btns"><button type="button" class="set-x" id="btMinBtn" aria-label="Make the battle small"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><button type="button" class="set-x" id="btClose" aria-label="Leave the battle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></div>
     <div class="set-body ds-body bt-body" id="btBody"></div>
   </div>
 </div>
@@ -4923,9 +4956,9 @@ body { font-weight: 700; }
       $('net').hidden = false; drawNet(scramble, 3, PAL_LL);
     } else if (duelArm) {   // a duel with a friend: one scramble for the two of you today, one try (the friends block below)
       scramble = duelArm.live ? btScramble() : duelScramble(duelArm.id);
-      $('scrLabel').innerHTML = `<strong>Duel · one try</strong><button class="mini-btn" id="duCancel" type="button">Not now</button>`;
+      $('scrLabel').innerHTML = duelArm.live ? `<strong>Live battle · you vs ${esc(frName(duelArm.uid))}</strong><button class="mini-btn" id="btBack" type="button">Open the battle</button>` : `<strong>Duel · one try</strong><button class="mini-btn" id="duCancel" type="button">Not now</button>`;
       $('drillNote').hidden = false;
-      $('drillNote').textContent = 'You and your friend get this same scramble today, one try each. The lower time wins.';
+      $('drillNote').textContent = duelArm.live ? 'Your battle is in the bar at the bottom: your smart cube plays it from here too.' : 'You and your friend get this same scramble today, one try each. The lower time wins.';
       $('scrCard').classList.add('drill');
       drawNetFor(scramble);
     } else if (dsArm) {   // the Daily solve: everyone's scramble for the day, one try (the Daily solve block below)
@@ -5804,6 +5837,7 @@ body { font-weight: 700; }
   // while the timer runs, a touch or click anywhere stops it
   document.addEventListener('pointerdown', e => {
     if (state !== 'running' || view !== 'timer' || (typeof RACE !== 'undefined' && RACE.open)) return;
+    if (duelArm && duelArm.live) return;   // a live battle: the smart cube stops the clock (or the battle's own Stop), so the battle bar can be dragged mid-solve
     if (e.target.closest && e.target.closest('.live3d')) return;
     if (e.isPrimary) fingers.clear();
     fingers.add(e.pointerId); stopTouch = true; e.preventDefault(); e.stopPropagation(); press();
@@ -5890,6 +5924,7 @@ body { font-weight: 700; }
     else if (b.id === 'exitDrill') { drill = null; newScramble(); setState('idle'); showTime('0.00'); }
     else if (b.id === 'dsCancel') { dsArm = null; newScramble(); }
     else if (b.id === 'duCancel') { duelArm = null; newScramble(); }
+    else if (b.id === 'btBack') btMin(false);
     else if (b.dataset.tr) { if (!(e.detail && b.closest('.tr-clock[data-trbox], .bf-cover') && performance.now() - (TR.downAt || 0) < 1500)) trNext(); }   // a press on the clock box (or the blind cover that replaced it under your finger) already did it
     else if (b.dataset.f2lt) f2ltAction(b.dataset.f2lt);
     else if (b.dataset.bf) bfAction(b.dataset.bf);
@@ -9896,7 +9931,8 @@ body { font-weight: 700; }
   const l3Colors = () => db.l3.scheme === 'custom' ? db.l3.custom : L3_SCHEMES[db.l3.scheme] || L3_SCHEMES.standard;
   const l3Body = () => db.l3.body === 'white' ? '#E9ECF1' : db.l3.body === 'black' ? '#16181C' : null;   // null: stickerless
   const L3 = { st: null, q: [], anim: null, raf: 0, yaw: -0.62, pitch: 0.5, drag: null };
-  const live3dOn = () => !!SM.conn && db.l3.on;
+  const BTFULL = { on: false };   // a full-screen battle covers the Timer: its 3D cube needn't draw
+  const live3dOn = () => !!SM.conn && db.l3.on && !BTFULL.on;
   function live3dShow() {
     const cv = $('live3d'), on = live3dOn();
     if (on && cv.hidden) { cv.hidden = false; live3dSync(); } else if (!on) cv.hidden = true;
@@ -9924,7 +9960,7 @@ body { font-weight: 700; }
   }
   // draws a cube state on a canvas in the chosen colors; `turning` is a layer part-way through a turn
   function drawCube3D(cv, st, turning, viewAt) {
-    const d = window.devicePixelRatio || 1, w = Math.round((cv.clientWidth || cv.width) * d);
+    const d = window.devicePixelRatio || 1, w = Math.round((viewAt && viewAt.cw != null ? viewAt.cw : (cv.clientWidth || cv.width)) * d);
     if (!w) return;
     if (cv.width !== w) cv.width = cv.height = w;
     if (db.l3.hold === 'down') {   // z2: x and y change sign, and turns about x and y go the other way
@@ -12243,7 +12279,7 @@ body { font-weight: 700; }
     else if (act === 'sharecode') frShare();
     else if (act === 'inadd') { const v = $('inCode') ? $('inCode').value : ''; IN.typed = v; document.activeElement && document.activeElement.blur && document.activeElement.blur(); frAdd(v).then(() => { IN.typed = FR.typed || ''; inDraw(); }); }
     else if (act === 'inall') { inShut(); frMeGo(); }
-    else if (act === 'injoin' || act === 'inno') { const j = $('btInv').querySelector(act === 'injoin' ? '[data-bt="join"]' : '[data-bt="no"]'); inShut(); if (j) j.click(); }
+    else if (act === 'injoin' || act === 'inno') { inShut(); btInvAct(act === 'injoin'); }
   });
   $('inSheet').addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); inShut(); return; }
@@ -12300,19 +12336,56 @@ body { font-weight: 700; }
   }
   function btInvShow() {
     const el = $('btInv'); frBadge();
-    if (!BT.inv || BT.id) { el.hidden = true; return; }
+    if (!BT.inv || BT.id || BT.invHid === BT.inv.at) { el.hidden = true; return; }
     if (['running', 'inspecting', 'holding', 'ready'].includes(state)) { el.hidden = true; clearTimeout(BT.invW); BT.invW = setTimeout(btInvShow, 2000); return; }
     const uid = BT.inv.uid, p = FR.prof[uid] || {}, n = frName(uid);
-    el.innerHTML = `${avHtml(n, uid, p.color)}<div><b>${esc(n)}</b><span>wants a live battle</span></div><button type="button" class="btn" data-bt="join">Join</button><button type="button" class="text-btn" data-bt="no">Not now</button>`;
+    el.innerHTML = `${avHtml(n, uid, p.color)}<div><b>${esc(n)}</b><span>wants a live battle · swipe to hide</span></div><button type="button" class="btn" data-bt="join">Join</button><button type="button" class="text-btn" data-bt="no">Not now</button>`;
     el.hidden = false;
     clearTimeout(BT.invT); BT.invT = setTimeout(() => { if (BT.inv && Date.now() - BT.inv.at > 110000) { BT.inv = null; btInvShow(); } }, 120000);
   }
-  $('btInv').addEventListener('click', async e => {
-    const b = e.target.closest('[data-bt]'); if (!b || !BT.inv) return;
+  async function btInvAct(join) {   // Join or Not now, from the card or the Inbox
+    if (!BT.inv) return;
+    if (join && !btNeedCube('Join')) return;   // the invite stays while you connect
     const { uid } = BT.inv; BT.inv = null; btInvShow();
-    if (b.dataset.bt === 'no') { try { const L = await fsLive(); await L.F.setDoc(L.F.doc(L.D, 'battles', btId(uid)), { st: 'end', at: Date.now() }, { merge: true }); } catch (err) {} return; }
+    if (!join) { try { const L = await fsLive(); await L.F.setDoc(L.F.doc(L.D, 'battles', btId(uid)), { st: 'end', at: Date.now() }, { merge: true }); } catch (err) {} return; }
     btJoin(uid);
+  }
+  $('btInv').addEventListener('click', e => {
+    const b = e.target.closest('[data-bt]'); if (!b || !BT.inv || BT.swiped) return;
+    btInvAct(b.dataset.bt === 'join');
   });
+  (() => {   // swipe the card sideways or up to put it away: the invite waits in the Inbox until it runs out
+    const el = $('btInv'); let d = null;
+    const back = () => { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; };
+    el.addEventListener('pointerdown', e => { if (e.button) return; d = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false }; BT.swiped = false; });
+    el.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x, dy = Math.min(0, e.clientY - d.y);
+      if (!d.moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+      if (!d.moved) { d.moved = true; try { el.setPointerCapture(e.pointerId); } catch (err) {} }
+      el.style.transition = 'none'; el.style.transform = `translate(calc(-50% + ${dx}px), ${dy}px)`; el.style.opacity = String(Math.max(.15, 1 - (Math.abs(dx) + Math.abs(dy)) / 280));
+    });
+    const end = e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y, moved = d.moved; d = null;
+      if (!moved) { back(); return; }
+      BT.swiped = true; setTimeout(() => { BT.swiped = false; }, 0);   // the drag isn't also a tap on Join
+      if (Math.abs(dx) > 70 || dy < -40) {
+        el.style.transition = 'transform .18s ease-in, opacity .18s ease-in';
+        el.style.transform = `translate(calc(-50% + ${Math.abs(dx) > 70 ? Math.sign(dx) * 110 : 0}vw), ${dy < -40 && Math.abs(dx) <= 70 ? -160 : 0}px)`; el.style.opacity = '0';
+        setTimeout(() => { BT.invHid = BT.inv && BT.inv.at; back(); btInvShow(); toast('Put away. Join it from your Inbox (the box at the top) for the next 2 minutes.'); }, 190);
+      } else back();
+    };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', e => { d = null; back(); });
+  })();
+  // battles are smart cube against smart cube: no cube, no battle (it asks to connect one)
+  function btNeedCube(what) {
+    if (typeof SM !== 'undefined' && SM.conn) return true;
+    if ($('hwBtn').hidden) { toast("Battles need a smart cube, and this browser can't connect one. Use Chrome on Android or on a computer."); return false; }
+    toast(`Battles need a smart cube. Connect yours, then tap ${what || 'Battle'} again.`);
+    try { hwConnect(); } catch (e) {}   // straight from the tap: Bluetooth needs the tap itself
+    return false;
+  }
   function btCan() {
     if (drill || compOn()) { toast('End the drill or comp sim round first, then battle.'); return false; }
     if (state === 'running' || dsArm || duelArm) { toast('Finish the solve you are doing first.'); return false; }
@@ -12321,7 +12394,7 @@ body { font-weight: 700; }
     return true;
   }
   async function btInvite(uid) {
-    if (!SY.user || !btCan()) return;
+    if (!SY.user || !btNeedCube() || !btCan()) return;
     btOpen(uid); BT.phase = 'wait'; btDraw();
     try {
       const L = await fsLive(), R = BT.rooms[uid];
@@ -12348,7 +12421,9 @@ body { font-weight: 700; }
     $('btBody').innerHTML = `<div class="bt-side them"><div class="bt-who">${avHtml(n, uid, p.color)}<div><b>${esc(n)}</b><span id="btThemSt"></span></div><span class="bt-clk" id="btThemClk">–</span></div><canvas class="bt-cube" id="btThemCube" width="10" height="10" aria-label="${esc(n)}'s cube"></canvas></div>`
       + '<div class="ds-hero bt-mid"><div class="bt-score" id="btScore"></div><div class="ds-scr bt-scr" id="btScr"></div><p class="ds-note" id="btNote"></p><div class="bt-btns" id="btBtns"></div></div>'
       + `<div class="bt-side me"><canvas class="bt-cube" id="btMeCube" width="10" height="10" aria-label="Your cube"></canvas><div class="bt-who">${avHtml(meP.name, SY.user.uid, meP.color)}<div><b>You</b><span id="btMeSt"></span></div><span class="bt-clk" id="btMeClk">–</span></div></div>`;
-    BT.opp = btCubeAnim($('btThemCube')); BT.mine = btCubeAnim($('btMeCube'));
+    for (const A of [BT.opp, BT.mine]) if (A && A.ro) A.ro.disconnect();
+    BT.opp = btCubeAnim($('btThemCube')); BT.mine = btCubeAnim($('btMeCube')); BT.lastSm = null;
+    S.classList.remove('bt-min'); BTFULL.on = true; try { hwPopClose(); } catch (e) {}   // the Smart cube card would sit on top
     if (S.hidden) { S.hidden = false; dlgOpen(S, $('btClose')); }
     if (!BT.unsubP) btListenP();
     btInvShow(); btTick();
@@ -12378,13 +12453,13 @@ body { font-weight: 700; }
     if (T.st === 'out') { BT.phase = 'left'; btDisarm(); }
     btCheck(); btDraw();
   }
-  function btPut(o, now) {   // your round, for them to see; cube updates at most every 300 ms
+  function btPut(o, now) {   // your round, for them to see; cube updates at most every 150 ms
     BT.putQ = { ...(BT.putQ || {}), ...o };
     const go = async () => {
       BT.putT = 0; const q = BT.putQ; BT.putQ = null; if (!q || !BT.id || !SY.user) return;
       try { const L = await fsLive(); await L.F.setDoc(L.F.doc(L.D, 'battles', BT.id, 'p', SY.user.uid), { ...q, r: BT.r, name: foName().slice(0, 20) || 'Cuber', at: Date.now() }, { merge: true }); } catch (e) {}
     };
-    if (now) { clearTimeout(BT.putT); go(); } else if (!BT.putT) BT.putT = setTimeout(go, 300);
+    if (now) { clearTimeout(BT.putT); go(); } else if (!BT.putT) BT.putT = setTimeout(go, 150);
   }
   function btCubeOf() { return typeof SM !== 'undefined' && SM.conn ? { f: SmartCore.toFacelets(SM.cur), n: BT.n, mv: BT.mv.slice(-30).join(' ') } : {}; }
   // a new round: everyone's scramble, then Ready, a 3-2-1 and 15 seconds of inspection together
@@ -12399,7 +12474,7 @@ body { font-weight: 700; }
     btCubeSet(BT.mine, typeof SM !== 'undefined' && SM.conn ? SM.cur : scr);
     if (BT.them.f && BT.them.f.length === 54) { btCubeSet(BT.opp, SmartCore.fromFacelets(BT.them.f)); BT.theirN = BT.them.n | 0; }
     else if (BT.theirN == null) btCubeSet(BT.opp, scr);
-    btPut({ st: 'in', ms: 0, pen: '', ...btCubeOf() }, true);
+    btPut({ st: 'in', ms: 0, pen: '', ...btCubeOf() }, true); btSx('');
     btCheck(); btDraw();
   }
   function btReady(on) {
@@ -12416,10 +12491,37 @@ body { font-weight: 700; }
     }
   }
   function btStarted() { BT.phase = 'run'; BT.me.st = 'go'; btPut({ st: 'go' }, true); btDraw(); }
+  // a round's numbers, sent with your time: "cross,F2L,OLL,last turn,turns" (ms after the first turn; -1 without CFOP steps)
+  function btStatOf(solve) {
+    const toks = String(solve.mv || '').split(' ').filter(Boolean); if (!toks.length) return '';
+    const sp = solve.splits, mt = solve.mt || [], last = sp ? sp.total : mt.length ? mt[mt.length - 1] : 0;
+    return (sp && sp.pairs && sp.pairs.length === 4 ? [sp.cross, sp.pairs[3], sp.oll, last] : [-1, -1, -1, last]).map(x => Math.round(x || 0)).concat(toks.length).join(',');
+  }
+  function btStatRead(x) {
+    const v = String(x || '').split(',').map(Number); if (v.length !== 5 || v.some(n => !isFinite(n))) return null;
+    const [c, f, o, t, n] = v;
+    return { n, tps: t > 0 ? n / (t / 1000) : 0, steps: c >= 0 && f >= c && o >= f && t >= o ? [c, f - c, o - f, t - o] : null };
+  }
+  function btStatsHtml(n) {
+    const A = btStatRead(BT.me.sx), tDone = BT.them.st === 'done' && BT.them.r === BT.r, B = tDone ? btStatRead(BT.them.sx) : null;
+    if (!A && !B) return '';
+    const rows = [['Time', BT.me.ms, tDone ? BT.them.ms : null, x => x >= DS_DNF ? 'DNF' : fmt(x), 1], ['Turns', A && A.n, B && B.n, x => String(x), 1], ['TPS', A && A.tps, B && B.tps, x => x.toFixed(2), -1]];
+    ['Cross', 'F2L', 'OLL', 'PLL'].forEach((nm, i) => rows.push([nm, A && A.steps && A.steps[i], B && B.steps && B.steps[i], x => fmt(x), 1]));
+    const body = rows.filter(r => r[1] != null || r[2] != null).map(([nm, a, b, f, lo]) => {
+      const both = a != null && b != null, aw = both && (lo > 0 ? a < b : a > b), bw = both && (lo > 0 ? b < a : b > a);
+      return `<tr><td>${nm}</td><td${aw ? ' class="win"' : ''}>${a != null ? esc(f(a)) : '–'}</td><td${bw ? ' class="win"' : ''}>${b != null ? esc(f(b)) : tDone ? '–' : '…'}</td></tr>`;
+    }).join('');
+    return `<table class="bt-stats" aria-label="This round"><tr><th></th><th>You</th><th>${esc(n)}</th></tr>${body}</table>`;
+  }
+  // the numbers go in a write of their own, so a database whose rules don't take them yet still gets your time
+  async function btSx(v) {
+    if (!BT.id || !SY.user) return;
+    try { const L = await fsLive(); await L.F.setDoc(L.F.doc(L.D, 'battles', BT.id, 'p', SY.user.uid), { sx: v, r: BT.r, at: Date.now() }, { merge: true }); } catch (e) {}
+  }
   function btSolved(solve) {   // from stop: your time for this round
     const ms = eff(solve);
-    BT.me = { st: 'done', ms: ms === Infinity ? DS_DNF : Math.round(ms) }; BT.phase = 'done';
-    btPut({ st: 'done', ms: BT.me.ms, pen: solve.pen || '', ...btCubeOf() }, true);
+    BT.me = { st: 'done', ms: ms === Infinity ? DS_DNF : Math.round(ms), sx: btStatOf(solve) }; BT.phase = 'done';
+    btPut({ st: 'done', ms: BT.me.ms, pen: solve.pen || '', ...btCubeOf() }, true); btSx(BT.me.sx);
     if (!(typeof SM !== 'undefined' && SM.conn)) btCubeSet(BT.mine, Cube.solved(3));
     btCheck(); btDraw();
   }
@@ -12468,7 +12570,9 @@ body { font-weight: 700; }
     const S = $('btSheet'); btDisarm();
     if (BT.unsubP) { try { BT.unsubP(); } catch (e) {} BT.unsubP = null; }
     BT.id = null; BT.uid = null; BT.phase = ''; BT.pend = null; cancelAnimationFrame(BT.raf); BT.raf = 0;
+    for (const A of [BT.opp, BT.mine]) if (A && A.ro) A.ro.disconnect();
     if (!S.hidden) { S.hidden = true; dlgClose(S); }
+    S.classList.remove('bt-min'); BTFULL.on = false; if (typeof live3dKick === 'function') live3dKick();
     btInvShow(); frMeDraw();
   }
   function btClk(who) {
@@ -12482,29 +12586,37 @@ body { font-weight: 700; }
   function btTick() {
     BT.raf = 0; if (!BT.id) return;
     if (BT.phase === 'count' && performance.now() - BT.cnt0 >= 3000) { BT.phase = 'insp'; inspGo(); btDraw(); }
-    const a = $('btThemClk'), b = $('btMeClk');
-    if (a) a.textContent = btClk('them'); if (b) b.textContent = btClk('me');
+    const th = btClk('them'), me = btClk('me'), put = (id, v) => { const el = $(id); if (el && el.textContent !== v) el.textContent = v; };
+    put('btThemClk', th); put('btMeClk', me);
+    if ($('btSheet').classList.contains('bt-min')) { const m = $('btMiniClk'), h = `${esc(me)} <span>·</span> ${esc(th)}`; if (m && m.innerHTML !== h) m.innerHTML = h; }
+    const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
+    if (sm !== BT.lastSm) { BT.lastSm = sm; btDraw(); }   // the cube connected or dropped: the sheet says what to do
     BT.raf = requestAnimationFrame(btTick);
   }
   const BT_ST = { in: 'Scrambling…', ready: 'Ready', go: 'Solving', done: 'Done', out: 'Left' };
   function btDraw() {
     if (!BT.id || !$('btBody')) return;
     const n = frName(BT.uid), sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T, me = BT.me, th = BT.them, rec = (db.bt || {})[BT.uid] || { w: 0, l: 0 };
-    $('btTitle').textContent = `You vs ${n}`;
+    $('btTitle').textContent = `You vs ${n}`; $('btMiniT').textContent = `You vs ${n}`;
     $('btThemSt').textContent = BT.phase === 'wait' ? 'Waiting for them to join…' : BT_ST[th.st] || '';
     $('btMeSt').textContent = BT_ST[me.st] || '';
     $('btScore').innerHTML = `<b>${rec.w}</b><span>–</span><b>${rec.l}</b>`;
     $('btScore').hidden = BT.phase === 'wait' || BT.phase === 'no' || BT.phase === 'err';
     const scrOn = ['scr', 'count', 'insp'].includes(BT.phase);
-    $('btScr').hidden = !scrOn; if (scrOn) $('btScr').textContent = scramble;
+    $('btScr').hidden = !scrOn;
+    if (scrOn) {
+      const blur = BT.phase !== 'scr' || (sm && SM.T.done);
+      $('btScr').classList.toggle('blur', blur);
+      $('btScr').innerHTML = `<span class="bt-scr-t">${sm ? $('scramble').innerHTML : esc(scramble)}</span>${blur ? '<span class="bt-scr-ok">Scrambled ✓</span>' : ''}`;
+    }
     let note = '', btns = '';
     if (BT.phase === 'wait') { note = `Waiting for ${n} to join. They see your invite while Sub-X is open.`; btns = '<button type="button" class="ds-back" data-bt="leave">Cancel</button>'; }
     else if (BT.phase === 'no') { note = `${n} isn't joining this time.`; btns = '<button type="button" class="ds-go" data-bt="close">Close</button>'; }
     else if (BT.phase === 'err') { note = "Couldn't reach the battle. Check your connection."; btns = '<button type="button" class="ds-go" data-bt="close">Close</button>'; }
     else if (BT.phase === 'left') { note = `${n} left the battle.`; btns = '<button type="button" class="ds-go" data-bt="close">Close</button>'; }
     else if (BT.phase === 'scr') {
-      note = sm ? (SM.T.done ? (th.st === 'ready' ? 'Both ready…' : `Scrambled. Waiting for ${n}.`) : $('smartNote').textContent || 'Scramble your smart cube to match.') : me.st === 'ready' ? `Ready. Waiting for ${n}.` : 'Scramble your cube, then press Ready.';
-      btns = sm ? '' : `<button type="button" class="ds-go${me.st === 'ready' ? ' on' : ''}" data-bt="go">${me.st === 'ready' ? 'Not ready' : 'Ready'}</button>`;
+      note = sm ? (SM.T.done ? (th.st === 'ready' ? 'Both ready…' : `Scrambled. Waiting for ${n}.`) : $('smartNote').textContent || 'Scramble your smart cube to match.') : 'Battles need your smart cube. Connect it to scramble.';
+      btns = sm ? '' : '<button type="button" class="ds-go" data-bt="conn">Connect my smart cube</button>';
     }
     else if (BT.phase === 'count') note = 'Get ready…';
     else if (BT.phase === 'insp') { note = sm ? 'Inspect: your first turn starts your clock.' : 'Inspect, then press Start.'; btns = sm ? '' : '<button type="button" class="ds-go" data-bt="go">Start</button>'; }
@@ -12513,20 +12625,25 @@ body { font-weight: 700; }
       if (th.st !== 'done' || th.r !== BT.r) note = th.st === 'out' ? `${n} left.` : `Done. Waiting for ${n}…`;
       else { const a = me.ms, b = th.ms; note = a < b ? `You win by ${pfGap(Math.min(b, 6e5) - a)}!` : b < a ? `${n} wins by ${pfGap(Math.min(a, 6e5) - b)}.` : 'A tie!'; btns = '<button type="button" class="ds-go" data-bt="go">Rematch</button>'; }
     }
-    $('btNote').textContent = note; $('btBtns').innerHTML = btns;
+    $('btNote').textContent = note; $('btBtns').innerHTML = (BT.phase === 'done' ? btStatsHtml(n) : '') + btns;
     $('btSheet').classList.toggle('bt-won', BT.phase === 'done' && th.st === 'done' && me.ms < th.ms);
+    $('btSheet').classList.toggle('bt-done', BT.phase === 'done' && !!$('btBtns').querySelector('.bt-stats'));
   }
   // a small 3D cube that plays turns as they come (yours, or theirs from the battle)
-  function btCubeAnim(cv) { return { cv, st: Cube.solved(3), q: [], anim: null, raf: 0, yaw: -0.62, pitch: 0.5 }; }
+  function btCubeAnim(cv) {
+    const A = { cv, st: Cube.solved(3), q: [], anim: null, raf: 0, yaw: -0.62, pitch: 0.5, cw: null };
+    if (typeof ResizeObserver === 'function') { A.ro = new ResizeObserver(() => { A.cw = cv.clientWidth; btCubeKick(A); }); A.ro.observe(cv); }
+    return A;
+  }
   function btCubeSet(A, st) { if (!A) return; A.st = SmartCore.clone(st); A.q = []; A.anim = null; btCubeKick(A); }
   function btCubeMove(A, m) { if (!A) return; A.q.push(m); btCubeKick(A); }
   function btCubeKick(A) { if (!A.raf) A.raf = requestAnimationFrame(t => btCubeTick(A, t)); }
   function btCubeTick(A, now) {
     A.raf = 0; if (!A.cv.isConnected) return;
     if (!A.anim && A.q.length) {
-      while (A.q.length > 2) Cube.apply(A.st, 3, A.q.shift());
-      const m = A.q.shift(), mv = Cube.parse(m, 3);
-      if (mv) A.anim = { m, mv, t0: now, dur: calm() ? 1 : mv.times === 2 ? 170 : 110 };
+      while (A.q.length > 8) Cube.apply(A.st, 3, A.q.shift());
+      const m = A.q.shift(), mv = Cube.parse(m, 3), k = A.q.length;
+      if (mv) A.anim = { m, mv, t0: now, dur: calm() ? 1 : Math.max(35, (mv.times === 2 ? 150 : 100) / (1 + k)) };
     }
     let turning = null;
     if (A.anim) {
@@ -12541,9 +12658,49 @@ body { font-weight: 700; }
     const b = e.target.closest('[data-bt]'); if (!b) return;
     const a = b.dataset.bt;
     if (a === 'go') btGo();
+    else if (a === 'conn') { if (btNeedCube('Connect')) btDraw(); }
     else if (a === 'leave') btLeave();
     else if (a === 'close') { if (BT.phase === 'left') btLeave(); else btShut(); }
   });
+  function btMin(on) {
+    const S = $('btSheet'); if (S.hidden || S.classList.contains('bt-min') === on) return;
+    S.classList.toggle('bt-min', on); BTFULL.on = !on;
+    if (on) {
+      const nav = document.querySelector('.top > .tabs'), r = nav && phoneLayout() ? nav.getBoundingClientRect() : null;
+      S.style.setProperty('--btb', r && r.top > innerHeight / 2 ? Math.max(0, Math.round(innerHeight - r.top) + 14) + 'px' : '0px');   // above the phone's bottom bar and its raised Daily button
+      dlgClose(S); if (typeof live3dKick === 'function') live3dKick();
+    } else dlgOpen(S, $('btMinBtn'));
+    BT.lastSm = null; btDraw();
+  }
+  $('btMinBtn').addEventListener('click', () => btMin(true));
+  $('btMini').addEventListener('click', e => { if (e.detail === 0) btMin(false); });   // the keyboard; a tap is the drag code below
+  (() => {
+    const S = $('btSheet'), P = $('btPanel'); let d = null;
+    P.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      const min = S.classList.contains('bt-min');
+      if (!min && (e.target.closest('button') || !e.target.closest('.set-head, .bt-grip'))) return;
+      d = { y: e.clientY, min, moved: false, id: e.pointerId }; try { P.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    P.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dy = e.clientY - d.y; if (Math.abs(dy) > 6) d.moved = true; if (!d.moved) return;
+      P.style.transition = 'none'; P.style.transform = `translateY(${d.min ? Math.min(0, dy) : Math.max(0, dy)}px)`;
+    });
+    const end = e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dy = e.clientY - d.y, w = d; d = null; P.style.transition = ''; P.style.transform = '';
+      if (!w.min && w.moved && dy > 90) btMin(true);
+      else if (w.min && (!w.moved || dy < -30)) btMin(false);
+    };
+    P.addEventListener('pointerup', end); P.addEventListener('pointercancel', () => { d = null; P.style.transition = ''; P.style.transform = ''; });
+  })();
+  // while the battle is small, a tap or the space bar on the Timer brings it back instead of starting the Timer
+  for (const t of ['pointerdown', 'keydown']) document.addEventListener(t, e => {
+    if (!BT.id || !$('btSheet').classList.contains('bt-min')) return;
+    if (t === 'pointerdown' ? !e.target.closest('#stage') : (e.code !== 'Space' || typing(e.target) || spaceForFocus())) return;
+    e.preventDefault(); e.stopImmediatePropagation(); btMin(false);
+  }, true);
   $('btClose').addEventListener('click', () => { if (BT.id && ['wait', 'scr', 'count', 'insp', 'run', 'done', 'left'].includes(BT.phase)) btLeave(); else btShut(); });
   document.addEventListener('keydown', e => {
     if ($('btSheet').hidden || DLG[DLG.length - 1]?.el !== $('btSheet')) return;

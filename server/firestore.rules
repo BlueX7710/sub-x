@@ -195,7 +195,7 @@ service cloud.firestore {
     match /battles/{id}/p/{uid} {
       allow get, list: if inBattle(id);
       allow create, update: if me(uid) && inBattle(id)
-        && request.resource.data.keys().hasOnly(['st', 'r', 'ms', 'pen', 'f', 'n', 'mv', 'name', 'at'])
+        && request.resource.data.keys().hasOnly(['st', 'r', 'ms', 'pen', 'f', 'n', 'mv', 'sx', 'name', 'at'])
         && request.resource.data.st in ['in', 'ready', 'go', 'done', 'out']
         && request.resource.data.r is int
         && (!('ms' in request.resource.data) || (request.resource.data.ms is int && request.resource.data.ms >= 0 && request.resource.data.ms <= 999999999))
@@ -203,6 +203,7 @@ service cloud.firestore {
         && (!('f' in request.resource.data) || (request.resource.data.f is string && request.resource.data.f.size() <= 54))
         && (!('n' in request.resource.data) || request.resource.data.n is int)
         && (!('mv' in request.resource.data) || (request.resource.data.mv is string && request.resource.data.mv.size() <= 200))
+        && (!('sx' in request.resource.data) || (request.resource.data.sx is string && request.resource.data.sx.size() <= 60))
         && request.resource.data.name is string && request.resource.data.name.size() <= 20
         && request.resource.data.at is int;
       allow delete: if me(uid) && inBattle(id);
