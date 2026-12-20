@@ -278,7 +278,12 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .fr-wait .pf-who > span { color: var(--muted); }
 .fr-dot { position: absolute; top: 0; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--hold); color: #fff; font-size: 11px; font-weight: 900; line-height: 18px; text-align: center; font-style: normal; box-shadow: 0 0 0 2px var(--surface); }
 .fr-dot[hidden] { display: none; }
-.tabs a[data-view="friends"] { position: relative; }
+.in-btn { position: relative; overflow: visible; }
+.in-btn .fr-dot { top: -4px; right: -4px; }
+.in-sec + .in-sec { margin-top: 14px; }
+.in-sec h3 { margin: 0 0 8px; font-size: 15px; }
+.in-none { margin: 0; color: var(--muted); }
+.in-body .fr-add { margin-top: 0; }
 .bt-inv { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 60; width: min(440px, calc(100% - 24px)); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 16px 40px rgb(0 0 0 / .3), inset 0 0 0 2px var(--accent); animation: setUp .24s cubic-bezier(.2, .8, .2, 1); }
 .bt-inv[hidden] { display: none; }
 .bt-inv > div { flex: 1; min-width: 0; }
@@ -2567,7 +2572,7 @@ body { font-weight: 700; }
 :root .session-panel td + td { padding-left: 10px; }   /* a gap between Current and Best */
 .set-body label, .set-body .ctl, .set-row { font-size: 15px; }
 @media (max-width: 860px) { :root .top > .tabs > :is(a, .tab-x) { font-size: 13px; } }
-/* the phone's bottom bar: Timer, Learn, Stats (the Solves & stats sheet) and Me (your account) */
+/* the phone's bottom bar: Timer, Learn, Daily, Stats (the Solves & stats sheet) and Me (your account, with Friends) */
 .tabs .tab-x { display: none; }
 @media (max-width: 860px) {
   :root .top > .tabs > :is(a, .tab-x) { font-family: var(--font-fun); font-weight: 900; font-size: 12px; letter-spacing: .02em; text-transform: none; }
@@ -2578,7 +2583,6 @@ body { font-weight: 700; }
   /* Me in the bottom bar is your account, so the round account button at the top isn't needed here */
   /* (only the account button: the Bluetooth and Settings buttons share its round look and stay) */
   :root .top > #acctBtn { display: none; }
-  /* Stats left the bottom bar for Friends: the event row's own Solves & stats button opens it */
 }
 </style>
 <script>
@@ -2610,7 +2614,7 @@ body { font-weight: 700; }
       <a href="#timer" data-view="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"></circle><path d="M12 10v4l2.5 2M10 2h4M12 2v4M19 6l1.5-1.5"></path></svg>Timer</a>
       <a href="#learn" data-view="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>Learn</a>
       <button type="button" class="tab-ds" id="dsTab" aria-haspopup="dialog" aria-label="Daily solve"><span class="ds-orb"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path></svg></span>Daily<i class="ds-dot" id="dsDot" hidden></i></button>
-      <a href="#friends" data-view="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M18 14a6 6 0 0 1 4 7"></path></svg>Friends<i class="fr-dot" id="frDot" hidden></i></a>
+      <button type="button" class="tab-x" data-tabx="stats" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Stats</button>
       <button type="button" class="tab-x" data-tabx="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"></path></svg>Me</button>
     </nav>
     <label class="ctl skin-pick" for="skin">Look
@@ -2618,6 +2622,7 @@ body { font-weight: 700; }
     </label>
     <div class="skin-grid" id="skinGrid" role="group" aria-label="Look"></div>
     <div class="hw-pop" id="hwPop" role="dialog" aria-label="Smart cube" hidden><div class="hw-pop-head"><b>Smart cube</b><span id="hwPopState"></span><button type="button" class="set-x hw-pop-x" id="hwPopX" aria-label="Close">✕</button></div><p class="hw-pop-info" id="hwPopInfo"></p><div id="hwPopSlot"></div><div class="row-btns"><button type="button" class="btn" id="hwPopGo">Connect</button><button type="button" class="pill-btn" id="hwPopReset" hidden>My cube is solved</button><button type="button" class="pill-btn" id="hwPopDisc" hidden>Disconnect</button><button type="button" class="text-btn" id="hwPopMore">3D cube and more</button></div></div>
+    <button type="button" class="acct-btn set-btn in-btn" id="inBtn" aria-label="Inbox" title="Inbox" aria-haspopup="dialog" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><i class="fr-dot" id="frDot" hidden></i></button>
     <button type="button" class="acct-btn set-btn hw-btn" id="hwBtn" aria-label="Connect smart cube" title="Connect smart cube" aria-haspopup="dialog" aria-expanded="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"></path></svg><i class="hw-dot" aria-hidden="true"></i></button>
     <button type="button" class="acct-btn set-btn" id="setBtn" aria-label="Settings" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
     <button type="button" class="acct-btn" id="acctBtn" aria-label="Account" aria-current="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"></circle><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"></path></svg></button>
@@ -2910,7 +2915,7 @@ body { font-weight: 700; }
           <button type="button" class="text-btn danger" id="delOpen" hidden>Delete account</button>
         </div>
       </section>
-      <section class="panel"><h2>Friends</h2><p class="lead">Your profile, your friends and live battles are on the <a href="#friends">Friends</a> tab.</p></section>
+      <section class="panel fr-panel" id="frPanel" aria-labelledby="frPanelH"></section>
       <section class="panel acct-plan">
         <h2>Your plan <b class="plan-badge" id="planBadge">Free</b></h2>
         <p class="lead" id="planText"></p>
@@ -2929,13 +2934,6 @@ body { font-weight: 700; }
         </div>
       </section>
       <p class="acct-links"><button type="button" class="text-btn" id="fbOpen">Send feedback</button> · <button type="button" class="text-btn" id="newsAgain">What's new</button> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a></p>
-    </div>
-  </main>
-
-  <!-- ================= FRIENDS ================= -->
-  <main id="view-friends" hidden>
-    <div class="acct">
-      <section class="panel fr-panel" id="frPanel" aria-labelledby="frPanelH"></section>
     </div>
   </main>
 
@@ -3040,6 +3038,12 @@ body { font-weight: 700; }
   <div class="set-sheet ds-sheet bt-sheet">
     <div class="set-head ds-head"><div><span class="ds-kicker">Live battle</span><h2 id="btTitle">Battle</h2></div><button type="button" class="set-x" id="btClose" aria-label="Leave the battle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
     <div class="set-body ds-body bt-body" id="btBody"></div>
+  </div>
+</div>
+<div class="set-overlay" id="inSheet" hidden role="dialog" aria-modal="true" aria-labelledby="inTitle">
+  <div class="set-sheet ds-sheet">
+    <div class="set-head ds-head"><div><span class="ds-kicker">Friends</span><h2 id="inTitle">Inbox</h2></div><button type="button" class="set-x" id="inClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="set-body ds-body in-body" id="inBody"></div>
   </div>
 </div>
 <div class="set-overlay" id="pfSheet" hidden role="dialog" aria-modal="true" aria-labelledby="pfTitle">
@@ -4497,15 +4501,16 @@ body { font-weight: 700; }
   });
   function phoneLayout() { return matchMedia('(max-width: 860px)').matches; }
   function showView(v) {
-    if (!['timer', 'learn', 'account', 'friends'].includes(v)) v = 'timer';   // an old #stats link opens the Timer page, where the stats are
+    const toFr = v === 'friends'; if (toFr) v = 'account';   // #friends (friend links, older apps): the Friends box on the Me page
+    if (!['timer', 'learn', 'account'].includes(v)) v = 'timer';   // an old #stats link opens the Timer page, where the stats are
     if (view === 'timer' && v !== 'timer') cancel();
     if (view === 'learn' && v !== 'learn') { trLeave(); learnShown = null; }
     view = v;
-    for (const k of ['timer', 'learn', 'account', 'friends']) $('view-' + k).hidden = k !== v;
+    for (const k of ['timer', 'learn', 'account']) $('view-' + k).hidden = k !== v;
     $('acctBtn').setAttribute('aria-current', v === 'account' ? 'page' : 'false');
     document.querySelector('[data-tabx="me"]')?.setAttribute('aria-current', v === 'account' ? 'page' : 'false');
     if (v === 'account') planUI();
-    if (v === 'friends') setTimeout(() => { if (typeof frMeShow === 'function') frMeShow(); }, 0);
+    if (v === 'account') setTimeout(() => { if (typeof frMeShow === 'function') frMeShow(); if (toFr) { const P = $('frPanel'); if (P) P.scrollIntoView({ block: 'start' }); } }, 0);
     document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.view === v ? 'page' : 'false'));
     if (v === 'learn') renderLearn();
     if (v === 'timer' && typeof SM !== 'undefined' && SM.T && SM.T.done) { smartShow(); smartReadyGo(); }   // scrambled before you went
@@ -11732,7 +11737,7 @@ body { font-weight: 700; }
     } catch (e) {}
     dsDraw();
   }
-  function frRedraw() { dsDraw(); frMeDraw(); pfDraw(); }
+  function frRedraw() { dsDraw(); frMeDraw(); pfDraw(); inDraw(); }
   async function frMyCode() {
     if (!SY.user) return null;
     if (db.frCode && db.frCodeUid === SY.user.uid) return db.frCode;
@@ -11902,11 +11907,11 @@ body { font-weight: 700; }
   // ---- the Friends box on the Me page
   function frMeShow() { frMeDraw(); if (SY.user) { frMyCode(); profSend().then(() => { frMeDraw(); frPing(); }); frMeLoad(); frSync(); } }
   function frMeGo() {
-    if (view !== 'friends') { location.hash = 'friends'; showView('friends'); }
+    if (view !== 'account') { location.hash = 'account'; showView('account'); }
     setTimeout(() => { const P = $('frPanel'); if (P) P.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }, 80);
   }
   function frMeDraw() {
-    const P = $('frPanel'); if (!P || view !== 'friends') return;
+    const P = $('frPanel'); if (!P || view !== 'account') return;
     const f0 = document.activeElement; if (f0 && P.contains(f0) && f0.tagName === 'INPUT') { FR.later = true; return; }   // not while you type
     FR.later = false;
     if (FR.edit && $('pfName')) return;   // the profile form is open: a redraw would lose what you changed
@@ -12057,7 +12062,7 @@ body { font-weight: 700; }
     FR.duSending = false; pfDraw(); frMeDraw();
   }
   function duelTell(uid) {
-    frShareText('Sub-X duel', `I've done our Sub-X duel for today, ${frName(uid)}. Your turn: open Sub-X, go to Friends and tap my name.`, SHARE_BASE + '#friends', 'Copied. Send it to your friend.');
+    frShareText('Sub-X duel', `I've done our Sub-X duel for today, ${frName(uid)}. Your turn: open Sub-X, go to Me and tap my name under Friends.`, SHARE_BASE + '#friends', 'Copied. Send it to your friend.');
   }
   $('frPanel').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
@@ -12125,7 +12130,7 @@ body { font-weight: 700; }
   // ---------- two-way friends, online now, and live battles (website and app only; they need sign-in) ----------
   // A friendship is two request docs, one each way: friendReqs/<to>/from/<from>. Adding someone sends yours, and they
   // stay "waiting for them to add you back" (db.friends st 'out') until theirs arrives in your inbox (Accept on their
-  // Friends tab, or typing your code); then you're friends (st 'ok'). Removing a friend deletes both docs. Friends
+  // Inbox, the Friends box on Me, or typing your code); then you're friends (st 'ok'). Removing a friend deletes both docs. Friends
   // from before this (no st) become requests: each is sent once, and the friendship comes back when they add you back.
   // Online: profiles/<uid>.on, the last minute Sub-X was on screen (sent every minute). Live battles: battles/<uid>_<uid>
   // (the pair, uids in order) is the room: who invited, the round, a seed for the scramble and its state (inv, on, end).
@@ -12193,15 +12198,67 @@ body { font-weight: 700; }
   function frBadge() {
     const n = FQ.inbox.length + (BT.inv ? 1 : 0), d = $('frDot');
     if (d) { d.hidden = !n; d.textContent = n > 9 ? '9+' : String(n || ''); }
+    const B = $('inBtn'); if (B) { B.hidden = !(SY.user && syncHere); B.setAttribute('aria-label', n ? `Inbox, ${n} new` : 'Inbox'); }
+    inDraw();
   }
+
+  // ---- the Inbox (the button at the top): friend requests to add back, a battle invite, and adding a friend by code
+  const IN = { typed: '' };
+  function inOpen() {
+    const S = $('inSheet'); if (!S.hidden) return;
+    if (!$('dsSheet').hidden) dsShut();
+    S.hidden = false; dlgOpen(S, $('inClose')); inDraw();
+    if (SY.user) { frMyCode().then(inDraw); if (Date.now() - FQ.at > 5000) frSync(); }
+  }
+  function inShut() { const S = $('inSheet'); if (!S || S.hidden) return; S.hidden = true; dlgClose(S); }
+  function inDraw() {
+    const B = $('inBody'); if (!B || $('inSheet').hidden) return;
+    const f0 = document.activeElement; if (f0 && f0.id === 'inCode') return;   // not while you type
+    if (!SY.user) { B.innerHTML = '<p class="lead">Sign in to get friend requests.</p>'; return; }
+    let h = '';
+    if (BT.inv) { const n = frName(BT.inv.uid); h += `<div class="in-sec"><h3>Battle invite</h3><ul class="fr-list"><li class="fr-req">${avHtml(n, BT.inv.uid, (FR.prof[BT.inv.uid] || {}).color)}<span class="pf-who"><b>${esc(n)}</b><span>wants to battle now</span></span><button type="button" class="btn" data-act="injoin">Join</button><button type="button" class="fr-x" data-act="inno" aria-label="Not now">✕</button></li></ul></div>`; }
+    h += `<div class="in-sec"><h3>Friend requests${FQ.inbox.length ? ` <b class="plan-badge">${FQ.inbox.length}</b>` : ''}</h3>`;
+    h += FQ.inbox.length ? `<ul class="fr-list" aria-label="Friend requests">${FQ.inbox.map(r => {
+      const n = String(r.name || 'Cuber').slice(0, 20);
+      return `<li class="fr-req">${avHtml(n, r.uid)}<span class="pf-who"><b>${esc(n)}</b><span>wants to be friends</span></span><button type="button" class="btn" data-act="accept" data-uid="${esc(r.uid)}">Add back</button><button type="button" class="fr-x" data-act="decline" data-uid="${esc(r.uid)}" aria-label="Say no to ${esc(n)}">✕</button></li>`;
+    }).join('')}</ul>` : `<p class="in-none">${FQ.err ? "Can't check right now. Check your connection." : 'No friend requests right now.'}</p>`;
+    h += '</div>';
+    const W = frAll().filter(f => !frIsOk(f));
+    if (W.length) h += `<div class="in-sec"><h3>Sent, waiting for them to add you back</h3><ul class="fr-list">${W.map(f => { const n = String(f.name || 'Cuber').slice(0, 20); return `<li class="fr-req fr-wait">${avHtml(n, f.uid)}<span class="pf-who"><b>${esc(n)}</b><span>Asked ${esc(dayKey(f.at || Date.now()))}</span></span><button type="button" class="fr-x" data-act="unfriend" data-uid="${esc(f.uid)}" aria-label="Cancel your request to ${esc(n)}">✕</button></li>`; }).join('')}</ul></div>`;
+    const code = db.frCode && db.frCodeUid === SY.user.uid ? db.frCode : '';
+    h += `<div class="in-sec"><h3>Add a friend</h3><div class="fr-add"><div class="fr-row"><label class="sr-only" for="inCode">Friend code</label><input class="field" id="inCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Friend code, like K7QM2X" value="${esc(IN.typed)}"><button type="button" class="btn" data-act="inadd"${FR.busy ? ' disabled' : ''}>Add</button></div>`
+      + `${FR.err ? `<p class="fr-err">${esc(FR.err)}</p>` : ''}<p class="fr-mine">Your friend code <b>${code ? esc(code) : FR.making ? '…' : '——'}</b><button type="button" class="text-btn" data-act="sharecode">Share my code</button></p></div></div>`;
+    h += '<div class="row-btns"><button type="button" class="text-btn" data-act="inall">See all your friends</button></div>';
+    B.innerHTML = h;
+  }
+  $('inBtn').addEventListener('click', e => { unfocus(e.currentTarget); inOpen(); });
+  $('inClose').addEventListener('click', inShut);
+  $('inSheet').addEventListener('click', e => {
+    if (e.target === e.currentTarget) { inShut(); return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'accept') frAccept(b.dataset.uid);
+    else if (act === 'decline') frDecline(b.dataset.uid);
+    else if (act === 'unfriend') frRemove(b.dataset.uid);
+    else if (act === 'sharecode') frShare();
+    else if (act === 'inadd') { const v = $('inCode') ? $('inCode').value : ''; IN.typed = v; document.activeElement && document.activeElement.blur && document.activeElement.blur(); frAdd(v).then(() => { IN.typed = FR.typed || ''; inDraw(); }); }
+    else if (act === 'inall') { inShut(); frMeGo(); }
+    else if (act === 'injoin' || act === 'inno') { const j = $('btInv').querySelector(act === 'injoin' ? '[data-bt="join"]' : '[data-bt="no"]'); inShut(); if (j) j.click(); }
+  });
+  $('inSheet').addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); inShut(); return; }
+    if (e.key === 'Enter' && e.target.id === 'inCode') { e.preventDefault(); const v = IN.typed = e.target.value; e.target.blur(); frAdd(v).then(() => { IN.typed = FR.typed || ''; inDraw(); }); }
+  });
+  $('inSheet').addEventListener('input', e => { if (e.target.id === 'inCode') IN.typed = e.target.value; });
+  $('inSheet').addEventListener('focusout', e => { if (e.target.id === 'inCode') setTimeout(inDraw, 0); });
   // you're on screen: friends see "Online now" (a minute at a time)
   async function frPing() {
     if (!SY.user || !syncHere || document.hidden || !frAll().some(frIsOk)) return;
     FQ.pinged = Date.now();
     try { const { fs, D } = await fbLoad(); await fs.updateDoc(fs.doc(D, 'profiles', SY.user.uid), { on: Date.now() }); } catch (e) { profSend(true); }
   }
-  setInterval(() => { if (Date.now() - (FQ.pinged || 0) > 110000) frPing(); if (view === 'friends' && !document.hidden && SY.user) { frMeLoad(true); if (Date.now() - FQ.at > 25000) frSync(); } }, 60000);
-  setInterval(() => { if (SY.user && !document.hidden && view !== 'friends') frSync(); }, 180000);
+  setInterval(() => { if (Date.now() - (FQ.pinged || 0) > 110000) frPing(); if (view === 'account' && !document.hidden && SY.user) { frMeLoad(true); if (Date.now() - FQ.at > 25000) frSync(); } }, 60000);
+  setInterval(() => { if (SY.user && !document.hidden && view !== 'account') frSync(); }, 180000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && SY.user) { frPing(); if (Date.now() - FQ.at > 30000) frSync(); } });
 
   // ---- live battles
@@ -12656,8 +12713,9 @@ body { font-weight: 700; }
   }
   function dsAuth(u) {
     if (u) dsSend(); dsDraw(); if (u) setTimeout(dsJudge, 3000);
-    if (u && FR.link) { FR.typed = FR.link; FR.link = null; frMeGo(); }   // opened from a friend's link: their code is ready to add, on the Friends tab
-    else if (view === 'friends') setTimeout(frMeShow, 0);
+    if (u && FR.link) { FR.typed = FR.link; FR.link = null; frMeGo(); }   // opened from a friend's link: their code is ready to add, on the Me page
+    else if (view === 'account') setTimeout(frMeShow, 0);
+    try { frBadge(); if (!u) inShut(); } catch (e) {}
     if (u) setTimeout(() => { frSync(); frPing(); }, 1500);
     else if (typeof BT !== 'undefined') {
       if (BT.id) btShut();
@@ -13675,6 +13733,8 @@ body { font-weight: 700; }
     const b = e.target.closest('[data-tabx]'); if (!b) return;
     unfocus(b);
     if (b.dataset.tabx === 'me') { $('acctBtn').click(); return; }
+    if (view !== 'timer') { location.hash = 'timer'; showView('timer'); }
+    $('statBtn').click();
   });
   try { achCheck(); } catch (e) { console.error(e); }
   // at midnight (or coming back to the page the next day) the "done today" tick resets
