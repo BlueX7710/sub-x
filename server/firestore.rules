@@ -8,7 +8,7 @@ rules_version = '2';
 //   faceoff/{day}/results/{uid} the Daily face-off board: <date>_<event>, one post per person per day, read by signed-in people
 //   daily/{day}/results/{uid}   the Daily solve board: one time per person per day (Jakarta time), read by anyone
 //   friendCodes/{code}          a person's friend code: their uid and name, looked up one at a time by signed-in people
-//   profiles/{uid}              a person's profile (name, colour, motto, 3×3 bests), opened by signed-in people one at a time
+//   profiles/{uid}              a person's profile (name, colour, motto, 3×3 bests, a best time they typed, 3 showcase badges, duel record), opened by signed-in people one at a time
 //   duels/{id}/results/{uid}    a duel between two friends, id <day>_<uid>_<uid>: each one's time, shown to the other once they've posted theirs
 //   duels/{id}/played/{uid}     a mark that one of them has had their go (readable by both before they play)
 service cloud.firestore {
@@ -107,7 +107,7 @@ service cloud.firestore {
       allow get: if request.auth != null;
       allow list: if false;
       allow create, update: if me(uid)
-        && request.resource.data.keys().hasOnly(['name', 'color', 'motto', 'pb', 'ao5', 'ao12', 'n', 'streak', 'at'])
+        && request.resource.data.keys().hasOnly(['name', 'color', 'motto', 'pb', 'ao5', 'ao12', 'n', 'streak', 'best', 'badges', 'nb', 'dw', 'dl', 'at'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
         && request.resource.data.color is int && request.resource.data.color >= 0 && request.resource.data.color <= 7
         && request.resource.data.motto is string && request.resource.data.motto.size() <= 40
@@ -116,6 +116,11 @@ service cloud.firestore {
         && request.resource.data.ao12 is int && request.resource.data.ao12 >= 0
         && request.resource.data.n is int && request.resource.data.n >= 0
         && request.resource.data.streak is int && request.resource.data.streak >= 0
+        && (!('best' in request.resource.data) || (request.resource.data.best is int && request.resource.data.best >= 0))
+        && (!('badges' in request.resource.data) || (request.resource.data.badges is list && request.resource.data.badges.size() <= 3))
+        && (!('nb' in request.resource.data) || (request.resource.data.nb is int && request.resource.data.nb >= 0))
+        && (!('dw' in request.resource.data) || (request.resource.data.dw is int && request.resource.data.dw >= 0))
+        && (!('dl' in request.resource.data) || (request.resource.data.dl is int && request.resource.data.dl >= 0))
         && request.resource.data.at is int;
       allow delete: if me(uid);
     }
