@@ -34,6 +34,11 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   until then: set it when the website key goes in. The claude.ai copy has no paywall or payments:
   drop the "Pro payments" block when syncing (it needs sign-in).
 - Daily face-off (website and app only, like the camera: `tools/sync.sh` rejects its hunks for the claude.ai copy, so leave them out): off until the Play Store launch. Turn it on with `FACEOFF_LIVE = true` in the page, after publishing `server/firestore.rules` (it adds `faceoff/{day}/results/{uid}`) in the Firebase console. `?fotest=1` turns it on for one device to test.
+- Daily solve (website and app only, like the face-off; leave its hunks out of the claude.ai copy): the trophy button in the middle of the
+  phone's bottom bar (a Daily tab on computers). One 3×3 scramble a day (it changes at 00.00 Jakarta time, UTC+7, for everyone), one try, a live board (`daily/{day}/results/{uid}`,
+  Firestore `onSnapshot`, polling as a fallback). Smart cube only until `DS_SMART_END` (27 Dec 2026), enforced in the page and the
+  rules. `DS_BOTS` adds made-up times seeded by the date. The "Daily top 10" achievement is given by `dsJudge` once the day is over.
+  Needs `server/firestore.rules` published in the Firebase console, or the board stays "Offline".
 - App versions: the app adds `SubX/<version>` to its user agent (`appendUserAgent` in
   `capacitor.config.json`). The site gives scrambles that cancel out to apps older than 1.4 (`OLD_APP` in
   the page), so raising the minimum means a new release on GitHub first, then pushing the site. Apps older than 1.8

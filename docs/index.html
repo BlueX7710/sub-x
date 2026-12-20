@@ -147,6 +147,90 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .fo-vs td.win { color: var(--ready); font-weight: 600; }
 .fo-score { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin: 4px 0 8px; }
 body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 100%; margin: 0 auto; }
+/* Daily solve: one scramble for everyone each day (it changes at midnight Jakarta time), one try, a live leaderboard. Its button sits in the middle of
+   the phone's bottom bar (a tab in the header on computers) and opens a sheet. */
+.tabs .tab-ds { position: relative; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 15px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 6px 14px; border-radius: 7px; }
+@media (hover: hover) { .tabs .tab-ds:hover { color: var(--ink); } }
+.tabs .tab-ds .ds-orb { display: none; }
+.ds-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--hold); box-shadow: 0 0 0 2px var(--surface); }
+.ds-dot[hidden] { display: none; }
+@media (max-width: 860px) {
+  :root .top > .tabs > .tab-ds { flex: 1 1 0; max-width: 200px; flex-direction: column; gap: 3px; padding: 0 6px 2px; margin-top: -26px; font-family: var(--font-fun); font-weight: 900; font-size: 12px; letter-spacing: .02em; text-transform: none; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  :root .top > .tabs > .tab-ds .ds-orb { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 20px; color: var(--accent-ink);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 70%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 80%, #000) 100%);
+    box-shadow: 0 0 0 5px var(--surface), 0 10px 22px color-mix(in srgb, var(--accent) 45%, transparent); transition: transform .12s cubic-bezier(.2, .8, .2, 1); }
+  :root .top > .tabs > .tab-ds:active .ds-orb { transform: scale(.93); }
+  :root .top > .tabs > .tab-ds .ds-dot { top: -2px; right: auto; left: calc(50% + 18px); width: 12px; height: 12px; box-shadow: 0 0 0 3px var(--surface); }
+}
+/* computers: the same button floats at the bottom middle of the page, as a pill with its name */
+@media (min-width: 861px) {
+  .tabs .tab-ds { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 25; height: 52px; padding: 0 24px 0 7px; gap: 10px; border-radius: 999px;
+    font-family: var(--font-fun); font-weight: 900; font-size: 16px; letter-spacing: .01em; text-transform: none; color: var(--accent-ink);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 72%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 82%, #000) 100%);
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 40%, transparent), 0 2px 6px rgb(0 0 0 / .2); transition: transform .15s cubic-bezier(.2, .8, .2, 1), box-shadow .15s, opacity .2s; }
+  @media (hover: hover) { .tabs .tab-ds:hover { color: var(--accent-ink); transform: translateX(-50%) translateY(-2px); box-shadow: 0 16px 36px color-mix(in srgb, var(--accent) 50%, transparent), 0 2px 6px rgb(0 0 0 / .2); } }
+  .tabs .tab-ds:active { transform: translateX(-50%) scale(.97); }
+  .tabs .tab-ds .ds-orb { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgb(255 255 255 / .2); }
+  .tabs .tab-ds .ds-orb svg { width: 21px; height: 21px; }
+  .tabs .tab-ds .ds-dot { top: 3px; right: auto; left: 36px; width: 11px; height: 11px; box-shadow: 0 0 0 2px var(--accent); }
+  body.timing .tabs .tab-ds, body.arranging .tabs .tab-ds, body.running .tabs .tab-ds { opacity: 0; pointer-events: none; }
+  body { padding-bottom: 84px; }   /* the end of a long page isn't hidden under it */
+  .toast { bottom: 88px; }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: reduce) { .tabs .tab-ds { transition: none; } }
+.ds-sheet { width: min(520px, 100%); }
+.ds-head { align-items: flex-start; }
+.ds-kicker { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.ds-head h2 { font-size: 26px; line-height: 1.1; margin-top: 2px; }
+.ds-body { display: flex; flex-direction: column; gap: 14px; }
+.ds-hero { position: relative; overflow: hidden; border-radius: 22px; padding: 18px 18px 16px; color: #fff; isolation: isolate;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 65%, #fff 0%) 0%, transparent 60%), linear-gradient(160deg, color-mix(in srgb, var(--accent) 88%, #000) 0%, #0B1020 100%); }
+.ds-hero::after { content: ''; position: absolute; z-index: -1; right: -40px; bottom: -46px; width: 170px; height: 170px; border-radius: 38px; transform: rotate(22deg); opacity: .14;
+  background: conic-gradient(#FF5A4E 0 25%, #FFD43B 0 50%, #3DD68C 0 75%, #4D8DFF 0); }
+.ds-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ds-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .02em; background: rgb(255 255 255 / .14); color: #fff; backdrop-filter: blur(6px); }
+.ds-chip.gold { background: linear-gradient(135deg, #FFE27A, #F2B01E); color: #2B1D00; }
+.ds-clock { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / .78); }
+.ds-hero h3 { margin: 14px 0 4px; font-size: 22px; font-weight: 900; line-height: 1.15; color: #fff; }
+.ds-hero p { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: rgb(255 255 255 / .78); }
+.ds-go { width: 100%; min-height: 50px; border: 0; border-radius: 16px; background: #fff; color: #0B1020; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 18px rgb(0 0 0 / .25); transition: transform .1s; }
+.ds-go:active { transform: scale(.98); }
+.ds-go:disabled { opacity: .6; cursor: default; }
+.ds-time { margin: 10px 0 2px; font-family: var(--font-fun); font-size: 56px; font-weight: 900; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #fff; }
+.ds-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: rgb(255 255 255 / .82); }
+.ds-sub b { color: #fff; font-weight: 900; }
+.ds-small { margin-top: 10px; font-size: 13px; color: rgb(255 255 255 / .7); }
+.ds-small button { border: 0; background: none; padding: 0; color: #fff; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ds-name { display: flex; align-items: center; gap: 10px; }
+.ds-name label { font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.ds-name input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; }
+.ds-board-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ds-board-h b { font-size: 17px; font-weight: 900; }
+.ds-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.ds-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.ds-live.on { color: var(--ready); }
+.ds-live.on i { background: var(--ready); animation: dsPulse 1.6s ease-out infinite; }
+@keyframes dsPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ready) 60%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+.ds-board { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--surface); }
+.ds-board li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.ds-board li:first-child { border-top: 0; }
+.ds-board li.new { animation: dsIn .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes dsIn { from { background: color-mix(in srgb, var(--accent) 16%, transparent); } }
+.ds-rk { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: var(--muted); background: var(--sunk); }
+.ds-board li:nth-child(1) .ds-rk { background: linear-gradient(135deg, #FFE27A, #F2B01E); color: #2B1D00; }
+.ds-board li:nth-child(2) .ds-rk { background: linear-gradient(135deg, #F1F4F8, #B9C2CF); color: #1E2632; }
+.ds-board li:nth-child(3) .ds-rk { background: linear-gradient(135deg, #F7C39A, #C9773D); color: #2A1404; }
+.ds-nm { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 700; }
+.ds-nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-nm svg { flex: none; color: var(--accent); opacity: .8; }
+.ds-tm { font-family: var(--font-mono); font-size: 15px; }
+.ds-board li.me { background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, var(--surface))); }
+.ds-board li.me .ds-nm { color: var(--accent); }
+.ds-board li.ds-cut { display: flex; justify-content: center; padding: 5px 14px; background: var(--sunk); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ds-board li.ds-gap { display: flex; justify-content: center; padding: 2px; color: var(--muted); }
+.ds-empty { padding: 18px 14px; text-align: center; color: var(--muted); font-size: 14px; }
+.ds-foot { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 0; }
+@media (prefers-reduced-motion: reduce) { .ds-live.on i, .ds-board li.new { animation: none; } :root .top > .tabs > .tab-ds .ds-orb { transition: none; } }
 /* Simple / Full layout: Simple keeps only the scramble, a big timer and four numbers; Full brings every panel back */
 .stage > .lay-seg { position: absolute; top: 12px; right: 12px; z-index: 2; padding: 2px; border-radius: 999px; opacity: .72; transition: opacity .15s; }
 @media (hover: hover) { .stage > .lay-seg:hover { opacity: 1; } }
@@ -2351,6 +2435,7 @@ body { font-weight: 700; }
     <nav class="tabs" aria-label="Sections">
       <a href="#timer" data-view="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"></circle><path d="M12 10v4l2.5 2M10 2h4M12 2v4M19 6l1.5-1.5"></path></svg>Timer</a>
       <a href="#learn" data-view="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>Learn</a>
+      <button type="button" class="tab-ds" id="dsTab" aria-haspopup="dialog" aria-label="Daily solve"><span class="ds-orb"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path></svg></span>Daily<i class="ds-dot" id="dsDot" hidden></i></button>
       <button type="button" class="tab-x" data-tabx="stats" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Stats</button>
       <button type="button" class="tab-x" data-tabx="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"></path></svg>Me</button>
     </nav>
@@ -2760,6 +2845,12 @@ body { font-weight: 700; }
       <p class="sub-small" id="fbWhere"></p>
       <button type="button" class="btn" id="fbSend">Send</button>
     </div>
+  </div>
+</div>
+<div class="set-overlay" id="dsSheet" hidden role="dialog" aria-modal="true" aria-labelledby="dsTitle">
+  <div class="set-sheet ds-sheet">
+    <div class="set-head ds-head"><div><span class="ds-kicker">Daily solve</span><h2 id="dsTitle">Today</h2></div><button type="button" class="set-x" id="dsClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="set-body ds-body" id="dsBody"></div>
   </div>
 </div>
 <div class="set-overlay" id="subSheet" hidden role="dialog" aria-modal="true" aria-labelledby="subTitle">
@@ -4619,6 +4710,14 @@ body { font-weight: 700; }
       $('drillNote').textContent = 'Hold a solved cube with yellow on top and green in front, do these setup moves, then solve the case. You may need to turn the top layer first so the case lines up. Drill times stay out of your session: each case keeps its own, shown on its card in Learn.';
       $('scrCard').classList.add('drill');
       $('net').hidden = false; drawNet(scramble, 3, PAL_LL);
+    } else if (dsArm) {   // the Daily solve: everyone's scramble for the day, one try (the Daily solve block below)
+      scramble = dsScramble(dsArm);
+      $('scrLabel').innerHTML = `<strong>Daily solve · one try</strong><button class="mini-btn" id="dsCancel" type="button">Not now</button>`;
+      $('drillNote').hidden = false;
+      $('drillNote').textContent = dsSmartOnly(dsArm) ? 'Everyone in the world gets this scramble today. Scramble your smart cube to match it: your first turn after that starts the clock, and your time goes on the leaderboard.'
+        : 'Everyone in the world gets this scramble today, and you get one try. Your time goes on the leaderboard.';
+      $('scrCard').classList.add('drill');
+      drawNetFor(scramble);
     } else if (compOn()) {
       const r = compSolves();
       if (compDone(r)) {
@@ -5385,6 +5484,7 @@ body { font-weight: 700; }
     if (f2lMode() && !inComp) solve.f2l = db.scrMode;   // an F2L-only solve: no full-solve Solution for it
     if (friendScr && friendScr.scr === scramble) { solve.shared = true; friendScr = null; }
     db.solves[db.event].push(solve);
+    if (dsArm && typeof dsSolved === 'function') dsSolved(solve);
     justSolved = true; openIdx = -1; solIdx = -1; listAll = false;
     showResult(solve); setState('idle');   // the clock shows the time now; redrawing the stats waits for the screen
     save();   // but saving doesn't (a few ms even with thousands of solves), so closing the page now can't lose the solve
@@ -5419,7 +5519,7 @@ body { font-weight: 700; }
     e.preventDefault();
     const inp = $('addTime'), r = parseTyped(inp.value);
     if (!r) { toast('Type a time like 12.34 or 1:02.34, or DNF.'); return; }
-    if (drill || compOn() || (typeof RACE !== 'undefined' && RACE.open) || state !== 'idle') { toast('You can type a time when no drill, comp sim round or solve is running.'); return; }
+    if (drill || compOn() || (typeof RACE !== 'undefined' && RACE.open) || state !== 'idle' || dsArm) { toast('You can type a time when no drill, comp sim round, Daily solve or solve is running.'); return; }
     lastPen = r.pen; stop(r.ms); ignoreRelease = false; lastPen = null;
     const L = db.solves[db.event], last = L[L.length - 1]; if (last) { last.typed = true; save(); }
     inp.value = ''; inp.blur();
@@ -5561,6 +5661,7 @@ body { font-weight: 700; }
     else if (b.id === 'compEnd') compEnd();
     else if (b.id === 'compAgain') { $('compCut').value = db.compCut || ''; $('compLim').value = db.compLim || ''; compStart(); }
     else if (b.id === 'exitDrill') { drill = null; newScramble(); setState('idle'); showTime('0.00'); }
+    else if (b.id === 'dsCancel') { dsArm = null; newScramble(); }
     else if (b.dataset.tr) { if (!(e.detail && b.closest('.tr-clock[data-trbox], .bf-cover') && performance.now() - (TR.downAt || 0) < 1500)) trNext(); }   // a press on the clock box (or the blind cover that replaced it under your finger) already did it
     else if (b.dataset.f2lt) f2ltAction(b.dataset.f2lt);
     else if (b.dataset.bf) bfAction(b.dataset.bf);
@@ -10780,7 +10881,7 @@ body { font-weight: 700; }
     const a = app.initializeApp(FB_CFG);
     SY.fb = { auth, fs, A: auth.getAuth(a), D: fs.getFirestore(a) };
     auth.onAuthStateChanged(SY.fb.A, u => {
-      SY.user = u; setSyncState({ on: !!u }); syncUI(); proAuth(u); if (typeof foDraw === 'function') foDraw();
+      SY.user = u; setSyncState({ on: !!u }); syncUI(); proAuth(u); if (typeof foDraw === 'function') foDraw(); if (typeof dsAuth === 'function') dsAuth(u);
       if (u) syncNow();
     });
     return SY.fb;
@@ -11294,6 +11395,205 @@ body { font-weight: 700; }
   });
   $('foPanel').addEventListener('change', e => { if (e.target.id === 'foName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; foName(); save(); } });
   setTimeout(() => { try { foDraw(); } catch (e) { console.error(e); } }, 0);
+  // ---------- Daily solve: one 3×3 scramble for everyone each day. The day changes at midnight Jakarta time (WIB, UTC+7)
+  // for everyone, so it's the same scramble everywhere at the same moment, one try, and a leaderboard everyone sees update live (daily/<date>/results/<uid>, rules in
+  // server/firestore.rules: anyone reads, signed-in people post their own time once, during that day). The first week
+  // (until DS_SMART_END) is smart cube only, checked here and by the rules. Finishing in the top 10 earns the
+  // "Daily top 10" achievement, given once the day is over (dsJudge), when the board can't change any more.
+  // DS_BOTS adds made-up times, spread over the day and over a range of speeds, so the board isn't empty while few
+  // people play; they are the same for everyone (seeded by the date) and count in the ranking. Set it false to drop them.
+  const DS_SMART_END = '2026-12-27', DS_BOTS = true, DS_DNF = 999999999;
+  var dsArm = null;   // the day whose Daily solve the timer is set up for (a var: newScramble reads it before this runs)
+  const DS = { real: [], live: false, unsub: null, poll: 0, tick: 0, err: '', sending: false, day: '', seen: new Set() };
+  const DS_TZ = 7 * 36e5;   // the day runs on Jakarta time (UTC+7): 00.00 WIB is 17.00 UTC the day before
+  const dsDay = () => new Date(Date.now() + DS_TZ).toISOString().slice(0, 10);
+  const dsDayStart = day => Date.parse(day + 'T00:00:00Z') - DS_TZ;   // when that day began, in ms
+  const dsResetAt = () => new Date(dsDayStart(dsDay()) + 864e5).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });   // midnight WIB on this device's clock
+  function dsSmartOnly(day) { return day < DS_SMART_END; }
+  function dsScramble(day) { return genScramble('333', seeded(`sub-x daily solve ${day}`)); }
+  const dsNice = day => new Date(day + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const dsFmt = ms => ms >= DS_DNF ? 'DNF' : fmt(ms);
+  const dsMine = () => (db.ds || {})[dsDay()] || null;
+  const DS_NAMES = ['Mateo R.', 'cubeking_07', 'Aiko', 'Lukas W.', 'speedy_sam', 'Priya K.', 'noah.cubes', 'Yuki T.', 'Felix', 'Zara M.', 'TwistyTom', 'Inès',
+    'kai_solves', 'Omar H.', 'Lena B.', 'pll_skip', 'Jonas', 'Mia C.', 'Arjun', 'turbo_tiago', 'Sofia', 'RubikRyan', 'Hana', 'Ezra P.', 'cuber.lu', 'Nadia',
+    'Leo V.', 'f2l_fiend', 'Chloé', 'Daniel S.', 'Amara', 'sub20soon', 'Hugo', 'Maya L.', 'Ravi', 'Elif', 'tps_tim', 'Ana G.', 'Kenji', 'Olivia',
+    'BlockBuilder', 'Samir', 'Freya', 'Jae', 'Lucas M.', 'oll_ollie', 'Isla', 'Mohamed', 'Vera', 'xcross_xav', 'Tomás', 'Ruby', 'Ivan', 'Nora K.', 'Wren'];
+  const DS_SMART_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="smart cube"><path d="M7 7l10 10-5 5V2l5 5L7 17"></path></svg>';
+  // the day's made-up times: all of them (all = true, for judging a day that's over) or those "posted" by now
+  function dsBots(day, all) {
+    if (!DS_BOTS) return [];
+    const r = seeded('sub-x daily solve bots ' + day), names = DS_NAMES.slice(), out = [], t0 = dsDayStart(day);
+    for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
+    // [from, to] seconds and how many: a few fast cubers, most between 15 and 35 seconds, a tail of beginners
+    const tiers = [[7.4, 10, 2], [10, 13, 4], [13, 17, 7], [17, 24, 10], [24, 35, 9], [35, 60, 6], [60, 110, 3]];
+    let k = 0;
+    for (const [lo, hi, n] of tiers) {
+      const c = Math.max(1, n + Math.floor(r() * 3) - 1);
+      for (let i = 0; i < c && k < names.length; i++, k++)
+        out.push({ uid: 'bot' + k, name: names[k], ms: Math.round((lo + (hi - lo) * Math.pow(r(), 1.25)) * 1000), smart: (r() < .5) || dsSmartOnly(day), at: t0 + Math.floor(Math.pow(r(), .85) * 864e5), bot: true });
+    }
+    return all ? out : out.filter(b => b.at <= Date.now());
+  }
+  // the board: the people who posted (with your own time even before it's posted), and the made-up times, fastest first
+  function dsBoard() {
+    const day = dsDay(), me = SY.user && SY.user.uid, mine = dsMine(), seen = new Set(), L = [];
+    for (const x of DS.real) if (!seen.has(x.uid) && typeof x.ms === 'number') { seen.add(x.uid); L.push({ ...x, me: x.uid === me }); }
+    if (mine && !L.some(x => x.me)) L.push({ uid: 'me', name: SY.user ? foName() : 'You', ms: mine.ms, smart: mine.smart, at: mine.t, me: true, local: true });
+    L.push(...dsBots(day));
+    return L.sort((a, b) => a.ms - b.ms || a.at - b.at);
+  }
+  function dsClock() {
+    const el = $('dsClock'); if (!el) return;
+    const left = Math.max(0, dsDayStart(dsDay()) + 864e5 - Date.now()), h = Math.floor(left / 36e5), m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1000) % 60;
+    el.textContent = `Ends in ${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+    if (DS.day && DS.day !== dsDay()) { dsUnlisten(); dsListen(); dsDraw(); }   // midnight in Jakarta with the sheet open: the new day's board
+    else if (dsBots(dsDay()).length !== DS.botN) dsDraw();   // a made-up time "arrived"
+  }
+  function dsDraw() {
+    const B = $('dsBody'); if (!B || $('dsSheet').hidden) return;
+    if (document.activeElement && document.activeElement.id === 'dsName') { DS.later = true; return; }   // not while you type your name
+    DS.later = false; DS.botN = dsBots(dsDay()).length;
+    const day = dsDay(), mine = dsMine(), smartWk = dsSmartOnly(day), conn = typeof SM !== 'undefined' && !!SM.conn;
+    $('dsTitle').textContent = dsNice(day);
+    const L = dsBoard(), myIdx = L.findIndex(x => x.me), rank = myIdx + 1;
+    let h = `<div class="ds-hero"><div class="ds-row"><span class="ds-clock" id="dsClock"></span>${smartWk ? `<span class="ds-chip">${DS_SMART_ICO} Smart cube only · through ${esc(dsNice(new Date(Date.parse(DS_SMART_END) - 864e5).toISOString().slice(0, 10)))}</span>` : '<span class="ds-chip">3×3 · one try</span>'}</div>`;
+    if (!mine) {
+      h += `<h3>One scramble. One try.</h3><p>Everyone in the world gets the same scramble today. ${smartWk ? 'This first week only smart-cube solves count.' : 'Do it once and see where you land.'} The scramble shows when you start.</p>`;
+      h += smartWk && !conn ? `<button type="button" class="ds-go" id="dsGo" data-act="connect">${DS_SMART_ICO} Connect my smart cube</button>` : '<button type="button" class="ds-go" id="dsGo" data-act="start">Start my solve</button>';
+    } else {
+      const top = mine.ms < DS_DNF && rank > 0 && rank <= 10;
+      h += `<div class="ds-time">${esc(dsFmt(mine.ms))}</div><div class="ds-sub">${rank > 0 ? `<span><b>#${rank}</b> of ${L.length} today</span>` : ''}${top ? '<span class="ds-chip gold">Top 10</span>' : ''}</div>`;
+      const left = top ? 'Stay in the top 10 until the day ends to earn the badge.' : `A new scramble comes out at ${dsResetAt()} your time.`;
+      h += `<div class="ds-small">${!SY.user && syncHere ? `Only you can see this time. <button type="button" data-act="signin">Sign in</button> to put it on the board.` : DS.sending ? 'Posting your time…' : mine.sent ? `On the board. ${left}` : smartWk && !mine.smart ? 'Not on the board: this week only smart-cube times count.' : left}</div>`;
+    }
+    h += '</div>';
+    if (SY.user && !(mine && mine.sent)) h += `<div class="ds-name"><label for="dsName">Your name on the board</label><input class="field" id="dsName" maxlength="20" value="${esc(foName())}"></div>`;
+    h += `<div class="ds-board-h"><b>Leaderboard</b><span class="ds-live${DS.live ? ' on' : ''}"><i></i>${DS.live ? 'Live' : syncHere && !DS.failed ? 'Connecting…' : 'Offline'} · ${plural(L.length, 'cuber')}</span></div>`;
+    if (!L.length) h += '<div class="ds-board"><div class="ds-empty">Nobody yet today. Be the first.</div></div>';
+    else {
+      const show = 25, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${i + 1}</span><span class="ds-nm"><span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${esc(dsFmt(x.ms))}</span></li>`;
+      L.slice(0, show).forEach((x, i) => { rows.push(row(x, i)); if (i === 9 && L.length > 10) rows.push('<li class="ds-cut">Top 10 earn a badge when the day ends</li>'); });
+      if (myIdx >= show) rows.push('<li class="ds-gap">⋯</li>', row(L[myIdx], myIdx));
+      h += `<ol class="ds-board" aria-label="Today's leaderboard">${rows.join('')}</ol>`;
+      DS.seen = new Set(L.map(x => x.uid));
+    }
+    if (DS.err) h += `<p class="drill-note err">${esc(DS.err)}</p>`;
+    const tops = Object.keys(db.dsTop || {}).length;
+    h += `<p class="ds-foot">A new Daily solve every day at 00.00 Jakarta time (${esc(dsResetAt())} your time).${tops ? ` You've been in the top 10 on ${plural(tops, 'day')}.` : ''}</p>`;
+    B.innerHTML = h; dsClock();
+  }
+  // live: Firestore's full SDK (loaded only while the sheet is open) sends every new time to everyone watching;
+  // if it can't load, the board is read again every 20 seconds instead
+  async function dsListen() {
+    if (!syncHere || DS.unsub || DS.poll) return;
+    const day = dsDay(); DS.day = day;
+    try {
+      await fbLoad();
+      const [appM, F] = await Promise.all([import(FB_URL + 'firebase-app.js'), import(FB_URL + 'firebase-firestore.js')]);
+      if ($('dsSheet').hidden || DS.day !== day) return;
+      const D = DS.D || (DS.D = F.getFirestore(appM.getApp()));
+      const q = F.query(F.collection(D, 'daily', day, 'results'), F.orderBy('ms'), F.limit(200));
+      DS.unsub = F.onSnapshot(q, s => { DS.real = s.docs.map(d => ({ uid: d.id, ...d.data() })); DS.live = true; DS.err = ''; dsDraw(); },
+        () => { DS.unsub = null; DS.live = false; dsPoll(); });
+    } catch (e) { dsPoll(); }
+  }
+  function dsPoll() {
+    if (DS.poll || $('dsSheet').hidden) return;
+    const read = async () => {
+      try {
+        const { fs, D } = await fbLoad(), day = dsDay();
+        const q = fs.query(fs.collection(D, 'daily', day, 'results'), fs.orderBy('ms'), fs.limit(200));
+        const real = (await fs.getDocs(q)).docs.map(d => ({ uid: d.id, ...d.data() }));
+        if (JSON.stringify(real) === JSON.stringify(DS.real) && DS.live) return;
+        DS.real = real; DS.day = day; DS.live = true; DS.failed = false; DS.err = '';
+      } catch (e) { if (DS.failed) return; DS.live = false; DS.failed = true; }
+      dsDraw();
+    };
+    read(); DS.poll = setInterval(read, 20000);
+  }
+  function dsUnlisten() { if (DS.unsub) try { DS.unsub(); } catch (e) {} DS.unsub = null; clearInterval(DS.poll); DS.poll = 0; DS.live = false; DS.real = []; DS.seen = new Set(); }
+  function dsOpen() {
+    const S = $('dsSheet'); if (!S.hidden) { dsDraw(); return; }
+    S.hidden = false; dlgOpen(S, $('dsClose')); $('dsTab').setAttribute('aria-expanded', 'true');
+    DS.seen = new Set(); dsDraw(); dsListen(); dsSend(); clearInterval(DS.tick); DS.tick = setInterval(dsClock, 1000);
+  }
+  function dsShut() {
+    const S = $('dsSheet'); if (S.hidden) return;
+    S.hidden = true; dlgClose(S); $('dsTab').setAttribute('aria-expanded', 'false'); clearInterval(DS.tick); dsUnlisten();
+  }
+  function dsDotDraw() { const d = $('dsDot'); if (d) d.hidden = !!dsMine() || !!dsArm; }
+  // set the timer up for today's scramble (smart cube week: only with the cube connected)
+  function dsStart() {
+    const day = dsDay();
+    if (dsMine()) return;
+    if (dsSmartOnly(day) && !(typeof SM !== 'undefined' && SM.conn)) { dsShut(); hwConnect(); return; }
+    if (drill || compOn()) { toast('End the drill or comp sim round first, then start the Daily solve.'); return; }
+    if (state !== 'idle') return;
+    if (EV() !== '333') { db.event = '333'; $('event').value = '333'; fillSessions(); save(); renderStats(); }
+    dsArm = day; dsShut();
+    if (view !== 'timer') { location.hash = 'timer'; showView('timer'); }
+    newScramble(); dsDotDraw();
+    toast(dsSmartOnly(day) ? 'Scramble your smart cube to match. Your first turn after that starts the clock.' : 'Here is today\'s scramble. You get one try.');
+  }
+  // the timer finished a solve while set up for the Daily solve (called from stop)
+  function dsSolved(solve) {
+    const day = dsArm; dsArm = null; dsDotDraw();
+    if (day !== dsDay()) { toast("A new day's Daily solve came out during that solve, so it wasn't counted. Try today's."); return; }
+    if (dsSmartOnly(day) && !solve.smart) { toast("Not counted: this week the Daily solve needs a smart cube. Your try wasn't used."); return; }
+    db.ds = db.ds || {}; if (db.ds[day]) return;
+    const ms = eff(solve);
+    db.ds[day] = { ms: ms === Infinity ? DS_DNF : Math.round(ms), smart: !!solve.smart, t: solve.t };
+    solve.dsd = day; save(); dsDotDraw(); dsSend();
+    setTimeout(dsOpen, 1200);   // after the time has shown on the clock
+  }
+  async function dsSend() {
+    const day = dsDay(), r = dsMine();
+    if (!r || r.sent || !SY.user || DS.sending || !syncHere || (dsSmartOnly(day) && !r.smart)) return;
+    DS.sending = true; DS.err = ''; dsDraw();
+    try {
+      const { fs, D } = await fbLoad(), ref = fs.doc(D, 'daily', day, 'results', SY.user.uid);
+      try { await fs.setDoc(ref, { name: foName().slice(0, 20) || 'Cuber', ms: Math.max(1000, r.ms), smart: !!r.smart, at: Date.now() }); }
+      catch (e) { if (!(await fs.getDoc(ref)).exists()) throw e; }   // already posted from another device: that one stands
+      r.sent = true; r.uid = SY.user.uid; save();
+    } catch (e) { DS.err = /permission/i.test(String(e && (e.code || e.message))) ? "The board didn't take your time. Try again later." : 'Could not post your time. Check your connection.'; }
+    DS.sending = false; dsDraw();
+  }
+  function dsAuth(u) { if (u) dsSend(); dsDraw(); if (u) setTimeout(dsJudge, 3000); }
+  // after a day is over, its board is final: work out where you finished, and give the badge for a top 10
+  async function dsJudge() {
+    const today = dsDay(), days = Object.keys(db.ds || {}).filter(d => d < today && db.ds[d].sent && db.ds[d].rank == null);
+    if (!days.length || !syncHere || DS.judging) return;
+    DS.judging = true;
+    try {
+      const { fs, D } = await fbLoad();
+      for (const day of days) {
+        const r = db.ds[day];
+        const q = fs.query(fs.collection(D, 'daily', day, 'results'), fs.orderBy('ms'), fs.limit(30));
+        const real = (await fs.getDocs(q)).docs.filter(d => d.id !== r.uid).map(d => d.data().ms);
+        const rank = r.ms >= DS_DNF ? 0 : 1 + real.filter(ms => ms < r.ms).length + dsBots(day, true).filter(b => b.ms < r.ms).length;
+        r.rank = rank;
+        if (rank && rank <= 10) { db.dsTop = db.dsTop || {}; db.dsTop[day] = rank; toast(`You finished #${rank} in the ${dsNice(day)} Daily solve: top 10!`); }
+        save();
+      }
+      achCheck();
+    } catch (e) {}
+    DS.judging = false;
+  }
+  $('dsTab').addEventListener('click', e => { unfocus(e.currentTarget); dsOpen(); });
+  $('dsClose').addEventListener('click', dsShut);
+  $('dsSheet').addEventListener('click', e => {
+    if (e.target === e.currentTarget) { dsShut(); return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'start') dsStart();
+    else if (b.dataset.act === 'connect') { dsShut(); hwConnect(); }
+    else if (b.dataset.act === 'signin') { dsShut(); syncSignIn(); }
+  });
+  $('dsSheet').addEventListener('change', e => { if (e.target.id === 'dsName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; foName(); save(); } });
+  $('dsSheet').addEventListener('focusout', e => { if (e.target.id === 'dsName' && DS.later) setTimeout(dsDraw, 0); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dsSheet').hidden && DLG[DLG.length - 1]?.el === $('dsSheet')) { e.preventDefault(); dsShut(); } });
+  setTimeout(() => { try { dsDotDraw(); } catch (e) { console.error(e); } }, 0);
+  setInterval(() => { dsDotDraw(); dsJudge(); }, 600000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { dsDotDraw(); dsJudge(); } });
   async function proLoadPlans() {
     if (PRO.plans || PRO.loading) return;
     PRO.loading = true; PRO.plansErr = ''; if (!$('paywall').hidden) pwDraw();
@@ -11988,7 +12288,7 @@ body { font-weight: 700; }
     const extra = { maxDay: Math.max(0, ...Object.values(perDay)), learned: Object.values(db.learned).filter(Boolean).length,
       bgn: Object.values(db.bgn || {}).filter(Boolean).length, coach: db.coachDone || 0, races: db.races || 0,
       smart: all.some(x => x.smart), stk: all.some(x => x.stk), bld: bestOf('333bf') < Infinity, oh: bestOf('oh'), clean,
-      night: hours.some(h => h < 4), early: hours.some(h => h >= 5 && h < 7) };
+      night: hours.some(h => h < 4), early: hours.some(h => h >= 5 && h < 7), dsTop: Object.keys(db.dsTop || {}).length > 0 };
     return { ...extra, n: all.length, best, ao5, ao12, streak: dayRun(days), today: days.has(dayKey(Date.now())), dailyRun: dayRun(new Set(Object.keys(dailyN).filter(d => dailyN[d] >= 5))),
       daily: Object.values(dailyN).some(n => n >= 5), events: new Set(keys.filter(k => db.solves[k].some(x => !x.ex)).map(evOfKey)).size,
       comp: full.length > 0, compGoal: full.some(a => a < db.goal * 1000), learnedAll,
@@ -12034,6 +12334,7 @@ body { font-weight: 700; }
     ['daily', 'Daily 5', 'Finish all five Daily scrambles in one day.', S => S.daily],
     ['daily7', 'Daily week', 'Finish the Daily 5 on 7 days in a row.', S => S.dailyRun >= 7],
     ['daily30', 'Daily month', 'Finish the Daily 5 on 30 days in a row.', S => S.dailyRun >= 30],
+    ['dsTop10', 'Daily top 10', 'Finish in the top 10 of a Daily solve leaderboard (given when that day ends).', S => S.dsTop],
     ['plan', 'Plan done', "Finish everything in a day's practice plan.", S => S.plan],
     ['comp', 'Competitor', 'Finish a comp sim round.', S => S.comp],
     ['compgoal', 'Podium', 'Finish a comp sim round under your goal.', S => S.compGoal],
@@ -12184,7 +12485,7 @@ body { font-weight: 700; }
     el.innerHTML = `<span class="dg-dots" aria-hidden="true">${Array.from({ length: DAY_GOAL }, (_, i) => `<i${i < c ? ' class="on"' : ''}></i>`).join('')}</span><span class="dg-text"><b>${esc(title)}</b><span>${esc(note)}</span></span>`;
   }
   const BADGE_ICO = { star: 'M12 2l3 7 7 .6-5.3 4.7 1.6 7L12 17.6 5.7 21.3l1.6-7L2 9.6 9 9z', tick: 'M5 12.5l4.5 4.5L19 7', flame: 'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z', grid: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z' };
-  const badgeKind = id => /^streak/.test(id) ? ['flame', '#FF9A3C'] : /^(sub|ao)/.test(id) ? ['star', '#FFC531'] : /^(learned|oll|pll|f2l|coll|bgn)/.test(id) ? ['grid', '#4D8DFF'] : ['tick', '#3DD68C'];
+  const badgeKind = id => /^streak/.test(id) ? ['flame', '#FF9A3C'] : /^(sub|ao|ds)/.test(id) ? ['star', '#FFC531'] : /^(learned|oll|pll|f2l|coll|bgn)/.test(id) ? ['grid', '#4D8DFF'] : ['tick', '#3DD68C'];
   // Getting faster: your rolling ao5 or ao12 on 3×3 over the last four weeks (or your last solves, if they're older).
   // Faster is up. One line, a soft fill under it, and how much faster (or slower) the newest point is than the first.
   function fasterHtml() {
