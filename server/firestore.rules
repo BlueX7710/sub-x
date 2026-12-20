@@ -11,6 +11,9 @@ rules_version = '2';
 //   profiles/{uid}              a person's profile (name, colour, motto, 3×3 bests, a best time they typed, a background, the stats and up to 6 badges they show, duel record), opened by signed-in people one at a time
 //   duels/{id}/results/{uid}    a duel between two friends, id <day>_<uid>_<uid>: each one's time, shown to the other once they've posted theirs
 //   duels/{id}/played/{uid}     a mark that one of them has had their go (readable by both before they play)
+//   friendReqs/{to}/from/{from} a friend request; two of them, one each way, make a friendship (both can delete either)
+//   battles/{id}                a live battle room for two friends, id <uid>_<uid>: who invited, the round, a seed, its state
+//   battles/{id}/p/{uid}        each player's round in it: status, time, and their smart cube's stickers and last turns
 service cloud.firestore {
   match /databases/{database}/documents {
     function me(uid) { return request.auth != null && request.auth.uid == uid; }
@@ -20,6 +23,16 @@ service cloud.firestore {
         && request.time < timestamp.date(int(day.split('-')[0]), int(day.split('-')[1]), int(day.split('-')[2])) + duration.value(17, 'h');
     }
     // a duel's id is <day>_<uid>_<uid>, the two uids in order; only those two people take part
+    // two people are friends when each has sent the other a request
+    function friends(a, b) {
+      return exists(/databases/$(database)/documents/friendReqs/$(a)/from/$(b)) && exists(/databases/$(database)/documents/friendReqs/$(b)/from/$(a));
+    }
+    // a battle's id is <uid>_<uid>, in order; only those two take part
+    function inBattle(id) {
+      return request.auth != null && id.matches('^[A-Za-z0-9]{10,64}_[A-Za-z0-9]{10,64}$')
+        && id.split('_')[0] < id.split('_')[1]
+        && (request.auth.uid == id.split('_')[0] || request.auth.uid == id.split('_')[1]);
+    }
     function inDuel(id) {
       return request.auth != null
         && id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_[A-Za-z0-9]{10,64}_[A-Za-z0-9]{10,64}$')
@@ -107,7 +120,7 @@ service cloud.firestore {
       allow get: if request.auth != null;
       allow list: if false;
       allow create, update: if me(uid)
-        && request.resource.data.keys().hasOnly(['name', 'color', 'motto', 'pb', 'ao5', 'ao12', 'n', 'streak', 'best', 'badges', 'nb', 'dw', 'dl', 'bg', 'st', 'at'])
+        && request.resource.data.keys().hasOnly(['name', 'color', 'motto', 'pb', 'ao5', 'ao12', 'n', 'streak', 'best', 'badges', 'nb', 'dw', 'dl', 'bg', 'st', 'on', 'at'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
         && request.resource.data.color is int && request.resource.data.color >= 0 && request.resource.data.color <= 7
         && request.resource.data.motto is string && request.resource.data.motto.size() <= 40
@@ -123,6 +136,7 @@ service cloud.firestore {
         && (!('nb' in request.resource.data) || (request.resource.data.nb is int && request.resource.data.nb >= 0))
         && (!('dw' in request.resource.data) || (request.resource.data.dw is int && request.resource.data.dw >= 0))
         && (!('dl' in request.resource.data) || (request.resource.data.dl is int && request.resource.data.dl >= 0))
+        && (!('on' in request.resource.data) || request.resource.data.on is int)
         && request.resource.data.at is int;
       allow delete: if me(uid);
     }
@@ -148,6 +162,50 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at is int;
       allow delete: if me(uid);
       allow update: if false;
+    }
+
+    // Friend requests: you send one into their inbox (friendReqs/<them>/from/<you>) and they add you back with one into
+    // yours. Only the person it's for lists their inbox; either of the two can delete a request (saying no, or unfriending).
+    match /friendReqs/{to}/from/{from} {
+      allow get: if me(to) || me(from);
+      allow list: if me(to);
+      allow create: if me(from) && to != from && to.matches('^[A-Za-z0-9]{10,64}$')
+        && request.resource.data.keys().hasOnly(['name', 'code', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
+        && request.resource.data.code is string && request.resource.data.code.size() <= 8
+        && request.resource.data.at is int;
+      allow delete: if me(to) || me(from);
+      allow update: if false;
+    }
+
+    // Live battles between two friends (both requests in place): the room says who invited, the round, a scramble seed
+    // and its state; each player writes only their own round (status, time, their smart cube's stickers and last turns).
+    match /battles/{id} {
+      allow get: if inBattle(id);
+      allow list: if false;
+      allow create, update: if inBattle(id) && friends(id.split('_')[0], id.split('_')[1])
+        && request.resource.data.keys().hasOnly(['by', 'r', 'st', 'at', 'seed'])
+        && (!('by' in request.resource.data) || request.resource.data.by == id.split('_')[0] || request.resource.data.by == id.split('_')[1])
+        && (!('r' in request.resource.data) || (request.resource.data.r is int && request.resource.data.r >= 0 && request.resource.data.r <= 100000))
+        && request.resource.data.st in ['inv', 'on', 'end']
+        && (!('seed' in request.resource.data) || (request.resource.data.seed is string && request.resource.data.seed.size() <= 16))
+        && request.resource.data.at is int;
+      allow delete: if inBattle(id);
+    }
+    match /battles/{id}/p/{uid} {
+      allow get, list: if inBattle(id);
+      allow create, update: if me(uid) && inBattle(id)
+        && request.resource.data.keys().hasOnly(['st', 'r', 'ms', 'pen', 'f', 'n', 'mv', 'name', 'at'])
+        && request.resource.data.st in ['in', 'ready', 'go', 'done', 'out']
+        && request.resource.data.r is int
+        && (!('ms' in request.resource.data) || (request.resource.data.ms is int && request.resource.data.ms >= 0 && request.resource.data.ms <= 999999999))
+        && (!('pen' in request.resource.data) || (request.resource.data.pen is string && request.resource.data.pen.size() <= 4))
+        && (!('f' in request.resource.data) || (request.resource.data.f is string && request.resource.data.f.size() <= 54))
+        && (!('n' in request.resource.data) || request.resource.data.n is int)
+        && (!('mv' in request.resource.data) || (request.resource.data.mv is string && request.resource.data.mv.size() <= 200))
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.at is int;
+      allow delete: if me(uid) && inBattle(id);
     }
 
     // Short share links: anyone (signed in or not) adds one and opens one by its 7-letter name; nobody lists, changes

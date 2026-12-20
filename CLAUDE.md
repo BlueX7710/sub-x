@@ -39,8 +39,14 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   Firestore `onSnapshot`, polling as a fallback). Smart cube only until `DS_SMART_END` (27 Dec 2026), enforced in the page and the
   rules. `DS_BOTS` adds made-up times seeded by the date. The "Daily top 10" achievement is given by `dsJudge` once the day is over.
   Needs `server/firestore.rules` published in the Firebase console, or the board stays "Offline".
-  Friends (the Friends box on the Me page, `#frPanel`; the Daily board keeps a Friends view): `friendCodes/{code}` maps a 6-character
-  code to a uid and name; the list itself is `db.friends` (synced). Links are `?friend=<code>`. Profiles are `profiles/{uid}` (name,
+  Friends (the Friends tab, `#view-friends` with `#frPanel`; the Daily board keeps a Friends view): `friendCodes/{code}` maps a 6-character
+  code to a uid and name; the list itself is `db.friends` (synced, `st` 'out' until they add you back, then 'ok'). Friendship is two-way:
+  `friendReqs/{to}/from/{from}`, one each way (`frSync` reads your inbox; old one-way friends were turned into requests). Online is
+  `profiles/{uid}.on` (`frPing`, every minute). Live battles: `battles/<uid>_<uid>` (room: `by`, round `r`, `seed`, `st` inv/on/end) and
+  `battles/<id>/p/{uid}` (status, time, smart-cube facelets `f`, turn count `n`, last turns `mv`), live through Firestore's full SDK
+  (`fsLive`, `btWatchAll` listens to each friend's room for invites); the `#btSheet` puts their cube on top and yours at the bottom, and the
+  timer runs it through `duelArm` with `live: true`. Rules are tested with the Firestore emulator (firebase-tools@14 runs on the JDK 21 in
+  `SubXBuild`; newer ones need Java 25). The phone's bottom bar is Timer, Learn, Daily, Friends, Me (Stats is the Timer page's button). Links are `?friend=<code>`. Profiles are `profiles/{uid}` (name,
   colour, motto, 3×3 bests, a typed `best`, up to 6 showcase `badges`, a background `bg` (`PC_BG`), up to 6 chosen stats `st` (`PC_ST`), `nb`, duel `dw`/`dl`; sent by `profSend` when they change; the card is `pcHtml`, ranks `RANKS` from the best ao5); a friend's opens in `#pfSheet`. Duels: `duels/<day>_<uid>_<uid>`
   (uids sorted, Jakarta day), `results/{uid}` readable by the other only once theirs exists, `played/{uid}` as the "they've gone" mark;
   your tries are `db.duels`. The Smart cube box is hidden in Progress (`#statBody:not(.hw-more)`) and opens only through the
