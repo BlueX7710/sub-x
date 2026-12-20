@@ -41,7 +41,7 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   Needs `server/firestore.rules` published in the Firebase console, or the board stays "Offline".
   Friends (the Friends box on the Me page, `#frPanel`; the Daily board keeps a Friends view): `friendCodes/{code}` maps a 6-character
   code to a uid and name; the list itself is `db.friends` (synced). Links are `?friend=<code>`. Profiles are `profiles/{uid}` (name,
-  colour, motto, 3×3 bests, a typed `best`, 3 showcase `badges`, `nb`, duel `dw`/`dl`; sent by `profSend` when they change; the card is `pcHtml`, ranks `RANKS` from the best ao5); a friend's opens in `#pfSheet`. Duels: `duels/<day>_<uid>_<uid>`
+  colour, motto, 3×3 bests, a typed `best`, up to 6 showcase `badges`, a background `bg` (`PC_BG`), up to 6 chosen stats `st` (`PC_ST`), `nb`, duel `dw`/`dl`; sent by `profSend` when they change; the card is `pcHtml`, ranks `RANKS` from the best ao5); a friend's opens in `#pfSheet`. Duels: `duels/<day>_<uid>_<uid>`
   (uids sorted, Jakarta day), `results/{uid}` readable by the other only once theirs exists, `played/{uid}` as the "they've gone" mark;
   your tries are `db.duels`. The Smart cube box is hidden in Progress (`#statBody:not(.hw-more)`) and opens only through the
   Bluetooth popover's "3D cube and more". Rules are deployed with `npx firebase-tools deploy --only firestore:rules --project sub-x-feb6b`
