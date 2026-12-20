@@ -5731,7 +5731,7 @@ body { font-weight: 700; }
     const inComp = compOn() && !compDone(compSolves());
     if (compOn() && !inComp) delete db.comp;   // the first solve after a finished round is a normal one
     if (inComp) { solve.comp = db.comp.id; if (db.comp.lim && eff(solve) >= db.comp.lim) solve.pen = 'dnf'; }   // +2 included (A1a5)
-    if (dsArm || duelArm) {   // the Daily solve or a duel: its own record, not a solve in your session
+    if (dsArm || duelArm) {   // the Daily solve or a duel: its own record, not a solve in your session (a live battle's goes in too: btSolved)
       setState('idle');
       if (dsArm && typeof dsSolved === 'function') dsSolved(solve);
       const live = duelArm && duelArm.live;
@@ -12482,7 +12482,7 @@ body { font-weight: 700; }
     BT.me.st = on ? 'ready' : 'in'; btPut({ st: BT.me.st }, true); btCheck(); btDraw();
   }
   function btCheck() {
-    if (BT.phase === 'scr' && BT.me.st === 'ready' && BT.them.st === 'ready' && BT.them.r === BT.r) { BT.phase = 'count'; BT.cnt0 = performance.now(); }
+    if (BT.phase === 'scr' && BT.me.st === 'ready') { BT.phase = 'insp'; inspGo(); }   // scrambled: your inspection starts now, whether or not they're done
     if (BT.phase === 'done' && BT.them.st === 'done' && BT.them.r === BT.r && !BT.counted[BT.r]) {
       BT.counted[BT.r] = 1;
       const a = BT.me.ms, b = BT.them.ms, R = db.bt = db.bt || {}, x = R[BT.uid] = R[BT.uid] || { w: 0, l: 0 };
@@ -12490,7 +12490,7 @@ body { font-weight: 700; }
       save(); say(a < b ? 'You win' : b < a ? `${frName(BT.uid)} wins` : 'A tie');
     }
   }
-  function btStarted() { BT.phase = 'run'; BT.me.st = 'go'; btPut({ st: 'go' }, true); btDraw(); }
+  function btStarted() { BT.phase = 'run'; BT.me.st = 'go'; BT.stopTried = false; btPut({ st: 'go' }, true); btDraw(); }
   // a round's numbers, sent with your time: "cross,F2L,OLL,last turn,turns" (ms after the first turn; -1 without CFOP steps)
   function btStatOf(solve) {
     const toks = String(solve.mv || '').split(' ').filter(Boolean); if (!toks.length) return '';
@@ -12505,7 +12505,7 @@ body { font-weight: 700; }
   function btStatsHtml(n) {
     const A = btStatRead(BT.me.sx), tDone = BT.them.st === 'done' && BT.them.r === BT.r, B = tDone ? btStatRead(BT.them.sx) : null;
     if (!A && !B) return '';
-    const rows = [['Time', BT.me.ms, tDone ? BT.them.ms : null, x => x >= DS_DNF ? 'DNF' : fmt(x), 1], ['Turns', A && A.n, B && B.n, x => String(x), 1], ['TPS', A && A.tps, B && B.tps, x => x.toFixed(2), -1]];
+    const rows = [['Time', BT.me.ms, tDone ? BT.them.ms : null, x => x >= DS_DNF ? 'DNF' : fmt(x) + (x === BT.me.ms && BT.me.pb ? ' PB' : ''), 1], ['Turns', A && A.n, B && B.n, x => String(x), 1], ['TPS', A && A.tps, B && B.tps, x => x.toFixed(2), -1]];
     ['Cross', 'F2L', 'OLL', 'PLL'].forEach((nm, i) => rows.push([nm, A && A.steps && A.steps[i], B && B.steps && B.steps[i], x => fmt(x), 1]));
     const body = rows.filter(r => r[1] != null || r[2] != null).map(([nm, a, b, f, lo]) => {
       const both = a != null && b != null, aw = both && (lo > 0 ? a < b : a > b), bw = both && (lo > 0 ? b < a : b > a);
@@ -12520,7 +12520,11 @@ body { font-weight: 700; }
   }
   function btSolved(solve) {   // from stop: your time for this round
     const ms = eff(solve);
-    BT.me = { st: 'done', ms: ms === Infinity ? DS_DNF : Math.round(ms), sx: btStatOf(solve) }; BT.phase = 'done';
+    const keep = { ...solve, battle: 1 }, L = db.solves[db.event] = db.solves[db.event] || []; L.push(keep);   // (the battle set the event to 3x3)
+    const pb = ms !== Infinity && L.length > 1 && L.every(x => x === keep || eff(x) > ms);
+    afterPaint(() => { try { renderStats(); } catch (e) {} });
+    if (pb) { say('New PB'); toast(`New PB: ${fmt(ms)}! Saved with your 3×3 times.`); }
+    BT.me = { st: 'done', ms: ms === Infinity ? DS_DNF : Math.round(ms), sx: btStatOf(solve), pb }; BT.phase = 'done';
     btPut({ st: 'done', ms: BT.me.ms, pen: solve.pen || '', ...btCubeOf() }, true); btSx(BT.me.sx);
     if (!(typeof SM !== 'undefined' && SM.conn)) btCubeSet(BT.mine, Cube.solved(3));
     btCheck(); btDraw();
@@ -12550,7 +12554,13 @@ body { font-weight: 700; }
     const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
     if (BT.phase === 'scr') { if (!sm) btReady(BT.me.st !== 'ready'); return; }
     if (BT.phase === 'insp' && state === 'inspecting') { holdFrom = 'inspecting'; start(); btStarted(); return; }
-    if (BT.phase === 'run' && state === 'running') { if (!sm) { stop(); ignoreRelease = false; } else smartStopAsk(); return; }
+    if (BT.phase === 'run' && state === 'running') {
+      if (!sm) { stop(); ignoreRelease = false; return; }
+      if (BT.stopTried) { lastPen = 'dnf'; stop(); ignoreRelease = false; return; }   // the cube says it isn't solved: you stop it anyway, as a DNF
+      smartStopAsk(); const r = BT.r;   // a solved cube stops the clock at once; if it hasn't in 3 seconds, Stop anyway is offered
+      setTimeout(() => { if (BT.id && BT.r === r && BT.phase === 'run' && state === 'running') { BT.stopTried = true; btDraw(); } }, 3200);
+      return;
+    }
     if (BT.phase === 'done' && BT.them.st === 'done') btRematch();
   }
   async function btRematch() {
@@ -12593,7 +12603,7 @@ body { font-weight: 700; }
     if (sm !== BT.lastSm) { BT.lastSm = sm; btDraw(); }   // the cube connected or dropped: the sheet says what to do
     BT.raf = requestAnimationFrame(btTick);
   }
-  const BT_ST = { in: 'Scrambling…', ready: 'Ready', go: 'Solving', done: 'Done', out: 'Left' };
+  const BT_ST = { in: 'Scrambling…', ready: 'Inspecting', go: 'Solving', done: 'Done', out: 'Left' };
   function btDraw() {
     if (!BT.id || !$('btBody')) return;
     const n = frName(BT.uid), sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T, me = BT.me, th = BT.them, rec = (db.bt || {})[BT.uid] || { w: 0, l: 0 };
@@ -12615,15 +12625,19 @@ body { font-weight: 700; }
     else if (BT.phase === 'err') { note = "Couldn't reach the battle. Check your connection."; btns = '<button type="button" class="ds-go" data-bt="close">Close</button>'; }
     else if (BT.phase === 'left') { note = `${n} left the battle.`; btns = '<button type="button" class="ds-go" data-bt="close">Close</button>'; }
     else if (BT.phase === 'scr') {
-      note = sm ? (SM.T.done ? (th.st === 'ready' ? 'Both ready…' : `Scrambled. Waiting for ${n}.`) : $('smartNote').textContent || 'Scramble your smart cube to match.') : 'Battles need your smart cube. Connect it to scramble.';
+      note = sm ? ($('smartNote').textContent || 'Scramble your smart cube to match.') + ' Your inspection starts as soon as it is scrambled.' : 'Battles need your smart cube. Connect it to scramble.';
       btns = sm ? '' : '<button type="button" class="ds-go" data-bt="conn">Connect my smart cube</button>';
     }
     else if (BT.phase === 'count') note = 'Get ready…';
-    else if (BT.phase === 'insp') { note = sm ? 'Inspect: your first turn starts your clock.' : 'Inspect, then press Start.'; btns = sm ? '' : '<button type="button" class="ds-go" data-bt="go">Start</button>'; }
-    else if (BT.phase === 'run') { note = sm ? 'Solve it: your clock stops by itself.' : 'Press Stop when it is solved.'; btns = `<button type="button" class="ds-go stop" data-bt="go">${sm ? 'Done? Stop' : 'Stop'}</button>`; }
+    else if (BT.phase === 'insp') { note = (sm ? 'Inspect: your first turn starts your clock.' : 'Inspect, then press Start.') + (th.st === 'in' ? ` ${n} is still scrambling.` : ''); btns = sm ? '' : '<button type="button" class="ds-go" data-bt="go">Start</button>'; }
+    else if (BT.phase === 'run') {
+      const any = sm && BT.stopTried;
+      note = any ? "Your cube doesn't look solved. Finish it, or stop now as a DNF." : sm ? 'Solve it: your clock stops by itself, or press Stop.' : 'Press Stop when it is solved.';
+      btns = `<button type="button" class="ds-go stop" data-bt="go">${any ? 'Stop anyway (DNF)' : 'Stop'}</button>`;
+    }
     else if (BT.phase === 'done') {
-      if (th.st !== 'done' || th.r !== BT.r) note = th.st === 'out' ? `${n} left.` : `Done. Waiting for ${n}…`;
-      else { const a = me.ms, b = th.ms; note = a < b ? `You win by ${pfGap(Math.min(b, 6e5) - a)}!` : b < a ? `${n} wins by ${pfGap(Math.min(a, 6e5) - b)}.` : 'A tie!'; btns = '<button type="button" class="ds-go" data-bt="go">Rematch</button>'; }
+      if (th.st !== 'done' || th.r !== BT.r) note = (me.pb ? 'New PB! ' : '') + (th.st === 'out' ? `${n} left.` : `Done. Waiting for ${n}…`);
+      else { const a = me.ms, b = th.ms; note = (me.pb ? 'New PB! ' : '') + (a >= DS_DNF && b >= DS_DNF ? 'Both DNF: nobody wins this one.' : b >= DS_DNF ? `You win: ${n}'s solve was a DNF.` : a >= DS_DNF ? `${n} wins: your solve was a DNF.` : a < b ? `You win by ${pfGap(b - a)}!` : b < a ? `${n} wins by ${pfGap(a - b)}.` : 'A tie!'); btns = '<button type="button" class="ds-go" data-bt="go">Rematch</button>'; }
     }
     $('btNote').textContent = note; $('btBtns').innerHTML = (BT.phase === 'done' ? btStatsHtml(n) : '') + btns;
     $('btSheet').classList.toggle('bt-won', BT.phase === 'done' && th.st === 'done' && me.ms < th.ms);

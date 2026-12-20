@@ -45,7 +45,7 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   `profiles/{uid}.on` (`frPing`, every minute). Live battles: `battles/<uid>_<uid>` (room: `by`, round `r`, `seed`, `st` inv/on/end) and
   `battles/<id>/p/{uid}` (status, time, smart-cube facelets `f`, turn count `n`, last turns `mv`), live through Firestore's full SDK
   (`fsLive`, `btWatchAll` listens to each friend's room for invites); the `#btSheet` puts their cube on top and yours at the bottom, and the
-  timer runs it through `duelArm` with `live: true`. Battles need a connected smart cube (`btNeedCube`); the sheet is full screen and
+  timer runs it through `duelArm` with `live: true`. Battles need a connected smart cube (`btNeedCube`); each player's inspection starts once their own cube is scrambled (no waiting for the other); `btSolved` saves the solve into your 3×3 times (`battle: 1`) and checks for a PB; the sheet is full screen and
   `btMin` shrinks it to a bar (`.bt-min`, not modal) and back; the round's numbers are `sx` in the player doc ("cross,F2L,OLL,last,turns",
   sent alone by `btSx` so the time still gets through if the rules lack `sx`). Rules are tested with the Firestore emulator (firebase-tools@14 runs on the JDK 21 in
   `SubXBuild`; newer ones need Java 25). The phone's bottom bar is Timer, Learn, Daily, Stats, Me. Links are `?friend=<code>`. Profiles are `profiles/{uid}` (name,
