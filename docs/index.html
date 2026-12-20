@@ -9927,23 +9927,39 @@ body { font-weight: 700; }
     return s === 'f2l' ? SmartCore.f2lSolvedTop(st) : s === 'oll' ? SmartCore.ollSolvedTop(st) : s === 'coll' ? SmartCore.ollSolvedTop(st) && cornersDoneBottom(st) : SmartCore.solvedUpToAuf(st);
   }
   // A turn whose message never arrives leaves Sub-X (and the 3D cube) one turn off the real cube. So once you stop
-  // turning for a moment (not while the timer runs), ask the cube for its state: its FACELETS reply puts both right.
+  // turning for a moment, ask the cube for its state: its FACELETS reply puts both right. Mid-solve it ends the solve
+  // if the cube is solved but a lost turn kept Sub-X from seeing it.
   let smartAskT = 0;
   function smartAskLater() {
     clearTimeout(smartAskT);
     smartAskT = setTimeout(() => {
-      const c = SM.conn; if (!c || state === 'running' || (c.capabilities && c.capabilities.facelets === false)) return;
+      const c = SM.conn; if (!c || (c.capabilities && c.capabilities.facelets === false)) return;
+      SM.askAt = Date.now();
       try { Promise.resolve(c.sendCommand({ type: 'REQUEST_FACELETS' })).catch(() => {}); } catch (e) {}
     }, 1200);
   }
+  // Stop pressed in a smart solve (the Daily solve or a duel): the cube says whether it's solved, rather than a
+  // guess. A cube that can't report its state ends the solve at its last turn.
+  function smartStopAsk() {
+    const c = SM.conn, n = SM.moves ? SM.moves.length : 0;
+    if (!c || (c.capabilities && c.capabilities.facelets === false)) { if (n) smartFinish(); else { stop(); ignoreRelease = false; } return; }
+    SM.stopAsk = SM.askAt = Date.now();
+    try { Promise.resolve(c.sendCommand({ type: 'REQUEST_FACELETS' })).catch(() => {}); } catch (e) {}
+    setTimeout(() => { if (SM.stopAsk && state === 'running') { SM.stopAsk = 0; toast("Your cube didn't answer. Check it's still connected (the Bluetooth button at the top)."); } }, 3000);
+  }
   function smartMove(m, ts, ev) {
     if (ev) smartAskLater();   // (only for real turns from the cube)
+    SM.lastMoveAt = Date.now();
     const before = SmartCore.clone(SM.cur);
     Cube.apply(SM.cur, 3, m); live3dMove(m);
-    if (trainerActive() && trSmartMove(m)) return;
-    if (tpsSmartMove(m)) return;
-    if (exampleActive() && exSmartMove(m)) return;
-    if (memoActive() && memoSmartMove(m)) return;
+    // a Daily solve or a duel takes every turn, even with a trainer open on Learn behind its sheet
+    const armed = (typeof dsArm !== 'undefined' && dsArm) || (typeof duelArm !== 'undefined' && duelArm);
+    if (!armed) {
+      if (trainerActive() && trSmartMove(m)) return;
+      if (tpsSmartMove(m)) return;
+      if (exampleActive() && exSmartMove(m)) return;
+      if (memoActive() && memoSmartMove(m)) return;
+    }
     if (state === 'running') {
       SM.moves.push({ m, t: ts, lost: !!ev && ev.localTimestamp == null }); if (ev) SM.raw.push(ev);
       if (SmartCore.isSolved(SM.cur) || (f2lMode() && SmartCore.f2lSolvedTop(SM.cur)) || (drill && drillDone(SM.cur))) smartFinish();   // F2L practice stops when the pairs are in, a drill when its step is done
@@ -10037,7 +10053,14 @@ body { font-weight: 700; }
     }
     else if (ev.type === 'FACELETS') {
       if (ev.facelets && ev.facelets.length !== 54) { smartNot3x3(); return; }   // a 2×2 smart cube
-      if (state === 'running') return;
+      if (state === 'running') {   // mid-solve: finish if the cube is solved; put Sub-X right if no turn came since we asked
+        const st = SmartCore.fromFacelets(ev.facelets), asked = SM.stopAsk; SM.stopAsk = 0;
+        const quiet = SM.askAt && !(SM.lastMoveAt > SM.askAt);
+        if (quiet && SM.moves && SM.moves.length && (SmartCore.isSolved(st) || (f2lMode() && SmartCore.f2lSolvedTop(st)) || (drill && drillDone(st)))) { SM.cur = st; smartFinish(); return; }
+        if (quiet) SM.cur = st;
+        if (asked) toast("Your cube isn't solved yet. Finish it and the clock stops by itself.");
+        return;
+      }
       SM.cur = SmartCore.fromFacelets(ev.facelets); SM.fSerial = ev.serial ? ev.serial : null;   // 0 is unknown: some GAN cubes (iCarry 2) report 0 at move 255
       if (live3dOn()) live3dSync();   // the 3D cube on screen shows the cube's own state too, not only Sub-X's count of turns
       if (SM.T) { SmartCore.step(SM.T, SM.cur, null); smartShow(); if (SM.T.done) smartReadyGo(); }
@@ -11840,7 +11863,7 @@ body { font-weight: 700; }
       const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T, run = state === 'running', ready = !sm || SM.T.done;
       h += `<div class="ds-row"><span class="ds-chip">Duel · one try</span></div><div class="ds-scr">${$('scramble').innerHTML}</div><p class="ds-note">${esc(dsNoteText(true))}</p>`;
       h += `<button type="button" class="ds-run${run ? ' on' : ''}" id="duRun" data-act="dugo"${run && sm ? ' disabled' : ''} aria-label="${run ? 'Stop' : 'Start'}">${run ? clock.innerHTML : '0.00'}</button>`;
-      h += run ? (sm ? '' : '<button type="button" class="ds-go stop" data-act="dugo">Stop</button>')
+      h += run ? `<button type="button" class="ds-go stop" data-act="dugo">${sm ? 'Done? Stop' : 'Stop'}</button>`
         : `<button type="button" class="ds-go" data-act="dugo"${ready ? '' : ' disabled'}>${ready ? 'Start' : 'Scramble your cube first'}</button><button type="button" class="ds-back" data-act="ducancel">Not now</button>`;
     } else if (!d.mine) {
       h += `<div class="ds-row"><span class="ds-chip">Today's duel</span>${d.played ? `<span class="ds-chip gold">${esc(name)} has played</span>` : w + l ? `<span class="ds-chip">Head to head ${w}–${l}</span>` : ''}</div>`;
@@ -11880,7 +11903,7 @@ body { font-weight: 700; }
   function duGo() {   // the Start / Stop button and the big clock
     if (!duelArm) return;
     const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
-    if (state === 'running') { if (!sm) { stop(); ignoreRelease = false; } return; }
+    if (state === 'running') { if (!sm) { stop(); ignoreRelease = false; } else smartStopAsk(); return; }
     if (state !== 'idle' || (sm && !SM.T.done)) return;
     holdFrom = 'idle'; start(); pfDraw();
   }
@@ -11981,7 +12004,7 @@ body { font-weight: 700; }
       h += `<div class="ds-scr" id="dsScr">${$('scramble').innerHTML}</div>`;
       h += `<p class="ds-note" id="dsNote">${esc(dsNoteText())}</p>`;
       h += `<button type="button" class="ds-run${run ? ' on' : ''}" id="dsRun" data-act="go"${run && sm ? ' disabled' : ''} aria-label="${run ? 'Stop' : 'Start'}">${run ? clock.innerHTML : '0.00'}</button>`;
-      h += run ? (sm ? '' : '<button type="button" class="ds-go stop" data-act="go">Stop</button>')
+      h += run ? `<button type="button" class="ds-go stop" data-act="go">${sm ? 'Done? Stop' : 'Stop'}</button>`
         : `<button type="button" class="ds-go" data-act="go"${ready ? '' : ' disabled'}>${ready ? 'Start' : 'Scramble your cube first'}</button><button type="button" class="ds-back" data-act="cancel">Not now</button>`;
     } else if (!mine) {
       h += `<h3>One scramble. One try.</h3><p>Everyone in the world gets the same scramble today. ${smartWk ? 'This first week only smart-cube solves count.' : 'Do it once and see where you land.'} The scramble shows when you start.</p>`;
@@ -12065,7 +12088,7 @@ body { font-weight: 700; }
   // what to do now, under the scramble
   function dsNoteText(duel) {
     const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
-    if (state === 'running') return sm ? 'Solve it: the clock stops by itself when your cube is solved.' : 'Tap the clock or Stop (or press any key) when it is solved.';
+    if (state === 'running') return sm ? 'Solve it: the clock stops by itself when your cube is solved. If it doesn\'t, press Stop and your cube is checked.' : 'Tap the clock or Stop (or press any key) when it is solved.';
     if (sm) return SM.T.done ? 'Scrambled. Your first turn starts the clock, or press Start.' : $('smartNote').textContent || 'Follow the scramble on your smart cube.';
     return duel ? 'Your friend gets this same scramble today. Scramble your cube, then press Start. You get one try.' : 'Everyone gets this same scramble today. Scramble your cube, then press Start. You get one try.';
   }
@@ -12079,7 +12102,7 @@ body { font-weight: 700; }
   function dsGo() {   // the Start / Stop button and the big clock
     if (!dsArm) return;
     const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T;
-    if (state === 'running') { if (!sm) { stop(); ignoreRelease = false; } return; }
+    if (state === 'running') { if (!sm) { stop(); ignoreRelease = false; } else smartStopAsk(); return; }
     if (state !== 'idle' || (sm && !SM.T.done)) return;
     holdFrom = 'idle'; start(); dsDraw();
   }
