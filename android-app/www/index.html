@@ -1301,6 +1301,36 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 }
 .chip-label { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; color: var(--muted); padding: 0 6px 0 8px; }
 .bgn { display: flex; flex-direction: column; gap: 14px; max-width: 820px; }
+@media (max-width: 480px) { .method-bar .seg button { padding-inline: 11px; } }
+.ev-page { display: grid; gap: 26px; }
+.ev-block > h3, .ev-tool h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 21px; }
+.ev-block > p, .ev-block > ol, .ev-read { margin: 0 0 10px; max-width: 72ch; line-height: 1.55; }
+.ev-block > ol { padding-left: 22px; }
+.ev-block > ol li { margin: 4px 0; }
+.ev-block > .cards { margin-top: 12px; }
+.ev-block > .row-btns { margin-top: 12px; }
+.ev-long .case-head { grid-template-columns: minmax(0, 1fr); }
+.ev-long .case-head > div { grid-row: 1; }
+.case-head svg.ev-wide, .ev-steps svg.ev-wide { width: 100%; max-width: 220px; height: auto; }
+.ev-tool .alg { overflow-wrap: anywhere; }
+.ev-long .scr-line span, .ev-tool .scramble { white-space: normal; }
+.ev-tool .alg { font-family: var(--font-mono); word-spacing: .2em; }
+.ev-tool > p { max-width: 72ch; line-height: 1.55; }
+.ev-tool h3 { margin-top: 18px; }
+.ev-steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 10px; }
+.ev-steps li { display: grid; gap: 6px; align-content: start; background: var(--sunk); border-radius: 8px; padding: 10px; font-size: 14px; line-height: 1.4; }
+.ev-steps.clk { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.ev-steps.clk li { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; }
+.ev-steps.clk svg { width: 84px; height: 84px; }
+.ev-steps.clk b { display: block; }
+.ev-ans { margin-top: 14px; }
+.ev-ans summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.ev-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; align-items: start; }
+.ev-net { width: 100%; max-width: 380px; height: auto; display: block; }
+.ev-table { width: 100%; border-collapse: collapse; }
+.ev-table th { text-align: left; font-size: 13px; color: var(--muted); font-weight: 600; }
+.ev-table th, .ev-table td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); }
+.ev-table .alg { font-family: var(--font-mono); word-spacing: .12em; }
 .bgn-step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; }
 .bgn-step .plan-tick { width: 30px; height: 30px; }
 .bgn-step.done .plan-tick { background: var(--ready); color: var(--accent-ink); }
@@ -4026,12 +4056,13 @@ body { font-weight: 700; }
   const PAUSE_MS = 500;
   const gapBefore = i => P3.times && i > 0 ? P3.times[i] - P3.times[i - 1] : 0;
   function p3dReset() {
-    P3.st = markGrey(Cube.apply(Cube.solved(3), 3, P3.c.setup || Cube.invert(P3.c.alg)), P3.c.keep);
+    P3.st = P3.pz ? P3.pz.apply(P3.pz.solved(), P3.c.setup) : markGrey(Cube.apply(Cube.solved(3), 3, P3.c.setup || Cube.invert(P3.c.alg)), P3.c.keep);
     P3.idx = 0; P3.anim = null; P3.playing = false; p3dUI();
   }
   function openPlayer(c) {
     if (!c.setup && c.id && caseById(c.id)) c = { ...c, setup: caseScramble(c) };   // a Learn case: from its scramble, as on its card
-    P3.c = c; P3.moves = Cube.tokens(c.alg);
+    P3.c = c; P3.moves = Cube.tokens(c.alg); P3.pz = c.pz ? Poly.get(c.pz) : null;   // another puzzle: its own model
+    if (P3.pz) { const pal = evPal(c.pz, c.wca), dim = evDim(P3.pz, c.pz, c.dim); P3.paint = (i, grey) => dim(i) && !P3.allColors ? (c.pz === 'minx' ? evOff('minx') : grey) : pal[P3.pz.at[i].f]; }
     P3.times = c.times && c.times.length === P3.moves.length ? c.times : null;
     const sp = $('p3dSpeed'), realOpt = sp.querySelector('option[value="real"]');
     if (P3.times && !realOpt) sp.insertAdjacentHTML('beforeend', '<option value="real">As you solved it</option>');
@@ -4040,8 +4071,8 @@ body { font-weight: 700; }
     P3.real = !!P3.times; sp.value = P3.real ? 'real' : String(P3.speed);
     Object.assign(P3, c.view || (c.mode === 'f2l' || c.mode === 'sb' ? F2L_VIEW : LL_VIEW));
     $('p3dTitle').textContent = c.name + (c.mode === 'pll' ? ' perm' : '');
-    $('p3dAllWrap').hidden = c.mode !== 'f2l' && c.mode !== 'sb' && !c.keep;
-    $('p3dAllLbl').textContent = c.keep ? 'Show all colors' : 'Show last-layer colors';
+    $('p3dAllWrap').hidden = c.mode !== 'f2l' && c.mode !== 'sb' && !c.keep && !c.dim;
+    $('p3dAllLbl').textContent = c.keep || c.dim ? 'Show all colors' : 'Show last-layer colors';
     const held = c.held ? c.held : c.mode === 'cross' || c.id === 'tps' ? 'White on top, green in front.' : c.mode === 'solve' || c.mode === 'roux' ? 'White on the bottom, green in front.' : c.mode === 'lse' ? 'Set up from yellow on top, green in front (M turns move the centers).' : 'Yellow on top, green in front.';
     $('p3d').querySelector('.p3d-hint').textContent = `Drag to look around the cube. ${held}${matchMedia('(pointer: coarse)').matches ? '' : ' Space plays and pauses.'}`;
     $('p3d').hidden = false; P3.open = true;
@@ -4055,9 +4086,9 @@ body { font-weight: 700; }
     if (P3.anim) return;
     const i = dir > 0 ? P3.idx : P3.idx - 1;
     if (i < 0 || i >= P3.moves.length) return;
-    const mv = Cube.parse(P3.moves[i], 3);
+    const mv = P3.pz ? P3.pz.parse(P3.moves[i]) : Cube.parse(P3.moves[i], 3);
     if (!mv) { P3.idx += dir; p3dUI(); return; }
-    const base = (mv.times === 2 ? 560 : 380) / P3.speed, gap = P3.real && P3.times && dir > 0 && i + 1 < P3.moves.length ? P3.times[i + 1] - P3.times[i] : Infinity;
+    const base = (mv.times === 2 || /2/.test(P3.pz ? P3.moves[i].slice(1) : '') ? 560 : 380) / P3.speed, gap = P3.real && P3.times && dir > 0 && i + 1 < P3.moves.length ? P3.times[i + 1] - P3.times[i] : Infinity;
     P3.anim = { i, dir, mv, t0: performance.now(), dur: P3.real ? Math.min(380, Math.max(60, gap * .9)) : base };
     p3dUI();
   }
@@ -4068,13 +4099,13 @@ body { font-weight: 700; }
       const A = P3.anim, t = Math.min(1, (now - A.t0) / A.dur), e = calm() ? 0 : t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;   // reduced motion: each turn jumps, at the same pace
       if (t >= 1) {
         const tok = P3.moves[A.i];
-        Cube.apply(P3.st, 3, A.dir > 0 ? tok : Cube.invert(tok));
+        if (P3.pz) P3.st = P3.pz.apply(P3.st, A.dir > 0 ? tok : Cube.invert(tok)); else Cube.apply(P3.st, 3, A.dir > 0 ? tok : Cube.invert(tok));
         P3.idx += A.dir; P3.anim = null; p3dUI();
         if (P3.playing) {
           if (P3.idx < P3.moves.length) setTimeout(() => { if (P3.playing) p3dStep(1); }, P3.real ? Math.max(0, P3.t0 + P3.times[P3.idx] - performance.now()) : 160);
           else { P3.playing = false; p3dUI(); }
         }
-      } else turning = { pick: A.mv.pick, ax: A.mv.ax, angle: A.dir * A.mv.q * A.mv.times * (Math.PI / 2) * e };
+      } else turning = P3.pz ? { m: A.mv, a: A.dir * A.mv.a * e } : { pick: A.mv.pick, ax: A.mv.ax, angle: A.dir * A.mv.q * A.mv.times * (Math.PI / 2) * e };
     }
     p3dDraw(turning);
     if (P3.rec) recFrame(now);
@@ -4084,7 +4115,7 @@ body { font-weight: 700; }
     const cv = $('p3dCanvas'), ctx = cv.getContext('2d'), W = cv.width, cs = getComputedStyle(document.documentElement);
     const body = cs.getPropertyValue('--plastic').trim() || '#16181C', grey = cs.getPropertyValue('--ll-off').trim() || '#9AA2AF';
     const greyOn = (P3.c.mode === 'f2l' || P3.c.mode === 'sb' || !!P3.c.keep) && !P3.allColors;
-    const polys = Cube3D.frame(P3.st, { yaw: P3.yaw, pitch: P3.pitch, turning, body, colorOf: k => greyOn && k.grey ? grey : (['cross', 'solve', 'roux'].includes(P3.c.mode) ? PAL_WCA : PAL_LL)[k.col] });
+    const polys = P3.pz ? P3.pz.frame(P3.st, { yaw: P3.yaw, pitch: P3.pitch, turning, body, paint: i => P3.paint(i, grey) }) : Cube3D.frame(P3.st, { yaw: P3.yaw, pitch: P3.pitch, turning, body, colorOf: k => greyOn && k.grey ? grey : (['cross', 'solve', 'roux'].includes(P3.c.mode) ? PAL_WCA : PAL_LL)[k.col] });
     const s = W / 10.8;
     ctx.clearRect(0, 0, W, W); ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1, W / 400);
     for (const p of polys) {
@@ -6361,6 +6392,7 @@ body { font-weight: 700; }
     justSolved = false; openIdx = -1; solIdx = -1; confirmClear = false; listAll = false;
     $('event').value = EV(); fillSessions(); newScramble(); renderStats(); showTime('0.00');
     if (state === 'idle') setState('idle');   // the hint: blindfolded has no inspection
+    if (view === 'learn') renderLearn();
   }
   let delArmed = false;
   const disarmDelete = () => { delArmed = false; $('sessDelete').textContent = 'Delete session'; };
@@ -7389,6 +7421,473 @@ body { font-weight: 700; }
     cfop: { name: 'CFOP', steps: [['algs', 'Progress'], ['cross', 'Cross'], ['xcross', 'X-cross'], ['f2l', 'F2L cases'], ['f2lb', 'Other slots'], ['f2lt', 'F2L trainer'], ['f2lbf', 'Blind F2L'], ['oll', '2-look OLL'], ['ollf', 'Full OLL'], ['ollt', 'OLL trainer'], ['pll2', '2-look PLL'], ['pll', 'PLL'], ['pllt', 'PLL trainer'], ['pllr', 'PLL recognition'], ['coll', 'COLL'], ['collt', 'COLL trainer'], ['zbll', 'ZBLL'], ['zbllt', 'ZBLL trainer'], ['tps', 'TPS'], ['saved', 'My solves'], ['notation', 'Notation'], ['words', 'Words']] },
     roux: { name: 'Roux', steps: [['fb', 'First block'], ['sb', 'Second block'], ['cmll', 'CMLL'], ['lse', 'LSE'], ['tps', 'TPS'], ['saved', 'My solves'], ['notation', 'Notation'], ['words', 'Words']] },
   };
+  // ---------- Learn for the other puzzles: one geometric model for every puzzle that turns ----------
+  // A puzzle is a solid (its faces) sliced by planes across its turning axes. The slices cut each face into stickers, and
+  // a turn moves the stickers on one side of a plane. The same model checks the algorithms, draws the pictures and plays
+  // the turns, so what a page shows is what the algorithm does. State: which sticker (by its solved place) is at each place.
+  const Poly = (() => {
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const rotV = (v, k, a) => { const c = Math.cos(a), s = Math.sin(a), x = cross(k, v), d = dot(k, v) * (1 - c); return v.map((q, i) => q * c + x[i] * s + k[i] * d); };
+    // the part of a flat convex polygon where n·p >= d
+    function clip(pts, n, d) {
+      const out = [];
+      pts.forEach((p, i) => {
+        const q = pts[(i + 1) % pts.length], a = dot(n, p) - d, b = dot(n, q) - d;
+        if (a >= -1e-9) out.push(p);
+        if ((a > 1e-9 && b < -1e-9) || (a < -1e-9 && b > 1e-9)) { const t = a / (a - b); out.push(p.map((v, j) => v + (q[j] - v) * t)); }
+      });
+      return out.length > 2 ? out : null;
+    }
+    const mid = pts => [0, 1, 2].map(i => pts.reduce((t, p) => t + p[i], 0) / pts.length);
+    const area = pts => { let t = [0, 0, 0]; for (let i = 1; i + 1 < pts.length; i++) { const c = cross(pts[i].map((v, j) => v - pts[0][j]), pts[i + 1].map((v, j) => v - pts[0][j])); t = t.map((v, j) => v + c[j]); } return Math.hypot(...t) / 2; };
+    // faces: { name: [normal, distance] }, cuts: [[axis, [offsets]]], parse(token) → { k: axis, lo, hi, a: angle } or null
+    function make(faces, cuts, parse, inset, scale = 1, middle = 0) {   // scale, middle: how big it's drawn, and the height of its middle
+      const F = Object.entries(faces).map(([name, [n, d]]) => ({ name, n: unit(n), d }));
+      for (const f of F) {
+        const u = unit(cross(f.n, Math.abs(f.n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), w = cross(f.n, u), c = f.n.map(v => v * f.d);
+        let P = [[-9, -9], [9, -9], [9, 9], [-9, 9]].map(([a, b]) => c.map((v, i) => v + u[i] * a + w[i] * b));
+        for (const g of F) if (g !== f) P = clip(P, g.n.map(v => -v), -g.d);
+        f.pts = P;
+      }
+      const reach = Math.max(...F.flatMap(f => f.pts.map(p => Math.hypot(...p)))) * scale;
+      const at = [];   // the sticker places
+      for (const f of F) {
+        let parts = [f.pts];
+        for (const [k, offs] of cuts) for (const o of offs) parts = parts.flatMap(p => [clip(p, k, o), clip(p, k.map(v => -v), -o)]).filter(p => p && area(p) > 1e-4);
+        for (const p of parts) { const c = mid(p); at.push({ f: f.name, n: f.n, c, pts: p.map(q => q.map((v, i) => v + (c[i] - v) * inset + f.n[i] * 0.004)) }); }
+      }
+      const memo = {}, whole = m => m.lo < -90 && m.hi > 90, inM = (m, c) => { const d = dot(m.k, c); return d > m.lo && d < m.hi; };
+      // perm[j] = the place whose sticker comes to place j
+      function perm(tok) {
+        if (memo[tok] !== undefined) return memo[tok];
+        const m = parse(tok); if (!m) return (memo[tok] = null);
+        const out = at.map((_, i) => i);
+        at.forEach((s, i) => {
+          if (!inM(m, s.c)) return;
+          const c = rotV(s.c, m.k, m.a), n = rotV(s.n, m.k, m.a), j = at.findIndex(t => Math.hypot(...t.c.map((v, q) => v - c[q])) < 1e-3 && dot(t.n, n) > 0.99);
+          if (j < 0) throw new Error('bad turn ' + tok); out[j] = i;
+        });
+        return (memo[tok] = out);
+      }
+      const solved = () => at.map((_, i) => i);
+      function apply(st, alg) { for (const t of Cube.tokens(alg)) { const p = perm(t); if (!p) throw new Error('not a turn: ' + t); st = p.map(i => st[i]); } return st; }
+      // yaw, pitch: where you look from. turning: { m, a } a turn part way. paint(sticker, place) → its color
+      function frame(st, o) {
+        const size = 5.1 / reach, drop = middle * Math.cos(o.pitch), cy = Math.cos(o.yaw), sy = Math.sin(o.yaw), cp = Math.cos(o.pitch), sp = Math.sin(o.pitch);
+        const V = ([x, y, z]) => { const X = x * cy + z * sy, Z = -x * sy + z * cy; return [X, y * cp - Z * sp, y * sp + Z * cp]; };
+        const m = o.turning && o.turning.m, all = m && whole(m), T = v => rotV(v, m.k, o.turning.a);
+        const slabs = !m || all ? [[-99, 99, !!all]] : [[-99, m.lo, false], [m.lo, m.hi, true], [m.hi, 99, false]].filter(([a, b]) => a < b && a < 9 && b > -9);
+        if (m && V(m.k)[2] < 0) slabs.reverse();   // the far side first
+        const polys = [], put = (pts, n, fill, turn) => { if (turn) { pts = pts.map(T); n = T(n); } if (V(n)[2] > 1e-6) polys.push({ pts: pts.map(p => { const q = V(p); return [q[0] * size, (drop - q[1]) * size]; }), fill }); };
+        for (const [lo, hi, turn] of slabs) {
+          const inside = p => { if (lo > -9) p = p && clip(p, m.k, lo); if (hi < 9) p = p && clip(p, m.k.map(v => -v), -hi); return p; }, ends = [];
+          for (const f of F) { const p = inside(f.pts); if (p) { put(p, f.n, o.body, turn); if (m && !all) ends.push(...p); } }
+          if (m && !all) for (const [d, s] of [[lo, -1], [hi, 1]]) {   // the cut faces between the layers
+            if (Math.abs(d) > 9) continue;
+            const E = ends.filter(p => Math.abs(dot(m.k, p) - d) < 1e-6); if (E.length < 3) continue;
+            const c = mid(E), u = unit(E[0].map((v, i) => v - c[i])), w = cross(m.k, u), ang = p => { const q = p.map((v, i) => v - c[i]); return Math.atan2(dot(q, w), dot(q, u)); };
+            put(E.sort((a, b) => ang(a) - ang(b)), m.k.map(v => v * s), o.body, turn);
+          }
+          at.forEach((s, i) => { if (!m || all || (dot(m.k, s.c) > lo && dot(m.k, s.c) < hi)) put(s.pts, s.n, o.paint(st[i], i), turn); });
+        }
+        return polys;
+      }
+      return { at, faces: F, perm, parse, solved, apply, frame };
+    }
+    const AX = { U: [0, 1, 0], D: [0, -1, 0], R: [1, 0, 0], L: [-1, 0, 0], F: [0, 0, 1], B: [0, 0, -1] }, ROT = { x: 'R', y: 'U', z: 'F' }, MID = { M: 'L', E: 'D', S: 'F' };
+    const amount = (mod, step) => -step * (mod.includes('2') ? 2 : 1) * (mod.includes("'") ? -1 : 1);
+    const MOD = "(2'|'2|'|2)?$";
+    // R one face, Rw the face and the layer next to it, 3Rw three layers, 2R only the second layer, M E S the middle, x y z the whole cube
+    function cube(N) {
+      const re = new RegExp('^([2-9]?)([URFDLBMESxyz])(w?)' + MOD), faces = {}, cuts = [];
+      for (const [f, n] of Object.entries(AX)) faces[f] = [n, 1];
+      for (const f of 'URF') cuts.push([AX[f], Array.from({ length: N - 1 }, (_, i) => -1 + 2 * (i + 1) / N)]);
+      return make(faces, cuts, tok => {
+        const r = tok.match(re); if (!r) return null;
+        const [, d, L, w, mod = ''] = r, a = amount(mod, Math.PI / 2);
+        if (ROT[L]) return { k: AX[ROT[L]], lo: -99, hi: 99, a };
+        if (MID[L]) return N % 2 ? { k: AX[MID[L]], lo: -1 / N, hi: 1 / N, a } : null;
+        const n = +d || (w ? 2 : 1), lo = n < N ? 1 - 2 * n / N : -99;
+        return { k: AX[L], lo, hi: w || n === 1 ? 99 : lo + 2 / N, a };
+      }, 0.1);
+    }
+    const third = 2 * Math.PI / 3, az = (deg, y) => { const r = Math.sqrt(1 - y * y), t = deg * Math.PI / 180; return [r * Math.sin(t), y, r * Math.cos(t)]; };
+    // U L R B: a corner with the layer under it; u l r b: only its tip; y: the whole puzzle
+    function pyraminx() {
+      const V = { U: [0, 1, 0], L: az(-60, -1 / 3), R: az(60, -1 / 3), B: az(180, -1 / 3) }, neg = v => v.map(x => -x), re = new RegExp('^([ULRBulrby])' + MOD);
+      return make({ D: [neg(V.U), 1], R: [neg(V.L), 1], L: [neg(V.R), 1], F: [neg(V.B), 1] }, Object.values(V).map(k => [k, [1 / 3, 5 / 3]]), tok => {
+        const r = tok.match(re); if (!r) return null; const a = amount(r[2] || '', third), c = r[1];
+        return c === 'y' ? { k: V.U, lo: -99, hi: 99, a } : { k: V[c.toUpperCase()], lo: c < 'a' ? 1 / 3 : 5 / 3, hi: 99, a };
+      }, 0.12, 0.82, 0.7);
+    }
+    // the four corners competition scrambles turn: R (down-right-back), U (up-left-back), L (down-left-front), B (down-left-back)
+    function skewb() {
+      const q = 1 / Math.sqrt(3), V = { R: [q, -q, -q], U: [-q, q, -q], L: [-q, -q, q], B: [-q, -q, -q] }, faces = {}, re = new RegExp('^([RULBxyz])' + MOD);
+      for (const [f, n] of Object.entries(AX)) faces[f] = [n, 1];
+      return make(faces, Object.values(V).map(k => [k, [0]]), tok => {
+        const r = tok.match(re); if (!r) return null; const c = r[1];
+        return ROT[c] ? { k: AX[ROT[c]], lo: -99, hi: 99, a: amount(r[2] || '', Math.PI / 2) } : { k: V[c], lo: 0, hi: 99, a: amount(r[2] || '', third) };
+      }, 0.1);
+    }
+    // the skewb held with a corner toward you, for the lessons: F R B L turn the top corners (front, right, back, left), f r b l the ones under them
+    function skewbHeld() {
+      const q = 1 / Math.sqrt(3), V = { F: [q, q, q], R: [q, q, -q], B: [-q, q, -q], L: [-q, q, q] }, faces = {}, re = new RegExp('^([FRBLfrbly])' + MOD);
+      for (const [f, n] of Object.entries(AX)) faces[f] = [n, 1];
+      return make(faces, Object.values(V).map(k => [k, [0]]), tok => {
+        const r = tok.match(re); if (!r) return null; const c = r[1], v = V[c.toUpperCase()];
+        return c === 'y' ? { k: AX.U, lo: -99, hi: 99, a: amount(r[2] || '', Math.PI / 2) } : { k: c < 'a' ? v : [v[0], -v[1], v[2]], lo: 0, hi: 99, a: amount(r[2] || '', third) };
+      }, 0.1);
+    }
+    // U on top, F in front, then R, BR, BL and L around the top; y: the whole puzzle
+    function megaminx() {
+      const h = 1 / Math.sqrt(5), V = { U: [0, 1, 0], F: az(0, h), R: az(72, h), BR: az(144, h), BL: az(216, h), L: az(288, h), DR: az(36, -h), DBR: az(108, -h), DB: az(180, -h), DBL: az(252, -h), DL: az(324, -h), D: [0, -1, 0] };
+      const re = new RegExp('^(DBR|DBL|DB|DR|DL|BR|BL|[URFLDy])' + MOD), faces = {}; for (const [f, n] of Object.entries(V)) faces[f] = [n, 1];
+      return make(faces, Object.values(V).map(k => [k, [0.7]]), tok => {
+        const r = tok.match(re); if (!r) return null; const a = amount(r[2] || '', 2 * Math.PI / 5);
+        return r[1] === 'y' ? { k: V.U, lo: -99, hi: 99, a } : { k: V[r[1]], lo: 0.7, hi: 99, a };
+      }, 0.1);
+    }
+    const kinds = { pyram: pyraminx, skewb, skewh: skewbHeld, minx: megaminx }, made = {};
+    const get = key => made[key] || (made[key] = kinds[key] ? kinds[key]() : cube(+key));   // key: 2 to 7 for a cube
+    return { get };
+  })();
+  // What the lessons say. Every algorithm below was checked in the models above: it does what its card says and leaves the
+  // rest alone. A case: [name, what to look for, algorithm, extra]. dim: which stickers to gray out, view: where to look from.
+  const EV_VIEW = { ll: { yaw: -0.62, pitch: 0.8 }, side: { yaw: -0.5, pitch: 0.45 }, top: { yaw: 0, pitch: Math.PI / 2 }, held: { yaw: -Math.PI / 4, pitch: 0.7 }, pyr: { yaw: 0, pitch: 1.32 } };
+  const FLIP_EDGE = "R U R' F R' F' R";
+  const OLL_PAR = d => `${d}Rw U2 x ${d}Rw U2 ${d}Rw U2 ${d}Rw' U2 ${d}Lw U2 ${d}Rw' U2 ${d}Rw U2 ${d}Rw' U2 ${d}Rw'`;   // d: '' on a 4×4, '3' on a 6×6
+  const EDGE_PAR = "Rw U2 x Rw U2 Rw U2 3Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'";   // 5×5: only the outer two pieces of the front edge flip
+  const PLL_PAR = d => `${d}Rw2 F2 U2 ${d}Rw2 R2 U2 F2 ${d}Rw2`;
+  const T_PERM = "R U R' U' R' F R2 U' R' U' R U R' F'", Y_CORNERS = "R U' R' U' R U R' F' R U R' U' R' F R";
+  const CLL = {
+    'H': [['H 1', "R2 U2 R' U2 R2"], ['H 2', 'R2 F R2 F2 U2 F R2'], ['H 3', "R U' R' F U2 R2 F R U' R"], ['H 4', "F U2 R' U2 R' U2 R U2 F'"]],
+    'Pi': [['Pi 1', "R U' R2 U R2 U R2 U' R"], ['Pi 2', "F U2 R' U2 R U2 R U2 F'"], ['Pi 3', "R U' R F U2 R2 F R' U' R"], ['Pi 4', "R U2 R' F U2 R' F R U F'"], ['Pi 5', "R U R' U R U' F R' F' R'"], ['Pi 6', "F U' R' F' R U2 F' R U2 R'"]],
+    'U': [['U 1', "R2 U' F R2 F' U R U2 R"], ['U 2', "R2 U F' U2 F U' R' U2 R'"], ['U 3', "F U' R F' R' U F' U' R"], ['U 4', "R' F' U' F U R"], ['U 5', "R' U F' R U' R' F2 U2 R"], ['U 6', "R U F U' R U F U2 F R"]],
+    'T': [['T 1', "R' F' R U R U' R' F"], ['T 2', "R U R' U' R' F R F'"], ['T 3', "F' R F U' R U F' U R'"], ['T 4', "R F' U F R2 U2 R U R'"], ['T 5', "R U' R' F2 U R U2 R' U F'"], ['T 6', "R' U2 F2 R U R' F U' R"]],
+    'L': [['L 1', "F R' F' R U R U' R'"], ['L 2', "F' R U R' U' R' F R"], ['L 3', "R U2 R U F' U2 F U' R2"], ['L 4', "R' U2 R' U' F R2 F' U R2"], ['L 5', "R U2 R2 F R F' R U2 R'"], ['L 6', "R2 U R' U2 R U2 R' U R2"]],
+    'Sune': [['Sune 1', "R U R' U R U2 R'"], ['Sune 2', "R F' U' F R' U' R"], ['Sune 3', "F R' F' R U2 R U2 R'"], ['Sune 4', "R' U2 R U2 R F' U' F"], ['Sune 5', "R2 F R U2 F U2 R' F' R2"], ['Sune 6', "R2 U' R' U2 R F' U2 F R'"]],
+    'Antisune': [['Antisune 1', "R U2 R' U' R U' R'"], ['Antisune 2', "R' F R F' R U R'"], ['Antisune 3', "F' U F R' U2 R' U2 R"], ['Antisune 4', "R2 F R U2 F' U2 R' F' R2"], ['Antisune 5', "R U2 R' U2 R' F R F'"], ['Antisune 6', "R F' U2 F R' U2 R U R2"]],
+    'Swaps only': [['Adjacent', "R U R' F' R U R' U' R' F R2 U' R'"], ['Diagonal', "F R U' R' U' R U R' F' R U R' U' R' F R F'"]] };
+  const SLEDGE = "R' F R F'", UNSLEDGE = "F R' F' R";
+  // ---- blindfolded (Old Pochmann): each sticker's letter (Speffz) and the setup moves that bring it to the swap ----
+  const BLD_E = { UB: 'A', UR: 'B', UF: 'C', UL: 'D', LU: 'E', LF: 'F', LD: 'G', LB: 'H', FU: 'I', FR: 'J', FD: 'K', FL: 'L', RU: 'M', RB: 'N', RD: 'O', RF: 'P', BU: 'Q', BL: 'R', BD: 'S', BR: 'T', DF: 'U', DR: 'V', DB: 'W', DL: 'X' };
+  const BLD_C = { UBL: 'A', UBR: 'B', UFR: 'C', UFL: 'D', LUB: 'E', LUF: 'F', LDF: 'G', LDB: 'H', FUL: 'I', FUR: 'J', FDR: 'K', FDL: 'L', RUF: 'M', RUB: 'N', RDB: 'O', RDF: 'P', BUR: 'Q', BUL: 'R', BDL: 'S', BDR: 'T', DFL: 'U', DFR: 'V', DBR: 'W', DBL: 'X' };
+  const BLD_ES = { UB: "Lw2 D' L2", UF: 'Lw2 D L2', UL: '', LU: "L Dw' L", LF: "Dw' L", LD: "L Dw L'", LB: "Dw L'", FU: "Lw D' L2", FR: 'Dw2 L', FD: 'Lw D L2', FL: "L'", RB: 'Dw L', RD: "D2 L' Dw' L", RF: "Dw' L'", BU: "Lw' D L2", BL: 'L', BD: "Lw' D' L2", BR: "Dw2 L'", DF: "D' L2", DR: 'D2 L2', DB: 'D L2', DL: 'L2' };
+  const BLD_CS = { UBR: 'R2', UFR: "R2 D'", UFL: 'F2', LUF: "F' D", LDF: "F'", LDB: "D' R", FUL: "F R'", FUR: "R'", FDR: "R' D'", FDL: 'D2 R', RUF: 'F', RUB: "R' F", RDB: 'R2 F', RDF: 'R F', BUR: "R D'", BDL: "D F'", BDR: 'R', DFL: 'D', DFR: '', DBR: "D'", DBL: 'D2' };
+  const BLD_PARITY = "R U' R' U' R U R D R' U' R D' R' U2 R' U'";
+  const EV_BIG = { '444': 4, '555': 5, '666': 6, '777': 7 };
+  // the pages. pz: the puzzle they're about, or a function of N, the size of the cube being practiced (4 to 7)
+  const EV_PAGES = {
+    e2b: { title: 'Solve the 2×2', lead: 'Three steps and three short algorithms. If you can solve a 3×3, you know the ideas already.', pz: 2, blocks: [
+      { t: 'First layer', p: ['A 2×2 is a 3×3 with only the corners, and it has no centers to go by. Pick one white corner, hold it at the bottom with white down, and build the layer around it: a neighbor is right when the side colors match.'],
+        ol: ['Find a white corner on top and turn the top until it is above its gap.', "Hold the gap at the front-right. Repeat R U R' U' until the corner is in with white on the bottom (up to 5 times)."], cases: [
+          ['White faces right', 'Do it once.', "R U R' U'"], ['White faces up', 'Do it 3 times.', "R U R' U' R U R' U' R U R' U'"], ['White faces you', 'Do it 5 times.', "R U R' U' R U R' U' R U R' U' R U R' U' R U R' U'"]] },
+      { t: 'Yellow on top', p: ['Count the yellow stickers facing up, turn the top as below and do Sune. Then count again. It takes at most 3 goes.'],
+        ol: ['One: put it at the front-left.', 'None: turn so the front-left corner has yellow facing left.', 'Two: turn so the front-left corner has yellow facing you.'], cases: [['Sune', 'One yellow corner, at the front-left.', "R U R' U R U2 R'", { dim: 'top', pic: 'top' }]] },
+      { t: 'Place the top corners', p: ['Look for headlights: two corners with the same color on one side. Turn them to the back and do the algorithm. No headlights? Do it once from any side, then look again. Finish by turning the top.'],
+        cases: [['Headlights at the back', 'One go.', "R' F R' B2 R F' R' B2 R2", { pic: 'top' }]] },
+      { t: 'Next', p: ['Ortega is the usual next step: twelve algorithms, most of them short.'], go: [['e2o', 'Ortega OLL'], ['e2p', 'Ortega PBL']] }] },
+    e2o: { title: 'Ortega: OLL', lead: 'Make any one face a single color and turn it to the bottom. Then one of these seven makes the top one color too.', pz: 2, blocks: [
+      { t: 'First face', p: ['Only the color of the face matters: the sides do not have to match. It usually takes a few turns, so plan all of it in inspection.'] },
+      { t: 'The seven cases', p: ['Gray stickers do not matter. The pictures look straight down at the top, with the front at the bottom.'], cases: [
+        ['Sune', 'One yellow, at the front-left.', "R U R' U R U2 R'", { dim: 'top', pic: 'top' }], ['Antisune', 'One yellow, at the back-right.', "R U2 R' U' R U' R'", { dim: 'top', pic: 'top' }], ['Pi', 'None up. Two face left; one faces the front and one the back.', "F R U R' U' R U R' U' F'", { dim: 'top', pic: 'top' }],
+        ['H', 'None up. Two pairs, on opposite sides.', 'R2 U2 R U2 R2', { dim: 'top', pic: 'top' }], ['T', 'Two up side by side, the others facing opposite ways.', "R U R' U' R' F R F'", { dim: 'top', pic: 'top' }], ['U', 'Two up side by side, the others facing the same way.', "F R U R' U' F'", { dim: 'top', pic: 'top' }], ['L', 'Two up, on a diagonal.', "F R' F' R U R U' R'", { dim: 'top', pic: 'top' }]] }] },
+    e2p: { title: 'Ortega: PBL', lead: 'Top and bottom each have one color. One algorithm places all eight corners.', pz: 2, blocks: [
+      { t: 'The five cases', p: ['A bar is two matching stickers side by side in one layer of a side. Look at each layer: four bars is solved, one bar means two neighbors swap, no bar means a diagonal swap.', 'If only the bottom needs work, turn the cube over and it becomes one of the first two.'], cases: [
+        ['Neighbors on top', 'Bottom solved. Put the bar on the left.', "R U R' F' R U R' U' R' F R2 U' R'"], ['Diagonal on top', 'Bottom solved, no bar on top.', "F R U' R' U' R U R' F' R U R' U' R' F R F'"], ['Neighbors on both', 'One bar in each layer: put both in front.', "R2 U' B2 U2 R2 U' R2"],
+        ['Diagonal on both', 'No bars at all.', 'R2 F2 R2'], ['Neighbors on top, diagonal below', 'The only bar is on top: put it in front.', "R U' R F2 R' U R'"]] }] },
+    e2c: { title: 'CLL', lead: 'With a whole first layer done, one algorithm finishes the cube. There are 42 cases.', pz: 2, blocks: [
+      { t: 'How to use it', p: ['Build a full first layer, sides matching too. The yellow stickers give the shape, as in OLL, and the side colors tell you which of its cases you have. Learn one shape at a time, Sune and Antisune first. You may need to turn the top at the end.'] },
+      ...Object.entries(CLL).map(([g, l]) => ({ t: g, cases: l.map(([n, a]) => [n, '', a, { pic: 'top' }]) }))] },
+    bigc: { title: N => `${N}×${N}: centers`, lead: N => `Turn the ${N}×${N} into a 3×3: first the centers, then the edges. Then solve it like a 3×3.`, pz: N => N, blocks: [
+      { t: 'The order', ol: ['Solve white, then yellow on the opposite side.', 'Then the four sides: two next to each other first, and the last two together.', N => N % 2 ? 'The middle piece of each side never moves, so it tells you that side\'s color.' : 'No center piece is fixed, so remember the colors: with white on top and green in front, red is on the right, orange on the left and blue at the back.'],
+        p: [N => `Build a center from bars of ${N - 2} pieces: make a bar on one side, bring the center you are building across with a wide turn, turn the bar in, and take the wide turn back.`] },
+      { t: 'The last two centers', p: ['The idea is always the same: bring a layer up, turn the top, take the layer back. The other four centers stay whole. The two centers left are on top and in front here.'], cases: N => N === 4 ? [
+        ['A bar each', 'The two bars swap.', "Rw U2 Rw'", { dim: 'cen' }], ['One piece each', 'One piece from each center swaps.', "Rw U Rw'", { dim: 'cen' }], ['Two on a diagonal', 'One piece from each side, one after the other.', "Lw' U Lw Rw U Rw'", { dim: 'cen' }], ['All four', 'The two centers are swapped.', "Lw' U2 Lw Rw U2 Rw'", { dim: 'cen' }]]
+        : [['A whole bar', `A bar of ${N - 2} on top swaps with one in front.`, "2R U2 2R'", { dim: 'cen' }], ['Corner pieces', 'Swaps one corner piece of each center and nothing else.', "2R U 2R' U 2R U2 2R'", { dim: 'cen' }], ['Corner pieces, other side', 'The same job when the piece in front is on the left.', "2R U' 2L' U 2R' U' 2L", { dim: 'cen' }]] }] },
+    bige: { title: N => `${N}×${N}: edges`, lead: N => `Join the ${N - 2} pieces of every edge, so all twelve look like 3×3 edges.`, pz: N => N, blocks: [
+      { t: 'Pairing', ol: ['Hold unfinished edges at the front-left and front-right, so that a slice turn (Uw or Dw) brings matching pieces together.', "Turn the slice. The joined edge has to leave before the slice goes back: swap it for an unfinished one from the top with R U R' (or L' U' L).", 'Turn the slice back, so the centers are whole again. Repeat with the next edge.', 'Keep finished edges in the top and bottom, out of the way.'],
+        p: [N => N > 5 ? 'Join the inner pieces of an edge first, then the outer ones. 3Uw and 3Dw turn the inner slices.' : N === 5 ? 'Start from the middle piece of an edge and join its two outer pieces to it.' : 'An edge here is only two pieces, so each join finishes one.'] },
+      { t: 'The last two edges', p: [N => N === 4 ? 'Hold the last two at the front-left and front-right. If they are not joined, this always finishes both. Edges in the top layer move around but stay joined.' : N === 5 ? 'Hold the last two at the front-left and front-right. Every case takes at most three goes with these, turning the cube upside down (z2) between them if needed. Edges in the top layer move around but stay joined.' : 'Hold the last two at the front-left and front-right. These fix the outermost pieces. For the pieces further in, use the same algorithms with 3Uw and 3Dw.'],
+        cases: N => N === 4 ? [['Swap two pieces', 'Two edges, each with one wrong half.', `Uw' ${FLIP_EDGE} Uw`, { view: 'side', dim: 'edge' }]] : [
+          ['Swap in the upper slice', 'One upper piece of each edge changes places.', `Uw' ${FLIP_EDGE} Uw`, { view: 'side', dim: 'edge' }], ['Swap in the lower slice', 'The same with the lower pieces.', `Dw ${FLIP_EDGE} Dw'`, { view: 'side', dim: 'edge' }],
+          ['Flip the right edge', 'Turns the whole front-right edge round in its place.', FLIP_EDGE, { view: 'side', dim: 'edge' }],
+          ...(N === 5 ? [['Edge parity', 'One edge left, its two outer pieces the wrong way round: hold it at the top-front.', EDGE_PAR, { dim: 'edge' }]] : [['Edge parity', 'One edge left, its two outermost pieces the wrong way round: hold it at the top-front.', "Rw' U2 Lw F2 Lw' F2 Rw2 U2 Rw U2 Rw' U2 F2 Rw2 F2", { dim: 'edge' }]]), ...(N === 7 ? [['Edge parity, four pieces', 'The two pieces on each side of the middle one are the wrong way round. If only the inner two are, do this one and then the one before it.', "3Rw' U2 3Lw F2 3Lw' F2 3Rw2 U2 3Rw U2 3Rw' U2 F2 3Rw2 F2", { dim: 'edge' }]] : [])] }] },
+    big3: { title: N => `${N}×${N}: the 3×3 part`, lead: N => N % 2 ? 'Now solve it like a 3×3, turning only the outer sides. Nothing new can come up.' : 'Now solve it like a 3×3, turning only the outer sides. Two cases can come up that a 3×3 never has: parity.', pz: N => N, blocks: [
+      { t: 'Solve it as a 3×3', p: ['Use the method you know. Treat each center as one piece, and each joined edge as one edge.', N => N % 2 ? 'Any parity here shows up while you join the edges. Once all twelve are joined, the rest is a plain 3×3.' : 'Each parity comes up in about half of all solves, so most solves have at least one.'], go: [['cross', '3×3 lessons', 'cfop']] },
+      { t: 'Parity', only: N => N % 2 === 0, p: ['OLL parity: when you reach the last layer, one or three edges have yellow on top, not none, two or four. Hold a wrong edge at the front, do the algorithm, then do OLL as usual.', 'PLL parity: only two edges are left to swap, or two corners. For edges, hold them at the front and back. For corners, do it anyway: what is left is a normal PLL.'], cases: N => { const d = N === 4 ? '' : '3'; return [
+        ['OLL parity', 'Flips the front edge. It also moves a few top pieces, so do it before OLL.', OLL_PAR(d)], ['PLL parity', 'Swaps the front and back edges and nothing else.', PLL_PAR(d)]]; } },
+      { t: 'Getting faster', p: ['Centers and edges take most of the time. Turn slowly enough to look for the next pair while your hands finish this one.', N => N === 4 ? 'Yau is the usual next step: solve two opposite centers, join three cross edges, then do the other centers and edges. The cross is then almost done.' : 'Turn the whole cube as little as you can: it costs more time than on a 3×3.'] }] },
+    pyrb: { title: 'Solve the Pyraminx', lead: 'Tips, first layer, then one short algorithm for the last three edges.', pz: 'pyram', blocks: [
+      { t: 'How turns are written', p: ['Hold it with one side facing you and one side down. U is the top corner, L the left, R the right and B the one at the back. Each turns that corner and the layer under it a third of a turn, clockwise as you look at the corner. Small letters (u l r b) turn only the tip.'] },
+      { t: 'Tips and centers', ol: ['Turn each tip to match the pieces next to it. Tips never affect anything else.', 'Pick a color for the bottom. Turn L, R and B until all three show it on the bottom.'] },
+      { t: 'First layer edges', p: ['Three edges go in the bottom layer. Hold a gap at the front, turn U until its edge is as in a picture, and put it in. If an edge is in the wrong way round, either one brings it out.'], cases: [
+        ['From the left', 'The edge is on the top layer\'s left, with the bottom color on the left side.', "R U' R'", { view: 'pyr', dim: 'low' }], ['From the right', 'The edge is on the top layer\'s right, with the bottom color on the right side.', "L' U L", { view: 'pyr', dim: 'low' }]] },
+      { t: 'Last three edges', p: ['The pictures look down at the top corner, with the front at the bottom. Match yours by turning U or the whole puzzle. You may need to turn U at the end.'], cases: [
+        ['All three move', 'On every side the two edge stickers match each other.', "R U R' U R U R'", { view: 'pyr' }], ['All three move, other way', 'The mirror image.', "R U' R' U' R U' R'", { view: 'pyr' }], ['Two flipped', 'All in place, two of them flipped.', "L U' R U' R' U L'", { view: 'pyr' }],
+        ['Move and flip', 'All three move and two of them flip.', "R' L' U' L U R", { view: 'pyr' }], ['Move and flip, other way', 'The mirror image.', "L R U R' U' L'", { view: 'pyr' }]] },
+      { t: 'Getting faster', p: ['Plan the whole first layer in inspection. Then leave out the last bottom edge and learn to solve the last four edges together. Cubers call that L4E.'] }] },
+    skwb: { title: 'Solve the Skewb', lead: 'One four-turn trigger solves everything after the first layer.', pz: 'skewh', blocks: [
+      { t: 'How turns are written', p: ['Every turn moves half the puzzle, round one corner. On this page, hold it with a corner pointing at you: F, R, B and L are the front, right, back and left corners of the top, each turned a third clockwise. y turns the whole puzzle.', 'Scrambles name other corners. With a flat side in front: R is the bottom corner at the back-right, U the top one at the back-left, L the bottom one at the front-left and B the bottom one at the back-left.'] },
+      { t: 'First layer', p: ['Start from the white center. Bring one white corner next to it, then the others beside it with their side colors matching. It needs only a few turns and no algorithm, so plan it in inspection.'] },
+      { t: 'Top corners', p: ['Turn it over, white on the bottom. The trigger is called the sledgehammer. The other four corners are already in the right places: they only need twisting.'], cases: [
+        ['No yellow corner on top', 'Hold it so the front-left side shows no yellow on its two top corners. One go.', SLEDGE, { view: 'held', dim: 'cor' }], ['Two yellow corners on top', 'Hold those two at the front and back, with the other two showing yellow on the sides you can see. Two goes, with a turn between.', `${SLEDGE} y ${SLEDGE}`, { view: 'held', dim: 'cor' }]] },
+      { t: 'Last five centers', p: ['If yours is not one of these three, do the first one from any side and look again.'], cases: [
+        ['Three centers', 'The front-left and back-right are done. The other three move round.', `${SLEDGE} y2 ${SLEDGE} y2`, { view: 'held' }], ['Two pairs, one with the top', 'The top swaps with the front-right, and the front-left with the back-right.', `${SLEDGE} ${SLEDGE} ${SLEDGE}`, { view: 'held' }], ['Two pairs of opposites', 'The top is done. Each side swaps with the one opposite.', `${SLEDGE} y2 ${UNSLEDGE} y2 ${SLEDGE}`, { view: 'held' }]] }] },
+    mnxb: { title: 'Solve the Megaminx', lead: 'A 3×3 with twelve sides: the same first steps, repeated around the puzzle.', pz: 'minx', blocks: [
+      { t: 'How turns are written', p: ["U is the top, F the front, R and L the sides next to it, BR and BL behind them, and DR the lower side between F and R. A turn is a fifth. R2 is two fifths, and R2' two fifths back.", 'Scrambles are different: R++ and D++ turn everything except the left side, or except the top, by two fifths clockwise. R-- and D-- go the other way.'] },
+      { t: 'Star', p: ['Pick a side for the bottom, usually white, and solve its five edges, each matching the center beside it. It is a 3×3 cross with one more arm.'] },
+      { t: 'First two layers', p: ["Then the five corners and the edges above them. This is F2L: join a corner and an edge, then put them in with moves like R U R' or F' U' F. There is far more free space than on a 3×3."] },
+      { t: 'The middle', ol: ['Pick a side next to the finished part. Solve the edge it shares with that part, then the pairs beside it.', 'Go round the puzzle, one side after another, until only the top is left.'], p: ['This is most of the solve, and there are no new algorithms: only edges and pairs.'] },
+      { t: 'The top', p: ['Four short steps, in order.'], go: [['mnxl', 'Last layer']] }] },
+    mnxl: { title: 'Megaminx last layer', lead: 'Four steps, all with short algorithms: flip the edges, place them, place the corners, twist the corners.', pz: 'minx', blocks: [
+      { t: '1 · Flip the edges', p: ['Get the top color up on all five edges. The pictures look straight down, with the front at the bottom. Four wrong? Do the first one with the good edge at the right, then look again.'], cases: [
+        ['Two apart', 'The front and back-right edges are wrong.', "F R U R' U' F'", { view: 'top', dim: 'eo' }], ['Two together', 'The front and right edges are wrong.', "F U R U' R' F'", { view: 'top', dim: 'eo' }]] },
+      { t: '2 · Place the edges', p: ['Turn the top until two edges next to each other match their sides. Hold those two at the front and left and do Sune. If you find no such pair, do it from any side. At most three goes.'], cases: [['Sune', 'The other three edges move round.', "R U R' U R U2' R'", { view: 'top', dim: 'ep' }]] },
+      { t: '3 · Place the corners', p: ['Do not worry how they are twisted. Each go moves three corners and leaves the edges alone. At most three goes.'], cases: [['Three corners', 'Do it from the side where it brings corners home.', "R U2' L' U2 R' U2' L U2", { view: 'top' }], ['The other way', 'The same three corners, moved back.', "U2' L' U2 R U2' L U2 R'", { view: 'top' }]] },
+      { t: '4 · Twist the corners', ol: ["Hold a twisted corner at the front-right of the top. Repeat R' DR' R DR until it shows the top color: 2 or 4 times.", 'Turn only the top to bring the next twisted corner there, and repeat. Do not turn the whole puzzle.', 'The lower part looks broken on the way. It comes back with the last corner.'], cases: [['Two corners', '2 goes, turn the top, 4 goes, turn it back.', "R' DR' R DR R' DR' R DR U R' DR' R DR R' DR' R DR R' DR' R DR R' DR' R DR U'", { view: 'top' }]] }] },
+    sq1s: { title: 'Square-1: cube shape', lead: 'First make it a cube again. The colors come after.', pz: 'sq1', tool: 'sq1', blocks: [
+      { t: 'How turns are written', p: ['Hold it so the cut runs from just left of the front\'s middle to just right of the back\'s. (3,-1) turns the top by 3 clockwise and the bottom by 1 anticlockwise, each as you look at it. 1 is the width of an edge and 3 is a quarter turn. The slash / flips the right half over.', 'You can only slash when no corner is in the way of the cut.'] },
+      { t: 'The idea', ol: ['Forget the colors: only big pieces (corners) and small pieces (edges) matter.', 'Each slash swaps the right half of the top with the right half of the bottom, so put the pieces you want to trade on the right.', 'Learn it backwards: remember the last shape before the cube, then the one before that. Follow a few scrambles below and you will see the same shapes again and again.'] }] },
+    sq1c: { title: 'Square-1: the rest', lead: 'Four steps after cube shape.', pz: 'sq1', blocks: [
+      { t: '1 · Corners to their layers', p: ['White corners on top, yellow ones on the bottom. Each picture shows the top from above on the left, and the bottom from below on the right, with the dashed line for the cut. Turn both layers to match it before you start.'], cases: [
+        ['Neighbors on both', 'Two white corners side by side in each layer.', '/(-1,0)', { dim: 'c' }], ['Diagonal on both', 'Two on a diagonal in each layer.', '/(-2,-2)/(-1,0)', { dim: 'c' }], ['One yellow on top', '', '/(3,0)/(-1,0)', { dim: 'c' }], ['One white on top', '', '/(-5,-2)/(-1,0)', { dim: 'c' }], ['All swapped', 'Every white corner is on the bottom.', '/(-5,-5)/(-1,0)', { dim: 'c' }], ['Diagonal on top, neighbors below', '', '/(3,0)/(3,0)/(-1,0)', { dim: 'c' }], ['Neighbors on top, diagonal below', '', '/(-5,-2)/(3,0)/(-1,0)', { dim: 'c' }]] },
+      { t: '2 · Edges to their layers', p: ['The same for the edges. The corners stay in their layers.'], cases: [
+        ['Opposite on both', 'Two white edges opposite each other in each layer.', '/(1,1)/(-1,0)', { dim: 'e' }], ['Neighbors on both', '', '/(-3,0)/(1,1)/(3,0)/(-1,0)', { dim: 'e' }], ['All swapped', '', '/(1,1)/(2,2)/(1,1)/(-1,0)', { dim: 'e' }], ['One yellow on top', '', '/(-1,2)/(0,-3)/(-2,1)/(3,0)/(-1,0)', { dim: 'e' }], ['One white on top', '', '/(1,4)/(0,-3)/(-4,-1)/(4,1)/(-1,0)', { dim: 'e' }], ['Opposite on top, neighbors below', '', '/(3,0)/(-3,0)/(3,0)/(-4,-1)/(0,1)', { dim: 'e' }], ['Neighbors on top, opposite below', '', '/(0,3)/(0,-3)/(-2,1)/(3,0)/(-1,0)', { dim: 'e' }]] },
+      { t: '3 · Place the corners', p: ['Look for two corners with the same color on one side of a layer. All four sides have them: that layer is done. One side: two neighbors swap. None: a diagonal swap.'], cases: [
+        ['Neighbors on both', '', '/(3,0)/(3,3)/(3,0)/(0,-2)', { dim: 'p' }], ['Diagonal on both', '', '/(-4,2)/(4,-2)/(-1,0)', { dim: 'p' }], ['Neighbors on top', '', '/(3,0)/(0,-3)/(3,0)/(-3,0)/(-3,3)/(-1,0)', { dim: 'p' }], ['Neighbors below', '', '/(0,3)/(-3,0)/(3,0)/(3,-3)/(3,0)/(-1,0)', { dim: 'p' }], ['Diagonal on top', '', '/(-2,-2)/(3,0)/(2,2)/(-3,0)/(-2,-2)/(-1,0)', { dim: 'p' }], ['Diagonal below', '', '/(-2,-2)/(-3,0)/(2,2)/(-3,0)/(-2,-2)/(-1,0)', { dim: 'p' }], ['Neighbors on top, diagonal below', '', '/(0,-3)/(0,3)/(0,-3)/(0,3)/(-1,0)', { dim: 'p' }], ['Diagonal on top, neighbors below', '', '/(-3,0)/(3,0)/(-3,0)/(3,0)/(-1,3)', { dim: 'p' }]] },
+      { t: '4 · Place the edges', p: ['Turn the layers, or turn the puzzle over, to get your edges as in a picture. With the right choices it takes at most four goes.', 'Parity means an odd number of swaps in all, which the first three can never fix. Use the long one once, then carry on.'], cases: [
+        ['Neighbors on both', 'Two neighboring edges swap in each layer.', '(1,0)/(2,-1)/(1,1)/(-3,0)/(-1,0)'], ['Opposite on both', 'Two opposite edges swap in each layer.', '(-5,0)/(5,-1)/(-5,1)/(-1,0)'], ['Three on both', 'Three edges move round in each layer.', '(1,0)/(5,-1)/(-3,0)/(1,1)/(-3,0)/(5,0)'],
+        ['Parity', 'Swaps the front and back edges on top and nothing else.', '/(3,3)/(1,0)/(-2,-2)/(2,0)/(2,2)/(0,-2)/(-1,-1)/(0,3)/(-3,-3)/(0,2)/(-2,-2)/(-1,0)']] }] },
+    clkb: { title: 'Solve the Clock', lead: 'Fourteen turns solve every scramble, always in the same order.', pz: 'clock', tool: 'clock', blocks: [
+      { t: 'How it works', p: ['An up pin joins the four dials around it: its corner, the two edges beside it and the center. Turn a wheel next to an up pin and every joined dial turns. The corner dials go right through the puzzle, so on the back they turn the other way.', 'In a scramble, UR3+ means only the up-right pin is up, and you turn 3 hours clockwise. U is both top pins, ALL is all four. y2 turns the clock over.'] },
+      { t: 'The fourteen turns', ol: ['Make a cross. Top pins up: turn until the center matches the bottom edge. Right pins up: until it matches the left edge. Bottom pins up: the top edge. Left pins up: the right edge.', 'All pins up: turn the cross to 12.', 'Turn the clock over and make the cross on this side the same way.', 'Four corners: put down only the pin at a corner and turn the others until the cross matches that corner.', 'All pins up: turn everything to 12. Solved.'], p: ['Turning the second side moves only the corners of the first side, so the first cross stays at 12.'] }] },
+    bldb: { title: 'Solve blindfolded', lead: 'The Old Pochmann method: one piece at a time, with two algorithms and a letter for every sticker.', pz: 3, tool: 'bld', blocks: [
+      { t: 'The idea', p: ['Hold white on top and green in front the whole time. One spot is the buffer. The sticker there tells you where that piece belongs. Send it home, and the piece that was there comes to the buffer. You remember the places as letters, two at a time.'], go: [['blds', 'Letters and setups']] },
+      { t: 'Edges', ol: ['The buffer is the up-right edge, read from its top sticker (B). Say the letter of the place that sticker belongs to, then the letter for the sticker sitting there, and so on.', 'Back at the buffer\'s own piece with edges still wrong? Start at any unsolved edge: say its letter, and stop when you reach that piece again (say that letter too).', 'To solve a letter: setup moves, the T perm, setup moves undone.'], cases: [['Edge swap', 'Swaps the up-right and up-left edges. Two corners swap too, and swap back on the next one.', T_PERM, { wca: 1 }]] },
+      { t: 'Parity', p: ['With an odd number of edge letters, do this after the edges, before the corners.'], cases: [['Parity', 'Swaps those two corners back, and the two edges that the corner algorithm swaps.', BLD_PARITY, { wca: 1 }]] },
+      { t: 'Corners', ol: ['The buffer is the up-back-left corner, read from its left sticker (E).', 'Trace it in the same way. A corner in its place but twisted is not solved: it takes two letters.', 'To solve a letter: setup moves, the corner swap, setup moves undone.'], cases: [['Corner swap', 'Swaps the buffer with the down-front-right corner (V). Two edges swap too, and swap back on the next one.', Y_CORNERS, { wca: 1 }]] },
+      { t: 'Learning it', p: ['Do it with your eyes open first, reading the letters off paper. Then blindfold yourself for the edges only. Then do all of it. Remember the corners first and the edges last, then solve the edges first, while they are fresh.'] }] },
+    blds: { title: 'Letters and setup moves', lead: 'What to do before the swap for each letter. Undo it afterwards.', pz: 3, tool: 'bldt', blocks: [] },
+    ohb: { title: 'One-handed', lead: 'The same solve, held and turned with one hand. A few habits and algorithms make most of the difference.', pz: 3, blocks: [
+      { t: 'Holding and turning', ol: ['Try both hands and keep the one that feels steadier. Many people use the left hand and still do R and U algorithms.', 'Hold the cube with the thumb in front and the middle and ring fingers behind. The index finger turns U.', 'Regrip on purpose, at the same point of an algorithm every time.', 'In competition only one hand may touch the cube during the solve. In inspection you can use both.'] },
+      { t: 'Solving', p: ['Use the method you know. In F2L, turn the whole cube to avoid F and B turns, and look for the next pair before you try to turn faster.', 'M turns are slow with one hand, so use these for the edge PLLs. They use only R and U.'], cases: [
+        ['H perm', 'Opposite edges swap.', 'R2 U2 R U2 R2 U2 R2 U2 R U2 R2', { top: 'pll' }], ['Z perm', 'Neighboring edges swap.', "R' U' R U' R U R U' R' U R U R2 U' R' U2", { top: 'pll' }], ['Ua perm', 'Three edges move round.', "R U' R U R U R U' R' U' R2", { top: 'pll' }], ['Ub perm', 'The other way round.', "R2 U R U R' U' R' U' R' U R'", { top: 'pll' }]], go: [['pll', 'All of PLL', 'cfop'], ['f2l', 'F2L', 'cfop']] }] },
+  };
+  // ---- Square-1: 12 slots a layer, as in genSq1 (even numbers are corners, which fill two slots; 100 and up belong below) ----
+  const Sq1 = (() => {
+    const layer = o => [0, 1, 2, 3].flatMap(k => [o + 2 * k, o + 2 * k, o + 2 * k + 1]), turn = (L, n) => L.map((_, i) => L[((i - n) % 12 + 12) % 12]);
+    const cuts = L => L[0] !== L[11] && L[6] !== L[5], corner = v => v % 2 === 0, below = v => v >= 100, wrap = n => ((n + 5) % 12 + 12) % 12 - 5;
+    const solved = () => [layer(0), layer(100)], twist = ([t, b], x, y) => [turn(t, x), turn(b, -y)];
+    const slash = ([t, b]) => [t.map((v, i) => i < 6 ? b[5 - i] : v), b.map((v, i) => i < 6 ? t[5 - i] : v)];
+    const read = alg => [...alg.replace(/\s+/g, '').matchAll(/\((-?\d+),(-?\d+)\)|\//g)].map(m => m[0] === '/' ? '/' : [+m[1], +m[2]]);
+    const run = (st, alg) => { for (const m of read(alg)) { if (m === '/') { if (!cuts(st[0]) || !cuts(st[1])) throw new Error('a corner blocks the cut'); st = slash(st); } else st = twist(st, m[0], m[1]); } return st; };
+    const invert = alg => read(alg).reverse().map(m => m === '/' ? '/' : `(${wrap(-m[0])},${wrap(-m[1])})`).join('');
+    // the shape alone, however the layers are turned
+    const shape = L => { let b = null; const s = L.map(v => corner(v) ? 'C' : 'e').join(''); for (let r = 0; r < 12; r++) { const q = s.slice(r) + s.slice(0, r); if (b === null || q < b) b = q; } return b; };
+    const key = st => shape(st[0]) + shape(st[1]);
+    const next = st => { const out = []; for (let x = -5; x <= 6; x++) { const a = turn(st[0], x); if (!cuts(a)) continue; for (let y = -5; y <= 6; y++) { const b = turn(st[1], -y); if (cuts(b)) out.push([x, y, slash([a, b])]); } } return out; };
+    let far = null;   // how many slashes each pair of shapes is from a cube
+    function measure() {
+      far = new Map([[key(solved()), 0]]);
+      for (let l = [solved()]; l.length;) { const n = []; for (const s of l) { const d = far.get(key(s)); for (const [, , t] of next(s)) { const k = key(t); if (!far.has(k)) { far.set(k, d + 1); n.push(t); } } } l = n; }
+    }
+    // the turns to cube shape, as few slashes as possible: [move, state after] for each
+    function toCube(st) {
+      if (!far) measure();
+      const out = [];
+      while (far.get(key(st))) {
+        const d = far.get(key(st)), b = next(st).filter(([, , t]) => far.get(key(t)) === d - 1).sort((p, q) => Math.abs(p[0]) + Math.abs(p[1]) - Math.abs(q[0]) - Math.abs(q[1]))[0];
+        out.push([`${b[0] || b[1] ? `(${b[0]},${b[1]})` : ''}/`, st = b[2]]);
+      }
+      return out;
+    }
+    // the top from above and the bottom from below, the front between them at the bottom of the left and the top of the right
+    const SIDE = [['B', 'R'], ['R'], ['R', 'F'], ['F'], ['F', 'L'], ['L'], ['L', 'B'], ['B']];
+    function svg(st, dim) {
+      const R = 34, at = (a, r, low) => { const t = a * Math.PI / 180, x = Math.sin(t) * r, y = -Math.cos(t) * r; return (x + (low ? 122 : 40)).toFixed(1) + ',' + ((low ? -y : y) + 42).toFixed(1); };
+      let out = '';
+      st.forEach((L, low) => {
+        for (let i = 0; i < 12; i++) {
+          const v = L[i], c = corner(v); if (c && L[(i + 11) % 12] === v && L[(i + 1) % 12] !== v) continue;
+          const a = 15 + 30 * i, w = c ? 60 : 30, rim = R / Math.cos(Math.PI / 12), tip = R * Math.SQRT2, home = below(v) ? 1 : 0, s = SIDE[v % 100], sides = home === low ? s : s.slice().reverse();
+          const off = dim === 'c' ? !c : dim === 'e' ? c : dim === 'p' ? !c : dim === 'shape', face = off ? 'var(--ll-off)' : PAL_WCA[home ? 'D' : 'U'], col = k => off || dim === 'c' || dim === 'e' ? 'var(--ll-off)' : PAL_WCA[sides[k]];
+          const poly = (pts, f) => `<polygon points="${pts.join(' ')}" fill="${f}" stroke="var(--plastic)" stroke-width="1.6" stroke-linejoin="round"/>`, k = 0.74;
+          if (c) { const m = a + 30; out += poly([at(a, rim, low), at(m, tip, low), at(m, tip * k, low), at(a, rim * k, low)], col(0)) + poly([at(a + w, rim, low), at(m, tip, low), at(m, tip * k, low), at(a + w, rim * k, low)], col(1)) + poly([at(0, 0, low), at(a, rim * k, low), at(m, tip * k, low), at(a + w, rim * k, low)], face); }
+          else out += poly([at(a, rim, low), at(a + w, rim, low), at(a + w, rim * k, low), at(a, rim * k, low)], col(0)) + poly([at(0, 0, low), at(a, rim * k, low), at(a + w, rim * k, low)], face);
+        }
+        out += `<path d="M${at(15, 46, low)}L${at(195, 46, low)}" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      });
+      return `<svg class="ev-wide" viewBox="-12 -8 186 100" role="img" aria-label="Square-1: the top from above, then the bottom from below">${out}</svg>`;
+    }
+    return { solved, run, invert, toCube, svg, key, corner, below };
+  })();
+  // ---- Clock: each side's nine dials, 0 to 11. Turning with some pins up moves the dials around them; a corner on the other side goes backwards ----
+  const Clock = (() => {
+    const NEAR = { UL: ['UL', 'U', 'L', 'C'], UR: ['UR', 'U', 'R', 'C'], DL: ['DL', 'D', 'L', 'C'], DR: ['DR', 'D', 'R', 'C'] }, BACK = { UL: 'UR', UR: 'UL', DL: 'DR', DR: 'DL' }, ALL = ['UL', 'UR', 'DL', 'DR'];
+    const PINS = { U: ['UL', 'UR'], R: ['UR', 'DR'], D: ['DL', 'DR'], L: ['UL', 'DL'], ALL }, SPOT = ['UL', 'U', 'UR', 'L', 'C', 'R', 'DL', 'D', 'DR'], mod = n => ((n % 12) + 12) % 12;
+    const zero = () => [0, 1].map(() => Object.fromEntries(SPOT.map(k => [k, 0])));   // [front, back], each as you see it
+    function move(s, side, pins, a) { const hit = new Set(pins.flatMap(p => NEAR[p])); for (const d of hit) { s[side][d] = mod(s[side][d] + a); if (BACK[d]) s[1 - side][BACK[d]] = mod(-s[side][d]); } }
+    function scramble(txt) { const s = zero(); let side = 0; for (const w of txt.split(' ')) { if (w === 'y2') { side = 1; continue; } const m = w.match(/^([A-Z]+)(\d)([+-])$/); move(s, side, PINS[m[1]] || [m[1]], +m[2] * (m[3] === '-' ? -1 : 1)); } return s; }
+    // the fourteen turns of the lesson, starting on the back: a scramble ends with that side facing you
+    function solve(s) {
+      const out = [], go = (side, pins, a, say) => { a = mod(a); if (a > 6) a -= 12; const was = JSON.parse(JSON.stringify(s[side])); move(s, side, pins, a); out.push({ side, pins, a, say, was, now: { ...s[side] } }); };
+      const cross = side => { for (const [p, o, n] of [['U', 'D', 'bottom'], ['R', 'L', 'left'], ['D', 'U', 'top'], ['L', 'R', 'right']]) go(side, PINS[p], s[side][o] - s[side].C, `the center matches the ${n} edge`); };
+      cross(1); go(1, ALL, -s[1].C, 'the cross is at 12'); cross(0);
+      for (const [c, n] of [['UL', 'up-left'], ['UR', 'up-right'], ['DL', 'down-left'], ['DR', 'down-right']]) go(0, ALL.filter(p => p !== c), s[0][c] - s[0].C, `the cross matches the ${n} corner`);
+      go(0, ALL, -s[0].C, 'everything is at 12');
+      return out;
+    }
+    function svg(d, pins) {
+      const x = i => 20 + 30 * (i % 3), y = i => 20 + 30 * Math.floor(i / 3), up = pins || [];
+      return `<svg viewBox="0 0 100 100" role="img" aria-label="Clock: ${SPOT.map(k => d[k] || 12).join(', ')}">
+        <circle cx="50" cy="50" r="49" fill="var(--plastic)"/>${SPOT.map((k, i) => { const t = d[k] * Math.PI / 6; return `<circle cx="${x(i)}" cy="${y(i)}" r="12" fill="${d[k] ? '#F4F5F7' : '#8FE3B0'}"/><circle cx="${x(i)}" cy="${y(i) - 10}" r="1.3" fill="#C41E3A"/><path d="M${x(i)} ${y(i)}L${(x(i) + 8.5 * Math.sin(t)).toFixed(1)} ${(y(i) - 8.5 * Math.cos(t)).toFixed(1)}" stroke="#16181C" stroke-width="2.6" stroke-linecap="round"/>`; }).join('')}
+        ${ALL.map(p => `<circle cx="${p[1] === 'L' ? 35 : 65}" cy="${p[0] === 'U' ? 35 : 65}" r="4.6" fill="${up.includes(p) ? '#FFD500' : '#3A3F4A'}" stroke="#F4F5F7" stroke-width=".8"/>`).join('')}</svg>`;
+    }
+    return { zero, scramble, solve, svg, ALL };
+  })();
+  // ---- blindfolded: what to say for a scramble, and the turns that do it ----
+  const Bld = (() => {
+    let M = null;
+    function model() {
+      if (M) return M;
+      const P = Poly.get(3), at = [], places = {};   // each sticker's name: its side, then the piece's other sides
+      P.at.forEach((s, i) => { const k = s.c.map((v, a) => Math.sign(Math.round(v * 9))).join(); (places[k] = places[k] || []).push(i); });
+      for (const l of Object.values(places)) for (const i of l) { const rest = l.filter(j => j !== i).map(j => P.at[j].f).sort((a, b) => 'UDFBRL'.indexOf(a) - 'UDFBRL'.indexOf(b)); at[i] = P.at[i].f + rest.join(''); }
+      return (M = { P, at, idx: Object.fromEntries(at.map((n, i) => [n, i])), mates: i => Object.values(places).find(l => l.includes(i)) });
+    }
+    // follow the pieces from the buffer: the places to send them to, in order
+    function trace(st, names, buffer) {
+      const { at, idx, mates } = model(), buf = mates(idx[buffer]), todo = new Set(Object.keys(names).filter(n => st[idx[n]] !== idx[n] && !buf.includes(idx[n]))), out = [];
+      const drop = n => mates(idx[n]).forEach(i => todo.delete(at[i]));
+      let cur = at[st[idx[buffer]]];
+      while (!buf.includes(idx[cur])) { out.push(cur); drop(cur); cur = at[st[idx[cur]]]; }
+      while (todo.size) {   // a loop that never passes the buffer
+        const first = [...todo][0], home = mates(idx[first]); out.push(first); cur = at[st[idx[first]]]; drop(first);
+        while (!home.includes(idx[cur])) { out.push(cur); drop(cur); cur = at[st[idx[cur]]]; }
+        out.push(cur);
+      }
+      return out;
+    }
+    const doIt = (setup, alg) => [setup, alg, setup && Cube.invert(setup)].filter(Boolean).join(' ');
+    function solve(scr) {
+      const { P } = model(), st = P.apply(P.solved(), scr), e = trace(st, BLD_E, 'UR'), c = trace(st, BLD_C, 'LUB'), odd = e.length % 2 === 1;
+      return { e, c, odd, alg: [...e.map(n => doIt(BLD_ES[n], T_PERM)), odd ? BLD_PARITY : '', ...c.map(n => doIt(BLD_CS[n], Y_CORNERS))].filter(Boolean).join(' ') };
+    }
+    return { solve, model };
+  })();
+
+  // ---- pictures ----
+  const evN = () => EV_BIG[EV()] || 4, evOf = v => typeof v === 'function' ? v(evN()) : v;
+  const MINX_PAL = { U: '#A7AEBB', F: '#D3202E', R: '#1E7A46', BR: '#7A3FA0', BL: '#F5C518', L: '#1F4FA8', D: '#FFFFFF', DR: '#F2EBC0', DBR: '#F58FB8', DB: '#8BD450', DBL: '#F07F1C', DL: '#6FC6EC' };
+  const PYR_PAL = { F: '#009E60', R: '#0051BA', L: '#C41E3A', D: '#FFD500' };
+  const evPal = (pz, wca) => pz === 'minx' ? MINX_PAL : pz === 'pyram' ? PYR_PAL : wca ? PAL_WCA : PAL_LL;
+  // which stickers to gray out: by the sticker itself, so a piece keeps its look wherever it goes
+  function evDim(P, pz, dim) {
+    if (!dim) return () => false;
+    const big = c => c.filter(v => Math.abs(v) > 1 - 2 / pz).length, A = P.at, minxCorner = s => Math.hypot(...s.c.map((v, i) => v - P.faces.find(f => f.name === s.f).n[i])) > 0.5;
+    const on = {
+      top: s => s.f === 'U' || s.c[1] < 0,   // 2×2: yellow, and the finished face
+      cen: s => big(s.c) === 1, edge: s => big(s.c) < 3,
+      low: s => s.c[1] < 1 / 3,
+      cor: s => Math.hypot(...s.c) > 1.01,
+      eo: s => s.c[1] < 0.7 || (s.f === 'U' && !minxCorner(s)), ep: s => s.c[1] < 0.7 || !minxCorner(s),
+    }[dim];
+    return i => !on(A[i]);
+  }
+  const evOff = pz => pz === 'minx' ? '#4A505C' : 'var(--ll-off)';   // the Megaminx has a gray side of its own
+  const evAlg = alg => esc(alg).replace(/\//g, '/<wbr>');   // Square-1: a line may break after a slash
+  const evSetup = (pz, alg) => pz === 'sq1' ? Sq1.invert(alg) : Cube.invert(alg);
+  // the 2×2 seen from straight above, with the top row of each side around it
+  function topPic(P, st, col) {
+    const box = (x, y, w, h, i) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${col(st[i])}"/>`; let out = '<rect x="12" y="12" width="76" height="76" rx="6" fill="var(--plastic)"/>';
+    P.at.forEach((s, i) => {
+      if (s.c[1] < 0) return; const X = s.c[0] > 0 ? 51 : 15, Y = s.c[2] > 0 ? 51 : 15;
+      out += s.f === 'U' ? box(X, Y, 34, 34, i) : s.f === 'F' ? box(X, 91, 34, 8, i) : s.f === 'B' ? box(X, 1, 34, 8, i) : s.f === 'R' ? box(91, Y, 8, 34, i) : box(1, Y, 8, 34, i);
+    });
+    return `<svg viewBox="0 0 100 100" role="img" aria-label="The case from above, the front at the bottom">${out}</svg>`;
+  }
+  function evPic(pz, c) {
+    const [name, , alg, x = {}] = c;
+    if (pz === 'sq1') return Sq1.svg(Sq1.run(Sq1.solved(), Sq1.invert(alg)), x.dim);
+    if (x.top) return llDiagram(alg, x.top, true);
+    const P = Poly.get(pz), st = P.apply(P.solved(), evSetup(pz, alg)), pal = evPal(pz, x.wca), dim = evDim(P, pz, x.dim), col = i => dim(i) ? evOff(pz) : pal[P.at[i].f];
+    if (x.pic === 'top') return topPic(P, st, col);
+    return Cube3D.svg(P.frame(st, { ...EV_VIEW[x.view || 'll'], body: 'var(--plastic)', paint: col }), `${name}, in 3D`);
+  }
+
+  // ---- drawing a page ----
+  const evCaseId = (page, i, name) => `${page.startsWith('big') ? 'n' + evN() + page.slice(3) : page}:${i}:${name}`;   // i: the block, as names repeat between steps
+  const evBlocks = page => EV_PAGES[page].blocks.filter(b => !b.only || b.only(evN())).map(b => ({ ...b, cases: evOf(b.cases) || [] }));
+  const evScr = { sq1: '', clock: '', bld: '' };
+  function evCard(page, pz, c, i, j) {
+    const [name, tip, alg, x = {}] = c, id = evCaseId(page, i, name), L = !!db.learned[id];
+    return `<article class="case${L ? ' learned' : ''}${pz === 'sq1' ? ' ev-long' : ''}"><div class="case-head">${evPic(pz, c)}<div><h3>${esc(name)}</h3>${tip ? `<p class="tip">${esc(tip)}</p>` : ''}</div></div>
+      <button type="button" class="learn-tick" data-learn="${esc(id)}" aria-pressed="${L}" aria-label="Mark learned: ${esc(name)}" title="${L ? 'Learned' : 'Mark learned'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="alg">${evAlg(alg)}</p>${x.wca ? '' : `<p class="setup scr-line">Scramble: <span>${evAlg(evSetup(pz, alg))}</span></p>`}
+      ${pz === 'sq1' ? '' : `<div class="acts"><button type="button" class="pill-btn" data-ev3d="${page}:${i}:${j}" aria-label="Watch in 3D: ${esc(name)}">Watch in 3D</button></div>`}</article>`;
+  }
+  function renderEvent(page) {
+    const E = EV_PAGES[page], pz = evOf(E.pz), blocks = evBlocks(page), all = blocks.flatMap((b, i) => b.cases.map(c => evCaseId(page, i, c[0]))), had = all.filter(k => db.learned[k]).length;
+    const list = (l, tag) => l && l.length ? `<${tag}>${l.map(t => `<li>${esc(evOf(t))}</li>`).join('')}</${tag}>` : '';
+    let html = all.length > 3 ? `<div class="set-sum"><span><b>${had}</b> of ${all.length} learned</span><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(had / all.length * 100)}" aria-label="${had} of ${all.length} learned"><i style="width:${had / all.length * 100}%"></i></div></div>` : '';
+    html += blocks.map((b, i) => `<section class="ev-block"><h3>${esc(evOf(b.t))}</h3>${(b.p || []).map(t => `<p>${esc(evOf(t))}</p>`).join('')}${list(b.ol, 'ol')}
+      ${b.cases.length ? `<div class="cards">${b.cases.map((c, j) => evCard(page, pz, c, i, j)).join('')}</div>` : ''}
+      ${b.go ? `<div class="row-btns">${b.go.map(([to, label, m]) => `<button type="button" class="btn ghost" data-lset="${to}"${m ? ` data-in="${m}"` : ''}>${esc(label)}</button>`).join('')}</div>` : ''}</section>`).join('');
+    if (E.tool) html += EV_TOOLS[E.tool]();
+    $('learnBody').innerHTML = `<div class="ev-page">${html}</div>`;
+  }
+  const evTool = (key, title, say, body) => `<section class="panel ev-tool"><h2>${title}</h2><p>${say}</p><p class="scramble">${evAlg(evScr[key])}</p><div class="row-btns"><button type="button" class="btn ghost" data-evnew="${key}">New scramble</button></div>${body}</section>`;
+  const EV_TOOLS = {
+    sq1() {
+      evScr.sq1 = evScr.sq1 || genSq1(Math.random);
+      const st = Sq1.run(Sq1.solved(), evScr.sq1), steps = Sq1.toCube(st);
+      return evTool('sq1', 'Follow a cube shape', 'Scramble a solved Square-1 with this. Each picture is the shape after the turns above it, with the fewest slashes there are.',
+        `<ol class="ev-steps"><li><b>After the scramble</b>${Sq1.svg(st, 'shape')}</li>${steps.map(([m, s], i) => `<li><b class="alg">${esc(m)}</b>${Sq1.svg(s, 'shape')}${i === steps.length - 1 ? '<span>Cube shape</span>' : ''}</li>`).join('')}</ol>${steps.length ? '' : '<p>This one is already a cube.</p>'}`);
+    },
+    clock() {
+      evScr.clock = evScr.clock || genClock(Math.random);
+      const steps = Clock.solve(Clock.scramble(evScr.clock));
+      const li = o => `<li>${Clock.svg(o.was, o.pins)}<span><b>${o.a ? `${Math.abs(o.a)} ${o.a > 0 ? 'clockwise' : 'anticlockwise'}` : 'No turn'}</b>${o.a ? `Turn next to an up pin until ${o.say}.` : `Already there: ${o.say}.`}</span></li>`;
+      return evTool('clock', 'Follow a whole solve', 'Scramble a solved clock with this and keep the side that faces you at the end. Yellow pins are up. Each picture is the clock before the turn.',
+        `<h3>First side</h3><ol class="ev-steps clk">${steps.slice(0, 5).map(li).join('')}</ol><h3>Turn it over</h3><ol class="ev-steps clk" start="6">${steps.slice(5).map(li).join('')}</ol>`);
+    },
+    bld() {
+      evScr.bld = evScr.bld || genScramble('333');
+      const s = Bld.solve(evScr.bld), pairs = (l, N) => (l.map(n => N[n]).join('').match(/.{1,2}/g) || ['nothing to do']).join(' ');
+      return evTool('bld', 'Check your letters', 'Scramble with white on top and green in front, trace it yourself, then compare. After a loop that misses the buffer, another start is just as right.',
+        `<details class="ev-ans"><summary>Show the letters</summary><p>Edges: <b class="alg">${esc(pairs(s.e, BLD_E))}</b></p><p>Parity: <b>${s.odd ? 'yes' : 'no'}</b></p><p>Corners: <b class="alg">${esc(pairs(s.c, BLD_C))}</b></p><button type="button" class="pill-btn" data-ev3d="bldex">Watch the solve in 3D</button></details>`);
+    },
+    bldt() {
+      const net = N => { const { P } = Bld.model(), pos = Object.entries(NET_POS); let out = '';
+        P.at.forEach((s, i) => { const [x, y, z] = s.c.map(v => Math.round(v * 1.5)), [cx, cy] = { U: [x, z], D: [x, -z], F: [x, -y], B: [-x, -y], R: [-z, -y], L: [z, -y] }[s.f], [fx, fy] = pos.find(q => q[0] === s.f)[1], X = fx * 38 + 12 * (cx + 1), Y = fy * 38 + 12 * (cy + 1), l = N[Bld.model().at[i]], dark = 'BRFL'.includes(s.f);
+          out += `<rect x="${X}" y="${Y}" width="11" height="11" rx="1.5" fill="${PAL_WCA[s.f]}" stroke="#16181C" stroke-width=".6" opacity="${l ? 1 : 0.35}"/>${l ? `<text x="${X + 5.5}" y="${Y + 8.2}" text-anchor="middle" font-size="7.5" font-weight="700" fill="${dark ? '#fff' : '#16181C'}">${l}</text>` : ''}`; });
+        return `<svg class="ev-net" viewBox="-1 -1 152 114" role="img" aria-label="The cube unfolded, a letter on each sticker">${out}</svg>`; };
+      const table = (N, S) => `<table class="ev-table"><thead><tr><th scope="col">Letter</th><th scope="col">Sticker</th><th scope="col">Setup moves</th></tr></thead><tbody>${Object.keys(S).sort((a, b) => N[a] < N[b] ? -1 : 1).map(k => `<tr><td><b>${N[k]}</b></td><td>${k}</td><td class="alg">${esc(S[k] || 'none')}</td></tr>`).join('')}</tbody></table>`;
+      return `<p class="ev-read">White on top, green in front. A sticker's name is its side, then the other sides of its piece: FR is the front sticker of the front-right edge. Lw and Dw turn two layers.</p><div class="ev-two"><section class="panel"><h2>Edges</h2>${net(BLD_E)}<p>Buffer: B. Swap: the T perm.</p>${table(BLD_E, BLD_ES)}</section><section class="panel"><h2>Corners</h2>${net(BLD_C)}<p>Buffer: E. Swap: ${esc(Y_CORNERS)}</p>${table(BLD_C, BLD_CS)}</section></div>`;
+    },
+  };
+  document.addEventListener('click', e => {
+    const n = e.target.closest('[data-evnew]'); if (n) { evScr[n.dataset.evnew] = ''; renderLearn(); return; }
+    const w = e.target.closest('[data-ev3d]'); if (!w) return;
+    if (w.dataset.ev3d === 'bldex') { openPlayer({ id: 'evcase', name: 'The whole solve', alg: Bld.solve(evScr.bld).alg, setup: evScr.bld, mode: 'event', pz: 3, wca: 1, view: EV_VIEW.ll, held: 'White on top, green in front.' }); return; }
+    const [page, i, j] = w.dataset.ev3d.split(':'), pz = evOf(EV_PAGES[page].pz), c = evBlocks(page)[+i].cases[+j], x = c[3] || {};
+    openPlayer({ id: 'evcase', name: c[0], alg: c[2], setup: evSetup(pz, c[2]), mode: 'event', pz, wca: x.wca, dim: x.dim, view: EV_VIEW[x.view || 'll'], held: x.wca ? 'White on top, green in front.' : { pyram: 'Yellow on the bottom, green in front.', skewh: 'Yellow on top, a corner toward you.', minx: 'Gray on top, red in front.' }[pz] });
+  });
+  // the methods for each event besides the 3×3: Learn shows these when that event is chosen on the timer
+  Object.assign(METHODS, {
+    m222: { name: '2×2', ev: ['222'], steps: [['e2b', 'Solve it'], ['e2o', 'OLL'], ['e2p', 'PBL'], ['e2c', 'CLL']] },
+    mbig: { name: 'Reduction', ev: Object.keys(EV_BIG), steps: [['bigc', 'Centers'], ['bige', 'Edges'], ['big3', '3×3 part']] },
+    mpyr: { name: 'Pyraminx', ev: ['pyram'], steps: [['pyrb', 'Solve it']] },
+    mskw: { name: 'Skewb', ev: ['skewb'], steps: [['skwb', 'Solve it']] },
+    mmnx: { name: 'Megaminx', ev: ['minx'], steps: [['mnxb', 'Solve it'], ['mnxl', 'Last layer']] },
+    msq1: { name: 'Square-1', ev: ['sq1'], steps: [['sq1s', 'Cube shape'], ['sq1c', 'The rest']] },
+    mclk: { name: 'Clock', ev: ['clock'], steps: [['clkb', 'Solve it']] },
+    mbld: { name: 'Blindfolded', ev: ['333bf'], steps: [['bldb', 'Solve it'], ['blds', 'Letters']] },
+    moh: { name: 'OH', ev: ['oh'], steps: [['ohb', 'Tips']] },
+  });
+  for (const [k, E] of Object.entries(EV_PAGES)) SETS[k] = { get title() { return evOf(E.title); }, get lead() { return evOf(E.lead); }, event: true };
   // each Roux step has a Teach page (the lesson and a worked example) and a Train page (a trainer)
   const ROUX_PAGES = { fb: { teach: 'fb', train: 'fbt' }, sb: { teach: 'sb', train: 'sbt' }, cmll: { teach: 'cmll', train: 'cmllt' }, lse: { teach: 'lse', train: 'lset' } };
   const learnMode = () => db.learnMode === 'train' ? 'train' : 'teach';
@@ -7401,13 +7900,21 @@ body { font-weight: 700; }
     coll: 'COLL/ZBLL', collt: 'COLL/ZBLL', zbll: 'COLL/ZBLL', zbllt: 'COLL/ZBLL', tps: 'More', saved: 'More', notation: 'More', words: 'More' };
   const learnSections = m => {
     const out = [];
-    for (const st of METHODS[m].steps) { const g = m === 'beginner' ? '' : LEARN_SECTION[st[0]] || '', last = out[out.length - 1]; if (g && last && last.g === g) last.items.push(st); else out.push({ g, name: g || st[1], items: [st] }); }
+    for (const st of METHODS[m].steps) { const g = m === 'beginner' || METHODS[m].ev ? '' : LEARN_SECTION[st[0]] || '', last = out[out.length - 1]; if (g && last && last.g === g) last.items.push(st); else out.push({ g, name: g || st[1], items: [st] }); }
     return out;
   };
   const lastInSection = {};   // method + section → the page last open in it, so a section opens where you left it
   const defMethod = () => METHODS[db.defMethod] ? db.defMethod : 'cfop';
-  let learnMethod = defMethod(), learnSet = pageOf(METHODS[learnMethod].steps[0][0]);
-  const lastStep = {};
+  // Learn follows the event on the timer: each event has its own methods (one-handed also has the 3×3 ones)
+  const methodsFor = ev => Object.keys(METHODS).filter(k => METHODS[k].ev ? METHODS[k].ev.includes(ev) : ['333', 'oh'].includes(ev));
+  const firstMethod = ev => { const l = methodsFor(ev); return l.find(k => METHODS[k].ev) || defMethod(); };
+  let learnEv = EV(), learnSeen = learnEv;   // the event Learn shows, and the timer's event when it was last drawn
+  let learnMethod = firstMethod(learnEv), learnSet = pageOf(METHODS[learnMethod].steps[0][0]);
+  const lastStep = {}, lastMethod = {};
+  function learnTo(ev) {
+    learnEv = learnSeen = ev; if (methodsFor(ev).includes(learnMethod) && METHODS[learnMethod].ev) return;
+    learnMethod = lastMethod[ev] || firstMethod(ev); learnSet = pageOf(stepOf(lastStep[learnMethod] || METHODS[learnMethod].steps[0][0]));
+  }
   let lessonPage = null, lessonFresh = null;   // the lesson shown open because this is your first visit to it
   function lessonHtml(key) {
     const s = LESSON[key], more = SETS[key] && SETS[key].more;
@@ -8924,11 +9431,20 @@ body { font-weight: 700; }
   // open a Learn page, and bring its title back into view if it has scrolled off the top
   function goLearn(page, method) {
     if (method) learnMethod = method;
+    else if (METHODS[learnMethod].ev && !METHODS[learnMethod].steps.some(s => s[0] === stepOf(page))) learnMethod = defMethod();
+    learnSeen = EV(); if (!methodsFor(learnEv).includes(learnMethod)) learnEv = methodsFor(learnSeen).includes(learnMethod) ? learnSeen : '333';
     learnSet = lastStep[learnMethod] = page;
     if (view !== 'learn') { location.hash = 'learn'; showView('learn'); scrollTo(0, 0); return; }   // from another tab: the top, with the Learn pages in view
     renderLearn();
     const t = $('learnTitle'); if (t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' });
   }
+  // the event list at the top of Learn: the same choice as on the timer
+  $('methodBar').addEventListener('change', e => {
+    if (e.target.id !== 'learnEvent') return;
+    const ev = e.target.value, last = db.lastSess[ev];
+    if (ev !== EV()) switchSession(last && (last === ev || db.sessions[last]) ? last : ev);
+    learnTo(ev); renderLearn();
+  });
   // on a phone a section's pages are one sideways row: keep the current one in the middle
   function learnRail() {
     const rail = $('learnSub'), cur = rail.querySelector('[aria-pressed="true"]');
@@ -8943,6 +9459,8 @@ body { font-weight: 700; }
   function renderLearn() { keepFocus(drawLearn); }
   let learnShown = null;   // the Learn page drawn last: a different one means you left it
   function drawLearn() {
+    if (EV() !== learnSeen) learnTo(EV());   // the event was changed on the timer
+    lastMethod[learnEv] = learnMethod;
     if (learnShown !== learnSet) { if (learnShown) trLeave(); learnShown = learnSet; }
     achCheck();  // marking cases learned can earn one
     const set = SETS[learnSet];
@@ -8951,10 +9469,12 @@ body { font-weight: 700; }
     const count = key => ALL_CASES.filter(c => inCaseSet(key, c)).length;
     const done = key => ALL_CASES.filter(c => inCaseSet(key, c) && db.learned[c.id]).length;
     const M = METHODS[learnMethod];
-    $('methodBar').innerHTML = `<div class="seg" role="group" aria-label="Method">${Object.entries(METHODS).map(([k, m]) => `<button type="button" data-method="${k}" aria-pressed="${learnMethod === k}">${m.name}</button>`).join('')}</div>` +
+    const mine = methodsFor(learnEv);
+    $('methodBar').innerHTML = `<label class="ctl learn-ev" for="learnEvent">Event<select id="learnEvent">${[...$('event').options].map(o => `<option value="${o.value}"${o.value === learnEv ? ' selected' : ''}>${esc(o.textContent)}</option>`).join('')}</select></label>` +
+      (mine.length > 1 ? `<div class="seg" role="group" aria-label="Method">${mine.map(k => `<button type="button" data-method="${k}" aria-pressed="${learnMethod === k}">${METHODS[k].name}</button>`).join('')}</div>` : '') +
       (learnMethod === 'roux' ? `<div class="seg" role="group" aria-label="Mode">${[['teach', 'Teach'], ['train', 'Train']].map(([k, l]) => `<button type="button" data-lmode="${k}" aria-pressed="${learnMode() === k}">${l}</button>`).join('')}</div>` : '') +
-      (defMethod() === learnMethod ? `<span class="def">${M.name} is your default: Learn opens here.</span>` : `<button type="button" class="pill-btn" data-defmethod="${learnMethod}">Make ${M.name} my default</button>`) +
-      (learnMethod !== 'beginner' && !db.defMethod && neverSolved() && !Object.values(db.learned).some(Boolean) ? '<p class="callout"><b>Can\'t solve a cube yet?</b> Start with the beginner method: seven steps and seven short algorithms. <button type="button" class="pill-btn" data-method="beginner">Learn to solve</button></p>' : '');
+      (M.ev ? '' : defMethod() === learnMethod ? `<span class="def">${M.name} is your default: Learn opens here.</span>` : `<button type="button" class="pill-btn" data-defmethod="${learnMethod}">Make ${M.name} my default</button>`) +
+      (!M.ev && learnMethod !== 'beginner' && !db.defMethod && neverSolved() && !Object.values(db.learned).some(Boolean) ? '<p class="callout"><b>Can\'t solve a cube yet?</b> Start with the beginner method: seven steps and seven short algorithms. <button type="button" class="pill-btn" data-method="beginner">Learn to solve</button></p>' : '');
     const chip = ([k, label]) => { const n = SETS[k].groups && count(k) && done(k) ? `${done(k)}/${count(k)}` : ''; return `<button type="button" class="chip" data-lset="${k}" aria-pressed="${stepOf(learnSet) === k}">${label}${n ? `<small>${n}</small>` : ''}${pageLocked(k) ? '<small class="pro-tag">PRO</small>' : ''}</button>`; };
     const secs = learnSections(learnMethod), here = stepOf(learnSet), cur = secs.find(G => G.items.some(st => st[0] === here)) || secs[0];
     if (cur.items.length > 1) lastInSection[learnMethod + cur.name] = here;
@@ -8976,6 +9496,7 @@ body { font-weight: 700; }
       return;
     }
     proSheetFor = null;
+    if (set.event) { renderEvent(learnSet); return; }
     if (learnSet === 'bgn') { renderBeginner(); return; }
     if (learnSet === 'words') { body.innerHTML = `<div class="words">${WORDS.map(([h, p]) => `<div class="note-card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>`; return; }
     if (learnSet === 'notation') {
@@ -11161,7 +11682,7 @@ body { font-weight: 700; }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-saving]'); if (!b) return;
     $('saving').hidden = true;
-    if (b.dataset.saving === 'cases') { learnMethod = 'cfop'; learnSet = lastStep.cfop = 'algs'; location.hash = 'learn'; renderLearn(); window.scrollTo(0, 0); }
+    if (b.dataset.saving === 'cases') { learnMethod = 'cfop'; learnSet = lastStep.cfop = 'algs'; learnSeen = EV(); learnEv = '333'; location.hash = 'learn'; renderLearn(); window.scrollTo(0, 0); }
   });
 
   // ---------- sync: sign in with Google, and the same times on every device ----------

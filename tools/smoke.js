@@ -48,9 +48,23 @@ const bare = /sub-x-cube-timer\.html/.test(url);   // the claude.ai copy has no 
       }
     }
   }
+  const set = (sel, v) => p.evaluate(([sel, v]) => { const el = document.querySelector(sel); if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
+  // Learn follows the timer's event: every page of every event, and one case of each in the 3D player
+  for (const ev of await p.$$eval('#event option', o => o.map(x => x.value))) {
+    await p.goto(url + '#timer'); await p.waitForTimeout(150); await set('#event', ev); await p.waitForTimeout(150);
+    await p.goto(url + '#learn'); await p.waitForTimeout(200);
+    if (await p.inputValue('#learnEvent') !== ev) errors.push(`Learn did not follow the event ${ev}`);
+    if (ev === '333') continue;
+    for (const k of await p.$$eval('#learnChips [data-lset]', b => b.map(x => x.dataset.lset))) {
+      await p.click(`#learnChips [data-lset="${k}"]`); await p.waitForTimeout(120);
+      if (!await p.locator('.ev-page > *').count()) errors.push(`${ev} ${k}: empty page`);
+      if (await p.locator('[data-evnew]').count()) await p.click('[data-evnew]');
+      if (await p.locator('.ev-page .case [data-ev3d]').count()) { await p.locator('.ev-page .case [data-ev3d]').first().click(); await p.waitForTimeout(400); await p.keyboard.press('Escape'); }
+    }
+  }
+  await p.selectOption('#learnEvent', '333'); await p.waitForTimeout(200);
   await p.click('[data-method="cfop"]');
   await p.goto(url + '#timer'); await p.waitForTimeout(400); await pastCards(p);
-  const set = (sel, v) => p.evaluate(([sel, v]) => { const el = document.querySelector(sel); if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
   await set('#insp', false);   // in the Settings sheet
   for (let i = 0; i < 6; i++) { await p.keyboard.down('Space'); await p.waitForTimeout(350); await p.keyboard.up('Space'); await p.waitForTimeout(120); await p.keyboard.press('Space'); await p.waitForTimeout(500); }   // 500: a press within 400 ms of stopping is ignored
   const solves = await p.$$eval('#solves .solve-row', r => r.length);

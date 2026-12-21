@@ -60,6 +60,10 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   (they still open bluex7710.github.io/sub-x) get a card they can't close telling them to install 1.9, and so do Play
   testers still on 1.8 (sent to Google Play; `OLD_APP_MIN` is [1, 9] since 1.9 went live there on 11 Dec 2026). Keep GitHub Pages serving `docs/`: 1.9 fetches old times from it.
 
+- Learn for the other events: the text and cases are `EV_PAGES`, drawn by `renderEvent`; the methods have an `ev` list in `METHODS`, and `learnEv`
+  follows the timer's event (`learnTo`). `Poly` is the sticker model for every puzzle but Square-1 (`Sq1`) and Clock (`Clock`); a new case must be checked
+  in it first. Shared with the claude.ai copy.
+
 ## Rules the code keeps
 
 - Every algorithm in Learn is checked in the cube model before it goes in (it must keep what it
