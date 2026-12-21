@@ -505,29 +505,18 @@ body.box-drag :is(.side, .side-l, .sess-home) { overflow: visible !important; }
   body:not(.arranging) .timer-view > .side, body.full3:not(.arranging) .side-l { position: sticky; top: 12px; max-height: var(--side-h, calc(100vh - 24px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
   body.simple:not(.arranging) .stage-col > .sess-home:not(:empty) { contain: size; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; gap: 12px; }
 }
-/* computers: the clock and the 3D cube grow with the timer box (--stage-w and --stage-fill, measured in fillMeasure).
-   --free is the height left once the buttons, hint and goal have theirs, so nothing is pushed off the screen */
+/* computers: the timer box fills the window and the 3D cube grows with it; the clock's numbers keep their size
+   (--stage-w and --stage-fill are measured in fillMeasure) */
 @media (min-width: 1100px) {
-  .stage { --free: calc(var(--stage-fill, 500px) - 300px); --clock-min: 150px; }
-  [data-skin="minimal"] .stage { --clock-min: 180px; }
-  [data-skin="midnight"] .stage { --clock-min: 160px; }
-  [data-skin="speed"] .stage { --clock-min: 190px; }
-  body:not(.arranging) .stage > .clock { font-size: max(min(13vw, var(--clock-min)), min(calc(var(--stage-w, 600px) * .24), calc(var(--free) * .8), 380px)); }
-  body:not(.arranging) .stage:has(> .live3d:not([hidden])) > .clock { font-size: max(min(13vw, var(--clock-min)), min(calc(var(--stage-w, 600px) * .24), calc(var(--free) * .44), 380px)); }
   .stage:has(> .live3d:not([hidden])) { gap: 12px; }
-  .stage > .live3d { width: clamp(150px, min(calc(var(--free) * .54), calc(var(--stage-w, 600px) * .4)), 460px); }
+  .stage > .live3d { width: clamp(150px, min(calc(var(--stage-fill, 500px) - 470px), calc(var(--stage-w, 600px) * .4)), 420px); }
   /* a wide but short timer box: the 3D cube stands beside the clock, not above it */
   body:not(.arranging) .stage.cube-side { display: grid; grid-template-columns: auto auto; column-gap: clamp(16px, 2vw, 48px); justify-content: center; align-content: center; justify-items: center; }
-  .stage.cube-side > .live3d { grid-column: 1; grid-row: 1 / span 12; align-self: center; margin: 0; width: min(calc(var(--stage-w, 900px) * .3), calc(var(--stage-fill, 500px) * .62)); }
+  .stage.cube-side > .live3d { grid-column: 1; grid-row: 1 / span 12; align-self: center; margin: 0; width: min(calc(var(--stage-w, 900px) * .27), calc(var(--stage-fill, 500px) * .62)); }
   .stage.cube-side > :not(.live3d, .lay-seg, .insp-bar) { grid-column: 2; }
-  body:not(.arranging) .stage.cube-side:has(> .live3d) > .clock { font-size: max(136px, min(calc(var(--stage-w, 900px) * .175), calc(var(--free) * .75))); }
-}
-@media (min-width: 1800px) {
-  .scramble { font-size: clamp(26px, 1.45vw, 40px); }
-  .scramble.long { font-size: clamp(21px, 1.1vw, 28px); }
-  .scramble-card .net { width: clamp(150px, min(9vw, 16vh), 250px); }
-  .stage > .hint, .stage > .goal-line { font-size: 17px; }
-  .stage > .last-actions { --la-h: 40px; }
+  /* Full: the last solve, the coach and "could have saved" stand at the top of the left column, not under the timer */
+  .side-l > :is(#coach, #saving, #lastSplitPanel) { order: -90; margin: 0; }
+  .side-l { overflow-anchor: none; }   /* so a last solve that appears at the top is seen, not scrolled past */
 }
 .session-panel.pinned-side .pin-btn { order: -1; }
 .kpis.in-sess { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-width: none; width: auto; margin: 12px 0 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
@@ -648,6 +637,32 @@ body.running .set-btn { visibility: hidden; }
 .fb-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
 .fb-text { width: 100%; resize: vertical; min-height: 120px; font: 15px/1.45 var(--font-body); padding: 10px 12px; border-radius: 12px; }
 #delOpen { margin-top: 6px; }
+/* Combine sessions */
+.sub-body .cmb-lead { margin: 0; font-size: 15px; font-weight: 700; }
+.cmb-list { display: flex; flex-direction: column; gap: 8px; }
+.cmb-list[hidden], .cmb-step2[hidden] { display: none; }
+.cmb-item { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 9px 14px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .12s, background .12s; }
+.cmb-item > span { display: flex; flex-direction: column; min-width: 0; }
+.cmb-item b { font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmb-item small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.cmb-item[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.cmb-tick { flex: none; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: 8px; display: grid; place-items: center; }
+.cmb-item[aria-checked="true"] .cmb-tick { background: var(--accent); border-color: var(--accent); }
+.cmb-item[aria-checked="true"] .cmb-tick::after { content: ''; width: 6px; height: 11px; margin-top: -3px; border: solid var(--accent-ink); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.cmb-step2 { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.cmb-names { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmb-names button { max-width: 100%; min-height: 40px; padding: 0 16px; border: 2px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 800 15px/1.2 var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.cmb-names button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.cmb-sum { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--sunk); }
+.cmb-sum > i { font-style: normal; font-size: 22px; color: var(--accent); }
+.cmb-from { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; color: var(--muted); font-weight: 700; }
+.cmb-from span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmb-to { display: flex; flex-direction: column; min-width: 0; }
+.cmb-to b { font-size: 19px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmb-to small { color: var(--muted); font-size: 13px; }
+.sub-body #cmbNote { margin: 0; }
+.fs-rule { height: 1px; margin: 6px 12px; background: var(--line); }
+.fs-opt.fs-act { color: var(--accent); font-weight: 700; }
 .sub-confirm { padding: 14px 16px; border-radius: 16px; background: var(--sunk); }
 .sub-confirm p { margin: 0 0 12px; line-height: 1.5; }
 .sub-row { display: flex; gap: 8px; }
@@ -2719,6 +2734,7 @@ body { font-weight: 700; }
           <input id="sessName" class="field" type="text" maxlength="30" placeholder="Session name, e.g. Comp sim" aria-label="Session name">
           <button type="button" class="pill-btn" id="sessCreate">New session</button>
           <button type="button" class="pill-btn" id="sessRename">Rename</button>
+          <button type="button" class="pill-btn" id="sessCombine">Combine sessions</button>
           <button type="button" class="pill-btn danger" id="sessDelete">Delete session</button>
           <span class="sess-note" id="sessNote"></span>
         </div>
@@ -2989,6 +3005,22 @@ body { font-weight: 700; }
   <div class="set-sheet">
     <div class="set-head"><h2 id="setTitle">Settings</h2><button type="button" class="set-x" id="setClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
     <div class="set-body" id="setBody"></div>
+  </div>
+</div>
+<div class="set-overlay" id="cmbSheet" hidden role="dialog" aria-modal="true" aria-labelledby="cmbTitle">
+  <div class="set-sheet">
+    <div class="set-head"><h2 id="cmbTitle">Combine sessions</h2><button type="button" class="set-x" id="cmbClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="set-body sub-body">
+      <p class="cmb-lead" id="cmbLead"></p>
+      <div class="cmb-list" id="cmbList"></div>
+      <div class="cmb-step2" id="cmbStep2" hidden>
+        <p class="cmb-lead" id="cmbKeepT">Which name do you keep?</p>
+        <div class="cmb-names" id="cmbNames" role="radiogroup" aria-labelledby="cmbKeepT"></div>
+        <div class="cmb-sum" id="cmbSum" aria-live="polite"></div>
+        <p class="sub-small" id="cmbNote"></p>
+      </div>
+      <button type="button" class="btn" id="cmbGo" hidden>Combine</button>
+    </div>
   </div>
 </div>
 <div class="set-overlay" id="delSheet" hidden role="dialog" aria-modal="true" aria-labelledby="delTitle">
@@ -3328,6 +3360,11 @@ body { font-weight: 700; }
       d.innerHTML = '<span></span>' + FS_TICK; d.firstChild.textContent = o.textContent;
       m.append(d);
     });
+    if (sel.id === 'session' && sel.options.length > 1) {   // the last line of the session menu
+      const d = document.createElement('div'); d.className = 'fs-opt fs-act'; d.setAttribute('role', 'option'); d.setAttribute('aria-selected', 'false');
+      d.id = 'fsOpt' + sel.options.length; d.dataset.i = sel.options.length; d.textContent = 'Combine sessions…';
+      const hr = document.createElement('div'); hr.className = 'fs-rule'; hr.setAttribute('role', 'presentation'); m.append(hr, d);
+    }
     (b.closest('[role="dialog"]') || document.body).append(m);
     Object.assign(FS, { menu: m, sel, btn: b, kb, i: sel.selectedIndex });
     b.setAttribute('aria-expanded', 'true');
@@ -3367,6 +3404,7 @@ body { font-weight: 700; }
   }
   function fsPick(i) {
     const sel = FS.sel, kb = FS.kb; fsClose(kb);
+    if (sel && sel.id === 'session' && i === sel.options.length) { cmbOpen(); return; }
     if (!sel || sel.selectedIndex === i) return;
     sel.selectedIndex = i;
     sel.dispatchEvent(new Event('input', { bubbles: true }));
@@ -3686,15 +3724,21 @@ body { font-weight: 700; }
     if (deep && s.mv && s.mt) { let n = -1; try { n = Cube.tokens(s.mv).length; } catch (e) {} if (n !== s.mt.length) delete s.mt; }
     return true;
   }
+  const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const okTry = r => !!r && typeof r === 'object' && Number.isFinite(r.solve) && (r.plan === undefined || Number.isFinite(r.plan));
   const okStats = v => !!v && typeof v === 'object' && Array.isArray(v.rec) && Array.isArray(v.sol) && v.rec.length === v.sol.length && v.rec.concat(v.sol).every(Number.isFinite);
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  // Combined sessions: db.sessInto[key] = { to, at } says that key's solves now live in `to`, so another device (or an old
+  // backup) that still has the old session puts them there too, not twice. Main (the event's own key) can't be deleted:
+  // for it, only solves up to `at` moved. { to: itself } cancels an older move.
+  const okInto = ([k, r]) => { const ok = x => typeof x === 'string' && (hasOwn(EVENTS, x) || /^s[a-z0-9]{1,24}$/.test(x)); return ok(k) && isObj(r) && ok(r.to) && Number.isFinite(r.at); };
   {
     for (const k of ['learned', 'learnedAt', 'learnE', 'memoPick', 'bgn', 'bgnE', 'lessonSeen', 'lessonPref', 'fold', 'lastSess', 'sessions', 'ach', 'srs', 'trHist', 'caseStats', 'drillTimes']) if (db[k] !== undefined && !isObj(db[k])) db[k] = {};
     for (const [k, s] of Object.entries(db.sessions)) if (!isObj(s)) { delete db.sessions[k]; delete db.solves[k]; }
     for (const [k, l] of Object.entries(db.solves)) db.solves[k] = Array.isArray(l) ? l.filter(s => cleanSolve(s)) : [];
     const now = Date.now();
     for (const g of ['gone', 'goneSess']) if (db[g] !== undefined) { if (!isObj(db[g])) db[g] = {}; for (const k of Object.keys(db[g])) { const v = db[g][k]; const at = v > 1 ? v : GONE_OLD; if (now - at > GONE_KEEP) delete db[g][k]; else db[g][k] = at; } }
+    db.sessInto = isObj(db.sessInto) ? Object.fromEntries(Object.entries(db.sessInto).filter(okInto)) : {};
     for (const [k, l] of Object.entries(db.trHist || {})) { if (Array.isArray(l)) db.trHist[k] = l.filter(okTry); else delete db.trHist[k]; }
     for (const [k, v] of Object.entries(db.caseStats || {})) if (!okStats(v)) delete db.caseStats[k];
     for (const [k, l] of Object.entries(db.drillTimes || {})) { if (Array.isArray(l)) db.drillTimes[k] = l.filter(Number.isFinite); else delete db.drillTimes[k]; }
@@ -6133,6 +6177,13 @@ body { font-weight: 700; }
     if (typeof boxApply === 'function') boxApply();
     if (window.subxPlaceSides) window.subxPlaceSides();   // pinned boxes (db.pinned) go under the timer or back
   }
+  const sessMoved = k => hasOwn(db.sessInto, k) && db.sessInto[k].to !== k;
+  function sessDest(k, ev, t) {   // where a solve of session k lives now (moves are followed in the order they were made)
+    const from = k;
+    for (let i = 0, at = 0; i < 40 && sessMoved(k); i++) { const m = db.sessInto[k]; if (m.at < at || (hasOwn(EVENTS, k) && t > m.at)) break; at = m.at; k = m.to; }
+    if (k !== ev && (k === from || !db.sessions[k] || db.sessions[k].event !== ev)) return ev;   // its session is gone: Main keeps it
+    return k;
+  }
   // Adds another copy's data to this one. Solves are matched by time stamp. A deletion is remembered with its time, and a
   // solve or session changed after it (an Undo, a Restore, a penalty) stays. A penalty, a session's name or a learned mark
   // changed on both sides: the newer change wins (s.e, the session's e, learnE). user: a Restore or a move link you opened,
@@ -6146,8 +6197,10 @@ body { font-weight: 700; }
       const at = v > 1 ? v : GONE_OLD;   // 1: from an older Sub-X
       if (now - at < GONE_KEEP && !(db[g][k] >= at)) db[g][k] = at;
     }
+    db.sessInto = O(db.sessInto);
+    if (!user) for (const e of Object.entries(O(data.sessInto))) if (okInto(e) && e[1].at < now + 864e5 && !(hasOwn(db.sessInto, e[0]) && db.sessInto[e[0]].at >= e[1].at)) db.sessInto[e[0]] = { to: e[1].to, at: e[1].at };
     for (const [k, at] of Object.entries(db.goneSess)) {
-      const s = db.sessions[k]; if (!s) continue;
+      const s = db.sessions[k]; if (!s || sessMoved(k)) continue;   // combined into another: its solves move, below
       if (at > (s.e || 0)) { delete db.sessions[k]; delete db.solves[k]; if (db.event === k) db.event = '333'; removed++; }
       else delete db.goneSess[k];
     }
@@ -6159,14 +6212,32 @@ body { font-weight: 700; }
     }
     for (const [k, s] of Object.entries(O(data.sessions))) {
       if (!isObj(s) || !EVENTS[s.event] || EVENTS[k] || !/^s[a-z0-9]{1,24}$/.test(k)) continue;   // a session's key is 's' + letters and digits, nothing else (it goes into the page)
+      if (sessMoved(k)) continue;
       const mine = db.sessions[k], e = Number.isFinite(s.e) ? s.e : 0;
       if (mine) { if (e > (mine.e || 0) && mine.event === s.event) { mine.name = String(s.name || mine.name).slice(0, 30); mine.e = e; changed++; } continue; }
       if (k in db.goneSess && db.goneSess[k] > e) continue;
       delete db.goneSess[k];
       db.sessions[k] = { name: String(s.name || 'Imported').slice(0, 30), event: s.event }; if (e) db.sessions[k].e = e; newSessions++;
     }
+    // sessions combined on another device: move this device's solves the same way
+    for (const k of Object.keys(db.sessInto)) {
+      const main = hasOwn(EVENTS, k), ev = main ? k : db.sessions[k] && db.sessions[k].event, list = db.solves[k];
+      if (!sessMoved(k) || !ev || !Array.isArray(list)) continue;
+      const stay = [], to = new Set();
+      for (const s of list) { const d = sessDest(k, ev, s.t); if (d === k) stay.push(s); else { const l = db.solves[d] = db.solves[d] || []; if (!to.has(d)) to.add(d); l.push(s); changed++; } }
+      for (const d of to) { const seen = new Set(); db.solves[d] = db.solves[d].filter(s => !seen.has(s.t) && seen.add(s.t)).sort((a, b) => a.t - b.t); }
+      if (main) { if (to.size) db.solves[k] = stay; }
+      else { if (db.event === k) db.event = sessDest(k, ev, now); if (db.lastSess[ev] === k) db.lastSess[ev] = sessDest(k, ev, now); delete db.sessions[k]; delete db.solves[k]; changed++; }
+    }
+    const inc = {};
     for (const [k, list] of Object.entries(O(data.solves))) {
-      if (!Array.isArray(list) || !(EVENTS[k] || db.sessions[k])) continue;
+      if (!Array.isArray(list)) continue;
+      const ev = hasOwn(EVENTS, k) ? k : O(O(data.sessions)[k]).event;
+      if (!sessMoved(k) || !hasOwn(EVENTS, ev)) { inc[k] = (inc[k] || []).concat(list); continue; }
+      for (const s of list) if (isObj(s)) { const d = sessDest(k, ev, s.t); (inc[d] = inc[d] || []).push(s); }
+    }
+    for (const [k, list] of Object.entries(inc)) {
+      if (!(EVENTS[k] || db.sessions[k])) continue;
       const mine = db.solves[k] = db.solves[k] || [], at = new Map(mine.map(s => [s.t, s]));
       let grew = false;
       for (const s of list) {
@@ -6324,6 +6395,70 @@ body { font-weight: 700; }
     switchSession(s.event); $('sessNote').textContent = '';
     toast(`Deleted session "${s.name}"`, () => { db.sessions[key] = s; db.solves[key] = solves; delete db.goneSess[key]; s.e = Date.now(); bury(solves, false); switchSession(key); });
   });
+  // ---------- combine sessions: tick the ones to put together, pick the name to keep, one tap (with Undo) ----------
+  const CMB = { on: new Set(), keep: '' };
+  const cmbKeys = () => [EV()].concat(Object.keys(db.sessions).filter(k => db.sessions[k].event === EV()));
+  const cmbName = k => db.sessions[k] ? db.sessions[k].name : 'Main';
+  const cmbN = n => `${n} solve${n === 1 ? '' : 's'}`;
+  function cmbOpen() {
+    if (state !== 'idle') return;
+    const keys = cmbKeys(); CMB.on = new Set(keys.length === 2 ? keys : [db.event]); CMB.keep = db.event;
+    $('cmbSheet').hidden = false; cmbDraw(); dlgOpen($('cmbSheet'), $('cmbClose'));
+  }
+  function cmbShut() { if ($('cmbSheet').hidden) return; $('cmbSheet').hidden = true; dlgClose($('cmbSheet')); }
+  function cmbDraw() {
+    const keys = cmbKeys(), on = keys.filter(k => CMB.on.has(k)), many = keys.length > 1, ready = on.length > 1;
+    if (!on.includes(CMB.keep)) CMB.keep = on.includes(db.event) ? db.event : on[0] || '';
+    $('cmbLead').textContent = many ? `Tick the ${EVENTS[EV()].name} sessions to put together.` : `You have only one ${EVENTS[EV()].name} session, so there's nothing to combine yet.`;
+    $('cmbList').hidden = !many;
+    $('cmbList').innerHTML = keys.map(k => {
+      const L = db.solves[k] || [], best = Math.min(Infinity, ...L.filter(s => !s.ex).map(eff));
+      return `<button type="button" class="cmb-item" role="checkbox" aria-checked="${CMB.on.has(k)}" data-cmb="${esc(k)}"><i class="cmb-tick" aria-hidden="true"></i><span><b>${esc(cmbName(k))}</b><small>${cmbN(L.length)}${best < Infinity ? ` · best ${fmt(best)}` : ''}</small></span></button>`;
+    }).join('');
+    $('cmbStep2').hidden = $('cmbGo').hidden = !ready; if (!ready) return;
+    $('cmbNames').innerHTML = on.map(k => `<button type="button" role="radio" aria-checked="${k === CMB.keep}" data-cmbk="${esc(k)}">${esc(cmbName(k))}</button>`).join('');
+    const from = on.filter(k => k !== CMB.keep), total = on.reduce((n, k) => n + (db.solves[k] || []).length, 0), gone = from.filter(k => db.sessions[k]).map(k => `“${esc(cmbName(k))}”`);
+    $('cmbSum').innerHTML = `<div class="cmb-from">${from.map(k => `<span>${esc(cmbName(k))}</span>`).join('')}</div><i aria-hidden="true">→</i><div class="cmb-to"><b>${esc(cmbName(CMB.keep))}</b><small>${cmbN(total)}</small></div>`;
+    $('cmbNote').innerHTML = [gone.length ? `${gone.join(' and ')} ${gone.length === 1 ? 'is' : 'are'} deleted once the solves have moved.` : '', from.includes(EV()) ? 'Main always stays, but empty.' : '', 'No solve is lost.'].filter(Boolean).join(' ');
+    $('cmbGo').textContent = `Combine ${on.length} sessions`;
+  }
+  function sessCombine(from, to) {
+    const ev = EV(), now = Date.now(), was = JSON.stringify([db.sessions, db.sessInto, db.goneSess || {}, db.lastSess, db.event]), lists = Object.fromEntries(from.concat(to).map(k => [k, db.solves[k] || []]));
+    const out = lists[to].slice(), at = new Map(out.map(s => [s.t, s])), n0 = out.length;
+    for (const k of from) {
+      for (let s of lists[k]) {
+        const h = at.get(s.t); if (h && h.ms === s.ms && h.scr === s.scr) continue;   // the very same solve in both
+        if (h) { let t = s.t + 1; while (at.has(t)) t++; s = { ...s, t }; }   // two solves can't share a time stamp
+        out.push(s); at.set(s.t, s);
+      }
+      db.sessInto[k] = { to, at: Math.max(now, ...lists[k].slice(-1).map(s => s.t)) };
+      if (db.sessions[k]) { delete db.sessions[k]; delete db.solves[k]; (db.goneSess = db.goneSess || {})[k] = now; } else db.solves[k] = [];
+    }
+    db.sessInto[to] = { to, at: now };   // an older move out of this one no longer counts
+    db.solves[to] = out.sort((a, b) => a.t - b.t);
+    switchSession(to);
+    const hold = () => { if (typeof SY !== 'undefined' && SY && SY.user) { clearTimeout(SY.timer); SY.timer = setTimeout(syncNow, 12000); } };
+    hold();   // your account hears about it once Undo is gone
+    toast(`Combined into “${cmbName(to)}”: ${cmbN(out.length)}`, () => {
+      [db.sessions, db.sessInto, db.goneSess, db.lastSess, db.event] = JSON.parse(was); Object.assign(db.solves, lists); switchSession(db.event);
+    });
+    return out.length - n0;
+  }
+  $('sessCombine').addEventListener('click', cmbOpen);
+  $('cmbClose').addEventListener('click', cmbShut);
+  $('cmbSheet').addEventListener('click', e => {
+    if (e.target === e.currentTarget) { cmbShut(); return; }
+    const b = e.target.closest('[data-cmb], [data-cmbk]'); if (!b) return;
+    const k = b.dataset.cmb, sel = k !== undefined ? `[data-cmb="${k}"]` : `[data-cmbk="${b.dataset.cmbk}"]`;
+    if (k !== undefined) { if (CMB.on.has(k)) CMB.on.delete(k); else CMB.on.add(k); } else CMB.keep = b.dataset.cmbk;
+    cmbDraw(); $('cmbSheet').querySelector(sel)?.focus({ preventScroll: true });
+  });
+  $('cmbGo').addEventListener('click', () => {
+    const on = cmbKeys().filter(k => CMB.on.has(k)), to = CMB.keep; if (on.length < 2 || !on.includes(to)) return;
+    cmbShut(); if (!$('setSheet').hidden) setShut();
+    sessCombine(on.filter(k => k !== to), to);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cmbSheet').hidden && DLG[DLG.length - 1]?.el === $('cmbSheet')) { e.preventDefault(); cmbShut(); } });
   $('stepTap').addEventListener('change', e => { db.stepTap = e.target.checked; save(); unfocus(e.target); if (db.stepTap) toast(`Tap (or press space) at the end of ${stepSet().about.slice(0, -1).join(', ').replace(/, ([^,]*)$/, ' and $1')}, then once more to stop.`); });
   $('voice').addEventListener('change', e => { db.voice = e.target.checked; save(); if (db.voice) { audioWarm(); inspCall(8); } unfocus(e.target); });
   $('insp').addEventListener('change', e => { db.inspection = e.target.checked; save(); cancel(); setState('idle'); unfocus(e.target); });
@@ -10498,6 +10633,10 @@ body { font-weight: 700; }
       const now = [...home.children].filter(x => els.includes(x));
       if (now.length !== els.length || now.some((x, i) => x !== els[i])) for (const el of els) home.appendChild(el);
     }
+    // the last solve, the coach and what you could have saved: beside the timer in Full on a computer, else around it
+    const ls = $('lastSplitPanel'), stg = $('stage');
+    if (three) { if (ls.parentNode !== sideL) sideL.prepend(ls, $('saving'), $('coach')); }
+    else if (ls.parentNode === sideL) { stg.before($('coach'), $('saving')); stg.after(ls); }
     document.body.classList.toggle('full3', three);
     pinButtons(); fillMeasure();
   }
@@ -10510,7 +10649,7 @@ body { font-weight: 700; }
     const fill = Math.max(320, Math.round(innerHeight - stTop - 16));
     R.setProperty('--stage-w', Math.round(st.clientWidth) + 'px');
     R.setProperty('--stage-fill', fill + 'px');
-    st.classList.toggle('cube-side', !$('live3d').hidden && innerWidth >= 1100 && st.clientWidth >= 760 && fill < 760);
+    st.classList.toggle('cube-side', !$('live3d').hidden && innerWidth >= 1100 && st.clientWidth >= 780 && fill < 760);
   }
   addEventListener('resize', fillMeasure);
   if (window.ResizeObserver) new ResizeObserver(() => fillMeasure()).observe($('scrCard'));
@@ -13245,7 +13384,7 @@ body { font-weight: 700; }
   // The graph's width, kept by a ResizeObserver (it runs after layout): reading clientWidth in renderLastSplit, after
   // the other panels were written, made the browser lay out the whole page in the middle of drawing the stats.
   // 0 while the panel is hidden; it is drawn again at its real width once it shows or changes size.
-  let lastSplitW = 0;
+  let lastSplitW = 0, lastSplitT = 0;
   const splitW = w => w > 400 ? Math.round(w / 1.3) : 320;
   if (window.ResizeObserver) new ResizeObserver(() => {
     const w = $('lastSplitGraph').clientWidth; if (!w || splitW(w) === splitW(lastSplitW)) { if (w) lastSplitW = w; return; }
@@ -13258,6 +13397,7 @@ body { font-weight: 700; }
     const want = statMethod(), list = solvesFor(db.event); let s = null, x = null;
     for (let i = list.length - 1; i >= 0 && !x; i--) if (!list[i].ex) { s = list[i]; x = solveSteps(s, want) || shownSteps(s) || solveSteps(s, 'beginner'); }
     panel.hidden = !x; if (!x) return;
+    if (s.t !== lastSplitT) { lastSplitT = s.t; const side = panel.closest('.side-l'); if (side) side.scrollTop = 0; }   // a new solve: bring its box into view
     const m = x.m, M = STEP_SETS[m];
     proCover(panel, proLocked(), 'Smart-cube splits are part of Pro');
     $('lastSplitTime').textContent = fmtSolve(s);
