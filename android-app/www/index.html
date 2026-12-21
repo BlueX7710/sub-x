@@ -476,8 +476,8 @@ body.simple .kpis .delta { display: none; }
 [data-skin="glass"] .simple-recent { background: var(--glassbg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-color: rgb(255 255 255 / .10); }
 /* computers: in Full, the panels stand either side of the timer (session, goal, trend, spread, calendar left; solves and the rest right) */
 @media (min-width: 1100px) {
-  body.full3 .wrap { max-width: 1680px; }
-  body.full3 .timer-view { grid-template-columns: 330px minmax(0, 1fr) 360px; }
+  body.full3 .wrap { max-width: none; padding-inline: clamp(12px, 1.6vw, 40px); }
+  body.full3 .timer-view { grid-template-columns: clamp(330px, 19vw, 500px) minmax(0, 1fr) clamp(360px, 20vw, 520px); }
   body.full3 .side-l { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 }
 .side-l:empty, body:not(.full3) .side-l { display: none; }
@@ -504,6 +504,30 @@ body.box-drag :is(.side, .side-l, .sess-home) { overflow: visible !important; }
   body:not(.arranging) .stage-col > .stage, body.simple:not(.arranging) .stage-col > .stage { min-height: var(--stage-fill, 54vh); }
   body:not(.arranging) .timer-view > .side, body.full3:not(.arranging) .side-l { position: sticky; top: 12px; max-height: var(--side-h, calc(100vh - 24px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
   body.simple:not(.arranging) .stage-col > .sess-home:not(:empty) { contain: size; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; gap: 12px; }
+}
+/* computers: the clock and the 3D cube grow with the timer box (--stage-w and --stage-fill, measured in fillMeasure).
+   --free is the height left once the buttons, hint and goal have theirs, so nothing is pushed off the screen */
+@media (min-width: 1100px) {
+  .stage { --free: calc(var(--stage-fill, 500px) - 300px); --clock-min: 150px; }
+  [data-skin="minimal"] .stage { --clock-min: 180px; }
+  [data-skin="midnight"] .stage { --clock-min: 160px; }
+  [data-skin="speed"] .stage { --clock-min: 190px; }
+  body:not(.arranging) .stage > .clock { font-size: max(min(13vw, var(--clock-min)), min(calc(var(--stage-w, 600px) * .24), calc(var(--free) * .8), 380px)); }
+  body:not(.arranging) .stage:has(> .live3d:not([hidden])) > .clock { font-size: max(min(13vw, var(--clock-min)), min(calc(var(--stage-w, 600px) * .24), calc(var(--free) * .44), 380px)); }
+  .stage:has(> .live3d:not([hidden])) { gap: 12px; }
+  .stage > .live3d { width: clamp(150px, min(calc(var(--free) * .54), calc(var(--stage-w, 600px) * .4)), 460px); }
+  /* a wide but short timer box: the 3D cube stands beside the clock, not above it */
+  body:not(.arranging) .stage.cube-side { display: grid; grid-template-columns: auto auto; column-gap: clamp(16px, 2vw, 48px); justify-content: center; align-content: center; justify-items: center; }
+  .stage.cube-side > .live3d { grid-column: 1; grid-row: 1 / span 12; align-self: center; margin: 0; width: min(calc(var(--stage-w, 900px) * .3), calc(var(--stage-fill, 500px) * .62)); }
+  .stage.cube-side > :not(.live3d, .lay-seg, .insp-bar) { grid-column: 2; }
+  body:not(.arranging) .stage.cube-side:has(> .live3d) > .clock { font-size: max(136px, min(calc(var(--stage-w, 900px) * .175), calc(var(--free) * .75))); }
+}
+@media (min-width: 1800px) {
+  .scramble { font-size: clamp(26px, 1.45vw, 40px); }
+  .scramble.long { font-size: clamp(21px, 1.1vw, 28px); }
+  .scramble-card .net { width: clamp(150px, min(9vw, 16vh), 250px); }
+  .stage > .hint, .stage > .goal-line { font-size: 17px; }
+  .stage > .last-actions { --la-h: 40px; }
 }
 .session-panel.pinned-side .pin-btn { order: -1; }
 .kpis.in-sess { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-width: none; width: auto; margin: 12px 0 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
@@ -9766,7 +9790,7 @@ body { font-weight: 700; }
   const live3dOn = () => !!SM.conn && db.l3.on && !BTFULL.on;
   function live3dShow() {
     const cv = $('live3d'), on = live3dOn();
-    if (on && cv.hidden) { cv.hidden = false; live3dSync(); } else if (!on) cv.hidden = true;
+    if (on && cv.hidden) { cv.hidden = false; fillMeasure(); live3dSync(); } else if (!on && !cv.hidden) { cv.hidden = true; fillMeasure(); }
   }
   function live3dSync() { L3.st = SmartCore.clone(SM.cur); L3.q = []; L3.anim = null; live3dKick(); }
   function live3dMove(m) { if (!live3dOn()) return; if (!L3.st) { live3dSync(); return; } L3.q.push(m); live3dKick(); }
@@ -10483,7 +10507,10 @@ body { font-weight: 700; }
     if (!tv || !tv.offsetParent || document.body.classList.contains('timing')) return;
     const y = scrollY, tvTop = tv.getBoundingClientRect().top + y, stTop = st.getBoundingClientRect().top + y;
     R.setProperty('--side-h', Math.max(300, Math.round(innerHeight - tvTop - 16)) + 'px');
-    R.setProperty('--stage-fill', Math.max(320, Math.round(innerHeight - stTop - 16)) + 'px');
+    const fill = Math.max(320, Math.round(innerHeight - stTop - 16));
+    R.setProperty('--stage-w', Math.round(st.clientWidth) + 'px');
+    R.setProperty('--stage-fill', fill + 'px');
+    st.classList.toggle('cube-side', !$('live3d').hidden && innerWidth >= 1100 && st.clientWidth >= 760 && fill < 760);
   }
   addEventListener('resize', fillMeasure);
   if (window.ResizeObserver) new ResizeObserver(() => fillMeasure()).observe($('scrCard'));
