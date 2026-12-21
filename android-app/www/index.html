@@ -837,6 +837,8 @@ body.arranging .wrap { padding-bottom: 120px; }
 .smart-setup ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .smart-setup code { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
 .smart-setup .mini-btn { vertical-align: 1px; }
+.smart-setup summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
+.smart-setup .copy-src { display: block; margin-top: 6px; user-select: all; -webkit-user-select: all; cursor: text; }
 
 .stage[data-s="inspecting"] .clock, .stage[data-s="arming"] .clock { color: var(--accent); }
 .stage[data-s="inspecting"].warn .clock { color: var(--warn); }
@@ -2755,16 +2757,19 @@ body { font-weight: 700; }
         </div>
         <div id="smartPick" class="smart-pick" hidden></div>
         <div id="smartSetup" class="smart-setup" hidden>
-          <p><b>First time?</b> Your GAN cube needs Chrome to read its address. Turn this on once (about a minute) and Sub-X reads it by itself:</p>
+          <p><b>First time with a GAN cube on this computer?</b> <span id="smartSetupPhone">Connect it once in the Sub-X Android app, signed in to the same account as here. After that it connects here by itself: no settings, nothing to copy.</span></p>
+          <button type="button" class="mini-btn" id="smartSetupSign" hidden>Sign in here</button>
+          <details class="smart-noapp"><summary>No Android phone?</summary>
+          <p>Turn on one Chrome setting, once:</p>
           <ol>
-            <li>Copy <code>chrome://flags/#enable-experimental-web-platform-features</code> <button type="button" class="mini-btn" data-copy="chrome://flags/#enable-experimental-web-platform-features">Copy</button> and paste it into Chrome's address bar.</li>
-            <li>Set <b>Experimental Web Platform features</b> to <b>Enabled</b>, then tap <b>Relaunch</b>.</li>
-            <li>Come back here and tap <b>Connect smart cube</b>.</li>
+            <li><button type="button" class="mini-btn" data-copy="chrome://flags/#enable-experimental-web-platform-features">Copy the link</button> and paste it into Chrome's address bar (Chrome doesn't let websites open it).<code class="copy-src">chrome://flags/#enable-experimental-web-platform-features</code></li>
+            <li>Set <b>Experimental Web Platform features</b> to <b>Enabled</b>, then press <b>Relaunch</b>.</li>
+            <li>Come back here and connect.</li>
           </ol>
-          <p id="smartSetupApp" hidden style="margin:8px 0 0">Or use the Sub-X Android app: it reads the address by itself.</p>
+          </details>
         </div>
         <div id="smartMac" hidden style="margin-top:10px">
-          <p class="lead" style="margin:0 0 6px">Chrome couldn't read your cube's address. The easiest fix is the setting above: turn it on and connect again. Or find the address in Chrome itself, no other app needed: open <code>chrome://bluetooth-internals/#devices</code> <button type="button" class="mini-btn" data-copy="chrome://bluetooth-internals/#devices">Copy</button> in a new tab, tap <b>Start scan</b>, and copy the address shown under your cube's name (it starts with GAN or MG).</p>
+          <p class="lead" style="margin:0 0 6px">Chrome can't read this cube's address yet. Tap <b>Cancel</b> to let go of the cube, then follow the steps above. If you already know the address, type it here.</p>
           <label class="lead" for="smartMacInput" style="display:block;margin-bottom:6px">Your cube's address (Sub-X remembers it):</label>
           <div class="cross-try"><input id="smartMacInput" class="own-scr" type="text" autocomplete="off" spellcheck="false" placeholder="AB:12:CD:34:EF:56"><button type="button" class="btn ghost" id="smartMacOk">Continue</button><button type="button" class="pill-btn" id="smartMacNo">Cancel</button></div>
         </div>
@@ -9708,16 +9713,24 @@ body { font-weight: 700; }
   const smartInfo = msg => { $('smartInfo').textContent = msg; };
   // GAN cubes need their address; Chrome reads it only with Experimental Web Platform features on (the app reads it itself)
   const canReadMac = () => typeof BluetoothDevice !== 'undefined' && 'watchAdvertisements' in BluetoothDevice.prototype;
-  const savedMacs = () => { try { return Object.keys(JSON.parse(localStorage.getItem('subx-macs') || '{}')).length; } catch (e) { return 0; } };
+  const savedMacs = () => { try { return Object.keys(JSON.parse(localStorage.getItem('subx-macs') || '{}')).length + Object.keys(db.cubes || {}).length; } catch (e) { return 0; } };
   function smartSetupShow(force) {
     const box = $('smartSetup'); if (!box) return;
     box.hidden = NATIVE || !navigator.bluetooth || canReadMac() || SM.conn || (!force && savedMacs() > 0);
-    $('smartSetupApp').hidden = !/Android/i.test(navigator.userAgent);
+    const inn = typeof SY !== 'undefined' && SY && SY.user;
+    $('smartSetupSign').hidden = !!inn;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-copy]'); if (!b) return;
     const t = b.dataset.copy;
-    try { navigator.clipboard.writeText(t).then(() => toast('Copied. Paste it into Chrome\'s address bar.'), () => toast('Could not copy: type it in instead')); } catch (err) { toast('Could not copy: type it in instead'); }
+    const ok = () => toast("Copied. Paste it into Chrome's address bar.");
+    const byHand = () => {   // no clipboard permission: the old way
+      const a = document.createElement('textarea'); let done = false;
+      a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:0'; b.parentNode.appendChild(a); a.select();
+      try { done = document.execCommand('copy'); } catch (err) {}
+      a.remove(); done ? ok() : toast('Could not copy: click the link to select it, then press Ctrl+C');
+    };
+    try { navigator.clipboard.writeText(t).then(ok, byHand); } catch (err) { byHand(); }
   });
   // what a connection is doing right now, shown while it connects and named if it fails
   var smartStepNow = '';
@@ -10035,7 +10048,15 @@ body { font-weight: 700; }
   // GAN cubes need their MAC address for encryption. Chrome can often read it; otherwise ask once.
   let macDevice = null;   // the cube whose saved address was just used, so a failed connection can forget it
   const forgetMac = name => { try { const m = JSON.parse(localStorage.getItem('subx-macs') || '{}'); delete m[name]; localStorage.setItem('subx-macs', JSON.stringify(m)); } catch (e) {} };
-  const macProvider = (device, isFallback) => {
+  // An address that worked is kept in your data, so a cube you've connected in the app connects in Chrome too (both signed in)
+  const MAC_RE = /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/;
+  const cubeMac = name => { const c = Object.prototype.hasOwnProperty.call(db.cubes || {}, name) ? db.cubes[name] : null; return c && MAC_RE.test(c.m) ? c.m : null; };
+  function cubeKeep(name, mac) {
+    mac = String(mac || '').toUpperCase(); if (!name || name === 'Smart cube' || name.length > 40 || !MAC_RE.test(mac) || cubeMac(name) === mac) return;
+    (db.cubes = db.cubes || {})[name] = { m: mac, t: Date.now() }; save();
+  }
+  let macNone = false;   // stopped because the address isn't known here yet
+  const macProvider = async (device, isFallback) => {
     let saved = null;
     macDevice = device && device.name;
     try { saved = JSON.parse(localStorage.getItem('subx-macs') || '{}')[device.name] || null; } catch (e) {}
@@ -10044,17 +10065,24 @@ body { font-weight: 700; }
     const otherBrand = /^(QY|XMD|WCU_|MHC|MY|Gi|Mi Smart|Hi-|GoCube|Rubik)/i.test(device.name || '');
     if (NATIVE && device.adMac && !otherBrand) return Promise.resolve(device.adMac);   // the address a GAN cube advertises (GAN's advert format)
     if (idMac) return Promise.resolve(idMac);   // Android: the device id is the cube's address (any brand)
-    if (saved || !isFallback) return Promise.resolve(saved);
+    saved = saved || cubeMac(device.name);
+    if (saved || !isFallback) return saved;
+    if (typeof SY !== 'undefined' && SY && SY.user) {   // maybe the app has just connected it: look in your account
+      smartStep('looking for this cube in your account');
+      await Promise.race([syncFresh().catch(() => {}), new Promise(r => setTimeout(r, 8000))]);
+      saved = cubeMac(device.name); if (saved) return saved;
+    }
+    macNone = true;
     return new Promise(resolve => {
       $('smartMac').hidden = false; smartSetupShow(true); $('smartMacInput').focus();
       $('smartMacNo').onclick = () => { $('smartMac').hidden = true; resolve(null); };
-      smartInfo('One more step: Sub-X needs your cube\'s address. See below for how to get it without another app.');
+      smartInfo('One more step, only the first time: see below.');
       $('smartMacOk').onclick = () => {
         const hex = $('smartMacInput').value.toUpperCase().replace(/[^0-9A-F]/g, '');   // with or without colons, dashes or spaces
         const v = hex.length === 12 ? hex.match(/../g).join(':') : $('smartMacInput').value.trim().toUpperCase();
         if (!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(v)) { smartInfo("That doesn't look like a MAC address. It is 6 pairs of characters, like AB:12:CD:34:EF:56."); return; }
         try { const m = JSON.parse(localStorage.getItem('subx-macs') || '{}'); m[device.name] = v; localStorage.setItem('subx-macs', JSON.stringify(m)); } catch (e) {}
-        $('smartMac').hidden = true; resolve(v);
+        $('smartMac').hidden = true; macNone = false; resolve(v);
       };
     });
   };
@@ -10068,12 +10096,13 @@ body { font-weight: 700; }
     try {
       if (NATIVE_BT && navigator.bluetooth !== NATIVE_BT) Object.defineProperty(navigator, 'bluetooth', { value: NATIVE_BT, configurable: true });
       SM.lib = SM.lib || await import(GAN_URL);
-      macDevice = null; smartStep(NATIVE ? 'looking for your cube' : 'waiting for you to pick the cube');
+      macDevice = null; macNone = false; smartStep(NATIVE ? 'looking for your cube' : 'waiting for you to pick the cube');
       // a hung Bluetooth connection gives up after 40 seconds on one step (time spent picking the cube or typing its address doesn't count)
       let timer, waited = 0, onStep = ''; const limit = new Promise((_, no) => { timer = setInterval(() => { if (onStep !== smartStepNow) { onStep = smartStepNow; waited = 0; } if ($('smartMac').hidden && $('smartPick').hidden && smartStepNow !== 'waiting for you to pick the cube' && (waited += 500) >= 40000) no(new Error('the cube took too long to answer')); }, 500); });
       const conn = await Promise.race([SM.lib.connectSmartCube({ macAddressProvider: macProvider }), limit]).finally(() => clearInterval(timer));
       if (!conn) throw new Error('no cube');
       SM.conn = conn; SM.cur = Cube.solved(3);
+      cubeKeep(conn.deviceName, conn.deviceMAC);
       SM.sub = conn.events$.subscribe(onSmartEvent);
       smartUI(); smartInfo('Connected. Your cube should be solved before you start a scramble. If Sub-X disagrees, solve it and tap “My cube is solved”.');
       // some cubes don't answer these: that's fine, the connection stays
@@ -10095,6 +10124,7 @@ body { font-weight: 700; }
       $('smartMac').hidden = true;
       smartCleanup();
       smartInfo(e && e.name === 'NotFoundError' ? 'No cube was chosen. Wake the cube up by turning a face, then try again.'
+        : macNone ? 'Not connected yet. Do the one-time step below, then connect again.'
         : `Couldn't connect: it stopped at “${smartStepNow}” (${e && e.message ? e.message : e}). Turn a face to wake the cube, close the cube maker's own app, turn your phone's Bluetooth off and on, then try again.`);
     } finally { $('smartConnect').disabled = false; }
   }
@@ -10176,6 +10206,7 @@ body { font-weight: 700; }
     hwConnect();   // straight from the tap: Bluetooth needs the tap itself
   });
   $('hwPopGo').addEventListener('click', () => hwConnect());
+  $('smartSetupSign').addEventListener('click', () => syncSignIn());
   $('hwPopReset').addEventListener('click', () => { $('smartReset').click(); hwPopFill(); });
   $('hwPopDisc').addEventListener('click', () => { $('smartDisc').click(); hwPopClose(); });
   $('hwPopMore').addEventListener('click', hwPanel);
@@ -11222,6 +11253,7 @@ body { font-weight: 700; }
     const ago = at ? (Date.now() - at < 60000 ? 'just now' : new Date(at).toLocaleString(undefined, { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' })) : 'not yet';
     $('syncInfo').innerHTML = u ? `<b>Synced with ${esc(u.email || 'your Google account')}</b> · ${SY.busy ? 'syncing…' : SY.err ? `<span style="color:var(--warn)">${esc(SY.err)}</span>` : 'last sync ' + ago}`
       : 'Everything works without an account. Sign in with Google to keep the same times, sessions and learning progress on your phone and computer.';
+    $('smartSetupSign').hidden = !!u;
     $('syncBtn').hidden = !!u; $('syncNow').hidden = $('syncOut').hidden = $('delOpen').hidden = !u;
     acctAvatar();
   }
@@ -11691,7 +11723,7 @@ body { font-weight: 700; }
   // first account's copy), so one person's profile and friends never go into someone else's account
   function meOwner(uid) {
     if (db.meUid === uid) return;
-    if (db.meUid) { for (const k of ['foName', 'nameE', 'prof', 'profE', 'friends', 'friendGone', 'duels', 'profSig']) delete db[k]; FQ.sent = {}; FQ.inbox = []; FR.mineP = null; FR.edit = false; }
+    if (db.meUid) { for (const k of ['foName', 'nameE', 'prof', 'profE', 'friends', 'friendGone', 'duels', 'profSig', 'cubes']) delete db[k]; FQ.sent = {}; FQ.inbox = []; FR.mineP = null; FR.edit = false; }
     db.meUid = uid; saveLocal();
   }
   // The newest edit of your name and of your profile wins (nameE, profE). With no edit time on either side (from before
@@ -11728,6 +11760,9 @@ body { font-weight: 700; }
       if (typeof them === 'number') d.them = them;
       (db.duels = O(db.duels))[id] = d;
     }
+    // smart cubes' addresses: the newest for each cube
+    for (const [k, c] of Object.entries(O(data.cubes)).slice(0, 50)) if (isObj(c) && k.length <= 40 && k !== '__proto__' && MAC_RE.test(c.m) && !(cubeMac(k) && E(db.cubes[k].t) >= E(c.t))) (db.cubes = O(db.cubes))[k] = { m: c.m, t: E(c.t) };
+    smartSetupShow();
     return was !== JSON.stringify([db.foName, db.prof, db.friends, db.duels, db.frCode]) ? 1 : 0;
   }
   async function profSend(force) {
