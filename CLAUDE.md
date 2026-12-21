@@ -40,7 +40,7 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   rules. `DS_BOTS` adds made-up times seeded by the date. The "Daily top 10" achievement is given by `dsJudge` once the day is over.
   Needs `server/firestore.rules` published in the Firebase console, or the board stays "Offline".
   Friends (the Friends box `#frPanel` on the Me page; `#friends` links open it there; the Inbox, `#inBtn` at the top with the `#frDot` count, opens `#inSheet` (`inDraw`): requests to add back, a battle invite, add by code; the Daily board keeps a Friends view): `friendCodes/{code}` maps a 6-character
-  code to a uid and name; the list itself is `db.friends` (synced, `st` 'out' until they add you back, then 'ok'). Friendship is two-way:
+  code to a uid and name; the list itself is `db.friends` (synced, `st` 'out' until they add you back, then 'ok'). `mergeMe` (called by `syncNow`) merges name, profile, friends and duels between devices: newest edit wins (`nameE`, `profE`), removals are remembered in `friendGone`, and `db.meUid` keeps two Google accounts on one device apart. A new per-account field must be added there or it won't sync. Call `syncFresh` before sending anything public about the user. Friendship is two-way:
   `friendReqs/{to}/from/{from}`, one each way (`frSync` reads your inbox; old one-way friends were turned into requests). Online is
   `profiles/{uid}.on` (`frPing`, every minute). Live battles: `battles/<uid>_<uid>` (room: `by`, round `r`, `seed`, `st` inv/on/end) and
   `battles/<id>/p/{uid}` (status, time, smart-cube facelets `f`, turn count `n`, last turns `mv`), live through Firestore's full SDK

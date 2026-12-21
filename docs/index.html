@@ -10983,7 +10983,7 @@ body { font-weight: 700; }
   const IOS_WEB = !NATIVE && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && FB_CFG.authDomain === location.hostname;
   const SYNC_KEY = 'subx-sync', PART = 900000;   // Firestore keeps up to 1 MB in a document, so big data goes in parts
   const syncHere = NATIVE || [SITE_HOST, 'bluex7710.github.io', 'localhost'].includes(location.hostname);
-  var SY = { fb: null, user: null, busy: false, again: false, timer: 0, seen: null, pushed: '', err: '' };
+  var SY = { got: '', readAt: 0, fb: null, user: null, busy: false, again: false, timer: 0, seen: null, pushed: '', err: '' };
   const syncState = () => { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { return {}; } };
   const setSyncState = o => { try { localStorage.setItem(SYNC_KEY, JSON.stringify({ ...syncState(), ...o })); } catch (e) {} };
   async function fbLoad() {
@@ -10992,6 +10992,7 @@ body { font-weight: 700; }
     const a = app.initializeApp(FB_CFG);
     SY.fb = { auth, fs, A: auth.getAuth(a), D: fs.getFirestore(a) };
     auth.onAuthStateChanged(SY.fb.A, u => {
+      if (!u || u.uid !== SY.got) { SY.got = ''; SY.seen = null; SY.pushed = ''; }   // someone else, or signed out
       SY.user = u; setSyncState({ on: !!u }); syncUI(); proAuth(u); if (typeof foDraw === 'function') foDraw(); if (typeof dsAuth === 'function') dsAuth(u);
       if (u) syncNow();
     });
@@ -11058,7 +11059,7 @@ body { font-weight: 700; }
   async function syncSignOut() {
     const F = SY.fb; if (!F) return;
     try { const P = nativeAuth(); if (P) await P.signOut(); } catch (e) {}
-    await F.auth.signOut(F.A); SY.pushed = ''; SY.seen = null;
+    await F.auth.signOut(F.A); SY.pushed = ''; SY.seen = null; SY.got = '';
     toast('Signed out. Your times stay on this device.');
   }
   // ---------- Delete account (Google Play requires it in the app as well as on the web: privacy.html#delete-account) ----------
@@ -11108,6 +11109,7 @@ body { font-weight: 700; }
       }
       try { const P = nativeAuth(); if (P) await P.signOut(); } catch (e) {}
       try { await auth.signOut(A); } catch (e) {}
+      delete db.meUid; saveLocal();   // your name and look stay on this device, like the times
       SY.pushed = ''; SY.seen = null; setSyncState({ on: false }); PRO.st = null; PRO.uid = null; try { proSave(); } catch (e) {}
       SY.busy = false; SY.delBusy = false; SY.delSure = false; delShut(); syncUI(); proApply();
       toast('Your Sub-X account is deleted. The times on this device are still here.');
@@ -11169,17 +11171,24 @@ body { font-weight: 700; }
     try {
       const meta = await fs.getDoc(ref());
       const m = meta.exists() ? meta.data() : null;
+      let j = null;
       if (m && m.at !== SY.seen) {   // changed since this device last looked: bring the other device's times in
         const parts = await Promise.all(Array.from({ length: m.parts || 0 }, (_, i) => fs.getDoc(ref('parts', String(i)))));
-        const j = JSON.parse(parts.map(p => (p.exists() && p.data().t) || '').join(''));
-        const r = mergeData(j.data || {});
+        j = JSON.parse(parts.map(p => (p.exists() && p.data().t) || '').join(''));
+      }
+      if (!SY.user || SY.user.uid !== uid) throw new Error('signed out');
+      meOwner(uid);
+      if (j) {
+        const r = mergeData(j.data || {}), me = mergeMe(j.data || {}, uid);
         saveLocal();
+        if (me) { FR.mineP = profMine(); FR.loadedAt = 0; frRedraw(); btWatchAll(); }
         if (r.added || r.removed || r.newSessions || r.changed) {
           fillSessions(); renderStats(); if (view === 'learn') renderLearn();
           if (r.added) toast(`Synced: ${r.added} solve${r.added === 1 ? '' : 's'} from your other device`);
         }
         SY.seen = m.at;
       }
+      SY.got = uid; SY.readAt = Date.now();
       const text = asciiJson({ app: 'sub-x', version: 1, data: db });
       if (text !== SY.pushed) {
         const chunks = []; for (let i = 0; i < text.length; i += PART) chunks.push(text.slice(i, i + PART));
@@ -11196,6 +11205,16 @@ body { font-weight: 700; }
     SY.busy = false; syncUI(); backupInfo();
     if (SY.again) { SY.again = false; syncNow(); }
   }
+  // Your account's copy has been read just now, so your profile and friends here are the newest there are. False when it
+  // can't be (offline, signed out, in the middle of a solve): then nothing about you is sent to friends from here yet
+  async function syncFresh() {
+    for (let i = 0; i < 60 && SY.busy; i++) await new Promise(r => setTimeout(r, 250));
+    if (!SY.user || SY.busy) return false;
+    const t = Date.now(); if (SY.got === SY.user.uid && t - SY.readAt < 5000) return true;
+    await syncNow();
+    return !!SY.user && SY.got === SY.user.uid && SY.readAt >= t;
+  }
+  const syncOnce = async () => !!SY.user && (SY.got === SY.user.uid || await syncFresh());   // read at least once since signing in
   function syncUI() {
     const row = $('syncRow'); if (!row) return;
     row.hidden = !syncHere; $('acctSign').hidden = !syncHere; if (!syncHere) return;
@@ -11505,7 +11524,7 @@ body { font-weight: 700; }
     else if (b.id === 'foBack') { FO.vs = null; FO.rival = null; if (!FO.board) foLoadBoard(); else foDraw(); }
     else if (b.dataset.fo) foFace(b.dataset.fo);
   });
-  $('foPanel').addEventListener('change', e => { if (e.target.id === 'foName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; foName(); save(); } });
+  $('foPanel').addEventListener('change', e => { if (e.target.id === 'foName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; db.nameE = meStamp(db.nameE); foName(); save(); } });
   setTimeout(() => { try { foDraw(); } catch (e) { console.error(e); } }, 0);
   // ---------- Daily solve: one 3×3 scramble for everyone each day. The day changes at midnight Jakarta time (WIB, UTC+7)
   // for everyone, so it's the same scramble everywhere at the same moment, one try, and a leaderboard everyone sees update live (daily/<date>/results/<uid>, rules in
@@ -11555,7 +11574,7 @@ body { font-weight: 700; }
   }
   // ---------- friends, profiles and duels (website and app only; they need sign-in). They live on the Me page (#frPanel).
   // Add someone by their friend code (friendCodes/<code>) or a link (?friend=<code>). Your list is kept with your data
-  // (db.friends, synced like the rest), so it's yours alone: adding someone doesn't tell them, and they see you only if
+  // (db.friends, merged between your devices by mergeMe), so it's yours alone: adding someone doesn't tell them, and they see you only if
   // they add you too. Everyone signed in has a profile (profiles/<uid>: name, colour, motto and their 3×3 bests, sent
   // from here when it changes) that friends open. A duel is one scramble for a pair of friends each day
   // (duels/<day>_<uid>_<uid>, the two uids in order, the day on Jakarta time like the Daily solve): one try each, the
@@ -11598,7 +11617,9 @@ body { font-weight: 700; }
     if (FR.making) return null;
     FR.making = true; frRedraw();
     try {
+      if (!(await syncFresh())) throw 0;   // another device may have made it already
       const { fs, D } = await fbLoad();
+      if (!(db.frCode && db.frCodeUid === SY.user.uid))
       for (let i = 0; i < 6; i++) {
         const c = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => FR_ABC[b % 32]).join('');
         try { await fs.setDoc(fs.doc(D, 'friendCodes', c), { uid: SY.user.uid, name: foName().slice(0, 20) || 'Cuber', at: Date.now() }); db.frCode = c; db.frCodeUid = SY.user.uid; save(); break; }
@@ -11626,7 +11647,7 @@ body { font-weight: 700; }
       else if (!(await frSendReq(fs, D, v.uid))) FR.err = "Couldn't send your friend request. Check your connection.";
       else {
         const nm = String(v.name || 'Cuber').slice(0, 20);
-        db.friends = frAll().concat({ uid: v.uid, name: nm, code: c, at: Date.now(), st: 'out' }); FQ.sent[v.uid] = 1;
+        db.friends = frAll().concat({ uid: v.uid, name: nm, code: c, at: frAt(v.uid), st: 'out' }); FQ.sent[v.uid] = 1;
         save(); FR.typed = ''; toast(`Request sent. You'll be friends once ${nm} adds you back.`);
         frSync();
       }
@@ -11636,8 +11657,8 @@ body { font-weight: 700; }
   function frRemove(uid) {   // both requests go a few seconds later, unless you undo it
     const f = frAll().find(x => x.uid === uid); if (!f) return;
     if (FR.view === uid) pfShut();
-    db.friends = db.friends.filter(x => x.uid !== uid); save(); frRedraw(); btWatchAll();
-    toast(f.st === 'out' ? `Request to ${frName(uid)} canceled` : `${frName(uid)} removed from your friends`, () => { if (!frAll().some(x => x.uid === uid)) { db.friends = frAll().concat(f); save(); frRedraw(); btWatchAll(); } });
+    db.friends = db.friends.filter(x => x.uid !== uid); (db.friendGone = db.friendGone || {})[uid] = meStamp(f.at); save(); frRedraw(); btWatchAll();
+    toast(f.st === 'out' ? `Request to ${frName(uid)} canceled` : `${frName(uid)} removed from your friends`, () => { if (!frAll().some(x => x.uid === uid)) { db.friends = frAll().concat({ ...f, at: frAt(uid) }); save(); frRedraw(); btWatchAll(); } });
     setTimeout(() => { if (!frAll().some(x => x.uid === uid)) frUnlink(uid); }, 7000);
   }
   async function frShareText(title, text, url, copied) {
@@ -11664,13 +11685,62 @@ body { font-weight: 700; }
     return { best: Number.isInteger(P.best) && P.best > 0 ? P.best : 0, badges, nb: got.length, dw, dl,
       bg: Number.isInteger(P.bg) && P.bg > 0 && P.bg < PC_BG.length ? P.bg : 0, st: pcStats({ st: P.st }) };
   }
+  // ---- your profile, friends and duels on all your devices (called by syncNow with your account's copy)
+  const meStamp = was => Math.max(Date.now(), (was || 0) + 1);   // when you changed it: always later than the change it replaces
+  // These belong to one Google account. Signing in with another one on this device leaves them behind (they're in the
+  // first account's copy), so one person's profile and friends never go into someone else's account
+  function meOwner(uid) {
+    if (db.meUid === uid) return;
+    if (db.meUid) { for (const k of ['foName', 'nameE', 'prof', 'profE', 'friends', 'friendGone', 'duels', 'profSig']) delete db[k]; FQ.sent = {}; FQ.inbox = []; FR.mineP = null; FR.edit = false; }
+    db.meUid = uid; saveLocal();
+  }
+  // The newest edit of your name and of your profile wins (nameE, profE). With no edit time on either side (from before
+  // these were kept) one you filled in beats an empty one or a made-up "Cuber 1234", and yours here stays if both are filled in.
+  // Friends: both lists together, the newest entry for each person, without the ones you removed later (friendGone).
+  // Duels: every one, and the time that was posted stands
+  function mergeMe(data, uid) {
+    if (!isObj(data)) return 0;
+    const O = v => isObj(v) ? v : {}, E = v => Number.isFinite(v) ? v : 0, was = JSON.stringify([db.foName, db.prof, db.friends, db.duels, db.frCode]);
+    const n = String(data.foName || '').replace(/[<>]/g, '').trim().slice(0, 20), made = x => !x || /^Cuber \d{4}$/.test(x);
+    if (n && (E(data.nameE) > E(db.nameE) || (!E(data.nameE) && !E(db.nameE) && made(db.foName) && (!made(n) || !db.foName || n < db.foName)))) { db.foName = n; if (E(data.nameE)) db.nameE = data.nameE; }
+    if (isObj(data.prof) && (E(data.profE) > E(db.profE) || (!E(data.profE) && !E(db.profE) && !db.prof))) {
+      const q = data.prof, list = v => Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 6) : undefined;
+      db.prof = { motto: String(q.motto || '').replace(/[<>]/g, '').slice(0, 40), color: q.color, best: q.best, badges: list(q.badges), bg: q.bg, st: list(q.st) };
+      if (E(data.profE)) db.profE = data.profE;
+    }
+    // each device used to make its own friend code. Both keep working; every device shows the same one
+    if (data.frCodeUid === uid && /^[A-Z0-9]{6}$/.test(data.frCode) && (db.frCodeUid !== uid || !db.frCode || data.frCode < db.frCode)) { db.frCode = data.frCode; db.frCodeUid = uid; }
+    const okUid = u => typeof u === 'string' && /^[A-Za-z0-9]{10,64}$/.test(u) && u !== uid;
+    const G = db.friendGone = O(db.friendGone), by = new Map(frAll().map(f => [f.uid, f]));
+    for (const [u, at] of Object.entries(O(data.friendGone))) if (okUid(u) && E(at) > (G[u] || 0)) G[u] = at;
+    for (const u of Object.keys(G)) if (Date.now() - G[u] > GONE_KEEP) delete G[u];
+    for (const f of Array.isArray(data.friends) ? data.friends : []) {
+      if (!isObj(f) || !okUid(f.uid)) continue;
+      const m = by.get(f.uid), a = E(f.at), b = m ? E(m.at) : -1;
+      if (a > b || (a === b && f.st === 'ok' && m.st !== 'ok')) by.set(f.uid, { uid: f.uid, name: String(f.name || 'Cuber').slice(0, 20), code: String(f.code || '').slice(0, 8), at: a, st: f.st === 'ok' ? 'ok' : 'out' });
+    }
+    if (by.size) db.friends = [...by.values()].filter(f => !(G[f.uid] > E(f.at)));
+    for (const [id, r] of Object.entries(O(data.duels))) {
+      if (!isObj(r) || !/^\d{4}-\d\d-\d\d_[A-Za-z0-9]{10,64}_[A-Za-z0-9]{10,64}$/.test(id) || !id.split('_').includes(uid) || !okUid(r.uid) || !Number.isFinite(r.ms)) continue;
+      const m = O(db.duels)[id], them = typeof r.them === 'number' ? r.them : m && m.them;
+      const take = !m || (r.sent && !m.sent) || (!!r.sent === !!m.sent && E(r.t) < E(m.t));
+      const d = take ? { uid: r.uid, ms: r.ms, t: E(r.t), ...(r.sent ? { sent: true } : {}) } : m;
+      if (typeof them === 'number') d.them = them;
+      (db.duels = O(db.duels))[id] = d;
+    }
+    return was !== JSON.stringify([db.foName, db.prof, db.friends, db.duels, db.frCode]) ? 1 : 0;
+  }
   async function profSend(force) {
-    if (!SY.user || !syncHere || FR.profSending) return;
-    const p = FR.mineP = profMine(), sig = SY.user.uid + JSON.stringify(p);
-    if (!force && db.profSig === sig) return;
+    if (!SY.user || !syncHere) return;
+    if (FR.profSending) { if (force) FR.profAgain = true; return; }
+    FR.mineP = profMine(); if (!force && db.profSig === SY.user.uid + JSON.stringify(FR.mineP)) return;
     FR.profSending = true;
+    const fresh = await syncFresh();   // or an old profile from this device would replace a newer one from another
+    if (!fresh || !SY.user) { FR.profSending = FR.profAgain = false; return; }   // it goes the next time you open Me
+    const p = FR.mineP = profMine(), sig = SY.user.uid + JSON.stringify(p);
     try { const { fs, D } = await fbLoad(); await fs.setDoc(fs.doc(D, 'profiles', SY.user.uid), { ...p, at: Date.now(), on: Date.now() }); db.profSig = sig; save(); } catch (e) {}
     FR.profSending = false;
+    if (FR.profAgain) { FR.profAgain = false; profSend(true); }
   }
   // ranks from your best ao5 (or a single, if there's no ao5 yet): fastest first
   const RANKS = [[10000, 'Sub-X', '#FF5A6E'], [13000, 'Champion', '#B76BFF'], [17000, 'Diamond', '#5E9BFF'], [22000, 'Platinum', '#2EC4B6'],
@@ -11759,7 +11829,7 @@ body { font-weight: 700; }
     FR.loading = false; FR.loadedAt = Date.now(); frMeDraw(); pfDraw();
   }
   // ---- the Friends box on the Me page
-  function frMeShow() { frMeDraw(); if (SY.user) { frMyCode(); profSend().then(() => { frMeDraw(); frPing(); }); frMeLoad(); frSync(); } }
+  function frMeShow() { frMeDraw(); if (SY.user) { syncFresh(); frMyCode(); profSend().then(() => { frMeDraw(); frPing(); }); frMeLoad(); frSync(); } }
   function frMeGo() {
     if (view !== 'account') { location.hash = 'account'; showView('account'); }
     setTimeout(() => { const P = $('frPanel'); if (P) P.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }, 80);
@@ -11814,10 +11884,11 @@ body { font-weight: 700; }
     const n = ($('pfName').value || '').replace(/[<>]/g, '').trim().slice(0, 20), m = ($('pfMotto').value || '').replace(/[<>]/g, '').trim().slice(0, 40);
     const bt = ($('pfBest') && $('pfBest').value || '').trim(), bp = bt ? parseTyped(bt) : null;
     if (bt && (!bp || bp.pen === 'dnf' || bp.ms < 1000)) { toast('Type your best time like 14.82 or 1:02.34, or leave it empty.'); $('pfBest').focus(); return; }
-    if (n) db.foName = n;
+    if (n) { db.foName = n; db.nameE = meStamp(db.nameE); }
+    db.profE = meStamp(db.profE);
     db.prof = { ...(db.prof || {}), motto: m, color: FR.pick == null ? avIdx(SY.user && SY.user.uid, (db.prof || {}).color) : FR.pick, best: bp ? bp.ms : 0, badges: (FR.bpick || []).slice(0, 6), bg: FR.bgPick || 0, st: (FR.stPick && FR.stPick.length ? FR.stPick : PC_ST_DEF).slice(0, 6) };
     save(); FR.edit = false; FR.pick = null; FR.mineP = profMine(); document.activeElement && document.activeElement.blur && document.activeElement.blur();
-    frMeDraw(); profSend(true); toast('Profile saved');
+    frMeDraw(); syncNow(); profSend(true); toast('Profile saved');
   }
   // ---- a friend's profile, and today's duel with them, in a sheet
   function pfOpen(uid) {
@@ -11993,6 +12064,7 @@ body { font-weight: 700; }
   // statuses and results travel. All of it is in server/firestore.rules.
   const FQ = { inbox: [], at: 0, busy: false, sent: {} };
   const frAll = () => db.friends || [];
+  function frAt(uid) { const at = meStamp((db.friendGone || {})[uid]); if (db.friendGone) delete db.friendGone[uid]; return at; }   // added (again) now: later than when you removed them
   const frIsOk = f => f && f.st !== 'out';
   const frOnline = p => !!(p && typeof p.on === 'number' && Date.now() - p.on < 300000);
   function frSeen(p) {
@@ -12011,6 +12083,7 @@ body { font-weight: 700; }
     if (!SY.user || !syncHere || FQ.busy) return;
     FQ.busy = true;
     try {
+      if (!(await syncOnce())) throw 0;   // your friends as your other devices left them, or a canceled request would go out again
       const { fs, D } = await fbLoad(), me = SY.user.uid;
       let ch = false, now = false;
       for (const f of frAll()) if (!f.st) { f.st = 'out'; ch = true; }   // one-way friends from before: they add you back now
@@ -12035,7 +12108,7 @@ body { font-weight: 700; }
     try {
       const { fs, D } = await fbLoad();
       if (!(await frSendReq(fs, D, uid))) throw 0;
-      db.friends = frAll().filter(f => f.uid !== uid).concat({ uid, name, code: String(r.code || ''), at: Date.now(), st: 'ok' });
+      db.friends = frAll().filter(f => f.uid !== uid).concat({ uid, name, code: String(r.code || ''), at: frAt(uid), st: 'ok' });
       FQ.inbox = FQ.inbox.filter(x => x.uid !== uid); save(); toast(`You and ${name} are friends now`); frPing();
       frLoadOne(fs, D, SY.user.uid, dsDay(), uid).then(frRedraw);
     } catch (e) { toast("Couldn't add them back. Check your connection."); }
@@ -12746,7 +12819,7 @@ body { font-weight: 700; }
     else if (b.dataset.act === 'connect') { dsShut(); hwConnect(); }
     else if (b.dataset.act === 'signin') { dsShut(); syncSignIn(); }
   });
-  $('dsSheet').addEventListener('change', e => { if (e.target.id === 'dsName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; foName(); save(); } });
+  $('dsSheet').addEventListener('change', e => { if (e.target.id === 'dsName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; db.nameE = meStamp(db.nameE); foName(); save(); } });
   $('dsSheet').addEventListener('focusout', e => { if (e.target.id === 'dsName' && DS.later) setTimeout(dsDraw, 0); });
   document.addEventListener('keydown', e => {
     if ($('dsSheet').hidden || DLG[DLG.length - 1]?.el !== $('dsSheet')) return;
