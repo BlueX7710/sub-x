@@ -162,22 +162,6 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
   :root .top > .tabs > .tab-ds:active .ds-orb { transform: scale(.93); }
   :root .top > .tabs > .tab-ds .ds-dot { top: -2px; right: auto; left: calc(50% + 18px); width: 12px; height: 12px; box-shadow: 0 0 0 3px var(--surface); }
 }
-/* computers: the same button floats at the bottom middle of the page, as a pill with its name */
-@media (min-width: 861px) {
-  .tabs .tab-ds { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 25; height: 52px; padding: 0 24px 0 7px; gap: 10px; border-radius: 999px;
-    font-family: var(--font-fun); font-weight: 900; font-size: 16px; letter-spacing: .01em; text-transform: none; color: var(--accent-ink);
-    background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 72%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 82%, #000) 100%);
-    box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 40%, transparent), 0 2px 6px rgb(0 0 0 / .2); transition: transform .15s cubic-bezier(.2, .8, .2, 1), box-shadow .15s, opacity .2s; }
-  @media (hover: hover) { .tabs .tab-ds:hover { color: var(--accent-ink); transform: translateX(-50%) translateY(-2px); box-shadow: 0 16px 36px color-mix(in srgb, var(--accent) 50%, transparent), 0 2px 6px rgb(0 0 0 / .2); } }
-  .tabs .tab-ds:active { transform: translateX(-50%) scale(.97); }
-  .tabs .tab-ds .ds-orb { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgb(255 255 255 / .2); }
-  .tabs .tab-ds .ds-orb svg { width: 21px; height: 21px; }
-  .tabs .tab-ds .ds-dot { top: 3px; right: auto; left: 36px; width: 11px; height: 11px; box-shadow: 0 0 0 2px var(--accent); }
-  body.timing .tabs .tab-ds, body.arranging .tabs .tab-ds, body.running .tabs .tab-ds { opacity: 0; pointer-events: none; }
-  body { padding-bottom: 84px; }   /* the end of a long page isn't hidden under it */
-  .toast { bottom: 88px; }
-}
-@media (min-width: 861px) and (prefers-reduced-motion: reduce) { .tabs .tab-ds { transition: none; } }
 .ds-sheet { width: min(520px, 100%); }
 .ds-head { align-items: flex-start; }
 .ds-kicker { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
@@ -2553,6 +2537,13 @@ body { font-weight: 700; }
   /* (only the account button: the Bluetooth and Settings buttons share its round look and stay) */
   :root .top > #acctBtn { display: none; }
 }
+/* the header's buttons (Inbox, Bluetooth, Settings, Account) always stand at the top right, whichever of them are
+   hidden: the free space goes after the tabs (after the logo on phones, where the tabs are the bottom bar) */
+:root .top > .tabs { margin-right: auto; }
+:root .top > :is(.streak, .acct-btn) { margin-left: 0; }
+:root .top > .set-btn:not([hidden]) ~ .set-btn { margin-left: -8px; }
+@media (max-width: 860px) { :root .top > .tabs { margin-right: 0; } :root .top > .brand { margin-right: auto; } }
+@media (max-width: 400px) { :root .top > .set-btn:not([hidden]) ~ .set-btn { margin-left: 0; } }
 </style>
 <script>
   // Vercel Web Analytics: counts visits to subxcubing.com without cookies or anything that identifies a person
