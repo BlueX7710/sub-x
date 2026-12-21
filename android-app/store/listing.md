@@ -43,7 +43,6 @@ LEARN (free: the beginner method, 2-look OLL and PLL, cross and F2L)
 • Roux: first block, second block, CMLL and LSE
 • A 3D player for every algorithm, and drills for any case
 • Trainers that time your recognition and solving, and focus on your slowest cases
-• Today: a short daily practice plan made from your own times
 
 SMART CUBES AND TIMERS
 • Connect a GAN or MoYu AI smart cube: the timer starts on your first turn and every solve gets

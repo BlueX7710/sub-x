@@ -1389,7 +1389,6 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
   .case-head svg { width: 64px; height: 64px; }
   .case h3 { font-size: 18px; }
 }
-.plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 #shareSheet, .p3d-overlay { z-index: 40; }   /* above Solves & stats, which they open from */
 .share-body { display: flex; flex-direction: column; gap: 10px; }
 .share-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--sunk); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
@@ -1400,30 +1399,7 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 .vid-msg { margin: 0 0 10px; color: var(--ink); }
 .vid-bar { height: 8px; border-radius: 4px; background: var(--sunk); overflow: hidden; margin-bottom: 14px; }
 .vid-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-.plan-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 30px; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.plan-prog { display: flex; align-items: center; gap: 10px; }
-.plan-prog .plan-bar { flex: 1; }
-.plan-rm { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 20px; line-height: 1; opacity: .7; }
-@media (hover: hover) { .plan-rm:hover { opacity: 1; color: var(--ink); background: var(--sunk); } }
-.plan-rm:active { opacity: 1; background: var(--sunk); }
-.plan-item:last-child { border-bottom: 0; }
-.plan-item b { font-family: var(--font-display); font-size: 17px; letter-spacing: .02em; }
-.plan-item p { margin: 2px 0 6px; font-size: 13px; color: var(--muted); }
 .plan-tick { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); font-family: var(--font-mono); font-size: 13px; }
-.plan-item.done .plan-tick { background: var(--ready); color: var(--accent-ink); }
-.plan-item.done b { color: var(--muted); }
-.plan-bar { height: 5px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
-.plan-bar i { display: block; height: 100%; background: var(--ready); }
-.plan-count { font-family: var(--font-mono); font-size: 14px; color: var(--muted); }
-.plan-acts { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
-@media (max-width: 520px) {
-  .plan-item { grid-template-columns: 26px minmax(0, 1fr) 30px; gap: 4px 10px; align-items: start; }
-  .plan-item .plan-tick { margin-top: 1px; }
-  .plan-item .plan-rm { grid-column: 3; grid-row: 1; margin-top: -4px; }
-  .plan-item .plan-acts { grid-column: 2; grid-row: 2; justify-self: start; }
-  .plan-item .plan-acts:empty { display: none; }
-  .plan-item .plan-acts .btn { padding: 7px 16px; font-size: 14px; }
-}
 .saved-card { display: flex; flex-direction: column; gap: 6px; }
 .saved-card h3 { margin: 0; font-family: var(--font-mono); font-size: 26px; font-weight: 500; display: flex; gap: 4px 10px; align-items: baseline; flex-wrap: wrap; }
 .saved-card h3 small { font-family: var(--font-body); font-size: 12px; color: var(--muted); }
@@ -2040,8 +2016,8 @@ body.running .hw-pop { display: none; }
 [data-skin="terminal"] body { font-size: 14px; background: repeating-linear-gradient(0deg, rgb(76 255 122 / .03) 0 1px, transparent 1px 3px), var(--bg); }
 [data-skin="terminal"] :is(.panel, .scramble-card, .stage, .case, .lesson, .note-card, .sess-panel, .tabs, .tabs a, .seg, .seg button, .btn, .pill-btn, .mini-btn, .chip, select, input, .field, .own-scr, .progress, .progress i,
   .cam-box, .hint kbd, .race-pad, .p3d, .p3d canvas, .p3d-moves span, .tr-clock, .toast, .toast button, .notice, .callout, .solve-detail, .l3-grid canvas, .rec-dot, .example-note, .lights i,
-  .chip-group, .pcase, .set-card, .badge, .streak, .ach, .bgn-alg, .fold, .tour, .tour button, .plan-bar, .plan-bar i, .pllr-bar, .pllr-bar i, .insp-bar,
-  .l3-custom input, .learn-tick, .plan-tick, .plan-rm, .step-num, .bar-rest, .avg-box, .stage-stats i, .fs-btn, .fs-menu, .fs-opt, .set-sheet, .set-x) { border-radius: 0; }
+  .chip-group, .pcase, .set-card, .badge, .streak, .ach, .bgn-alg, .fold, .tour, .tour button, .pllr-bar, .pllr-bar i, .insp-bar,
+  .l3-custom input, .learn-tick, .plan-tick, .step-num, .bar-rest, .avg-box, .stage-stats i, .fs-btn, .fs-menu, .fs-opt, .set-sheet, .set-x) { border-radius: 0; }
 [data-skin="terminal"] .learn-tick::before { border-radius: 0; }
 [data-skin="terminal"] .brand::before { content: "> "; color: var(--muted); }
 [data-skin="terminal"] .brand span { color: var(--ink); }
@@ -2433,49 +2409,11 @@ body.timing .day-goal, body.running .day-goal { visibility: hidden; }
 .ph-badge.got { color: var(--ink); }
 .ph-badge.got > span { background: var(--c); color: #1B1300; box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 70%, #000); }
 .ph-badge b { font-size: 12px; font-weight: 800; line-height: 1.2; }
-/* Learn → Today: the Today's practice card, today's plan as chunky rows, and Your courses */
-.today-hero { max-width: 780px; margin: 0 0 14px; padding: 14px; border-radius: 24px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 5px 0 var(--accent-edge); display: flex; flex-direction: column; gap: 12px; font-family: var(--font-fun); }
-.th-top { display: flex; align-items: center; gap: 12px; }
-.today-hero .cubey .cb { stroke: color-mix(in srgb, var(--accent-ink) 35%, transparent); }
-.th-text { min-width: 0; display: flex; flex-direction: column; }
-.th-text small { font-size: 12px; font-weight: 900; letter-spacing: .08em; opacity: .85; }
-.th-text b { font-size: 21px; font-weight: 900; line-height: 1.15; }
-.th-text span { font-size: 13px; font-weight: 700; opacity: .9; }
-.th-steps { display: flex; gap: 6px; }
-.th-steps i { flex: 1; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent-ink) 25%, transparent); }
-.th-steps i.on { background: var(--gold); }
-.th-steps i.now { background: color-mix(in srgb, var(--accent-ink) 60%, transparent); }
+/* the big button and Cubey's step on the beginner path */
 .th-go { width: 100%; min-height: 52px; border: 0; border-radius: 16px; background: var(--ready); color: var(--ready-ink); font: 900 18px/1 var(--font-fun); letter-spacing: .03em; box-shadow: 0 5px 0 var(--ready-edge); cursor: pointer; transition: transform .08s, box-shadow .08s; }
 .th-go:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ready-edge); }
-.plan-panel { max-width: 780px; background: none; border: 0; padding: 0; }
-:root[data-skin] .plan-panel { background: none; border: 0; box-shadow: none; padding: 0; }
-.plan-item { border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; background: var(--surface); }
-.plan-item:last-child { border-bottom: 2px solid var(--line); }
-.plan-item b { font-family: var(--font-fun); font-weight: 900; letter-spacing: 0; }
 .plan-tick { width: 28px; height: 28px; font-family: var(--font-fun); font-weight: 900; box-shadow: inset 0 -3px 0 rgb(0 0 0 / .12); }
-.plan-item.done { background: var(--ready-soft); border-color: color-mix(in srgb, var(--ready) 45%, var(--line)); }
-.plan-item.done .plan-tick { background: var(--ready); color: var(--ready-ink); }
-.plan-bar { height: 8px; border-radius: 999px; }
-.plan-count { font-family: var(--font-fun); font-weight: 900; }
-.courses { max-width: 780px; margin-top: 18px; font-family: var(--font-fun); }
-.courses-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px 8px; }
-.courses-h h3 { margin: 0; font-size: 19px; font-weight: 900; }
-.courses-h span { font-size: 13px; font-weight: 800; color: var(--muted); }
-.course-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
-.course { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 4px 0 var(--line); text-align: left; font-family: inherit; cursor: pointer; transition: transform .08s, box-shadow .08s; }
-.course:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
-@media (hover: hover) { .course:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); } }
-.course-pic { flex: none; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 14px; background: var(--sunk); overflow: hidden; }
-.course-pic svg { width: 44px; height: 44px; display: block; }
-.course-num { font-weight: 900; font-size: 18px; color: var(--accent); }
-.course-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.course-main b { font-size: 16px; font-weight: 900; }
-.course-main small { font-size: 13px; font-weight: 700; color: var(--muted); }
-.course-ring { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) var(--p), var(--sunk) 0); }
-.course-ring b { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; }
-.course-ring.full { background: var(--gold); }
-.course-ring.full b { color: var(--gold-edge); }
-@media (prefers-reduced-motion: reduce) { .th-go, .course { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .th-go { transition: none; } }
 /* the sticker album on a page of cases */
 .album { max-width: 980px; margin: 4px 0 18px; padding: 12px; border: 2px solid var(--line); border-radius: 22px; background: var(--surface); font-family: var(--font-fun); }
 .al-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
@@ -3186,7 +3124,7 @@ body { font-weight: 700; }
     <ul class="w-feats">
       <li><b>Time a solve</b><span id="wHow">Hold space, then let go to start.</span></li>
       <li><b>Learn</b>The beginner method, then every CFOP and Roux case.</li>
-      <li><b>Every day</b>Daily 5 scrambles, a practice plan and streaks.</li>
+      <li><b>Every day</b>Daily 5 scrambles, a daily solve and streaks.</li>
     </ul>
     <fieldset class="w-level"><legend>How fast are you now?</legend>
       <div class="w-chips" id="wLevel">
@@ -5942,7 +5880,6 @@ body { font-weight: 700; }
     else if (b.dataset.share !== undefined) { const s = solvesFor(db.event)[+b.dataset.share]; if (s) shareSolve(s); }
     else if (b.dataset.save !== undefined) { const s = db.solves[db.event][+b.dataset.save]; if (s) { toggleSaved(s); renderList(solvesFor(db.event), goalMs()); renderLastActions(); } }
     else if (b.dataset.sv) savedAction(b.dataset.sv);
-    else if (b.dataset.plan) planAction(b.dataset.plan);
     else if (b.dataset.sol3d) {
       const [w, i] = b.dataset.sol3d.split(':'), s = solvesFor(db.event)[+i]; if (!s) return;
       const alg = w === 'best' ? (bestFor(s.scr) || { steps: [] }).steps.map(x => x.alg).filter(Boolean).join(' ') : replayOf(s).alg;
@@ -7276,7 +7213,6 @@ body { font-weight: 700; }
     tps: { title: 'TPS trainer', lead: 'Repeat a short sequence as fast and cleanly as you can. Each one ends solved.' },
     cross: { title: 'Cross', lead: 'Plan the cross, then compare it with the shortest one Sub-X finds.' },
     xcross: { title: 'X-cross', lead: 'Plan the cross and one F2L pair together, then compare with the shortest X-cross for each pair.', more: 'An X-cross (extended cross) solves the cross and a pair in one go, planned in inspection. It saves a whole pair of look-ahead. Fast solvers plan one in many of their solves.' },
-    today: { title: 'Today', lead: 'A short plan made from your own times, new each day. Each part ticks off as you do it.' },
     saved: { title: 'My solves', lead: 'Solves you saved from the Timer. Try the same scramble again, or watch your solve in 3D.', more: 'Saved solves stay here when you delete a session\'s solves, and are in backups.' },
     algs: { title: 'Progress', lead: 'How far you are with each set of cases, and where your time goes.', more: 'Times come from the trainers, drills on the timer and smart-cube solves, and fill in by themselves.' },
   };
@@ -7295,8 +7231,8 @@ body { font-weight: 700; }
   // Learn is organized by method; Learn opens on your default one, at its first step
   const METHODS = {
     beginner: { name: 'Beginner', steps: [['bgn', 'Learn to solve'], ['notation', 'Notation'], ['words', 'Words']] },
-    cfop: { name: 'CFOP', steps: [['today', 'Today'], ['algs', 'Progress'], ['cross', 'Cross'], ['xcross', 'X-cross'], ['f2l', 'F2L cases'], ['f2lb', 'Other slots'], ['f2lt', 'F2L trainer'], ['f2lbf', 'Blind F2L'], ['oll', '2-look OLL'], ['ollf', 'Full OLL'], ['ollt', 'OLL trainer'], ['pll2', '2-look PLL'], ['pll', 'PLL'], ['pllt', 'PLL trainer'], ['pllr', 'PLL recognition'], ['coll', 'COLL'], ['collt', 'COLL trainer'], ['zbll', 'ZBLL'], ['zbllt', 'ZBLL trainer'], ['tps', 'TPS'], ['saved', 'My solves'], ['notation', 'Notation'], ['words', 'Words']] },
-    roux: { name: 'Roux', steps: [['today', 'Today'], ['fb', 'First block'], ['sb', 'Second block'], ['cmll', 'CMLL'], ['lse', 'LSE'], ['tps', 'TPS'], ['saved', 'My solves'], ['notation', 'Notation'], ['words', 'Words']] },
+    cfop: { name: 'CFOP', steps: [['algs', 'Progress'], ['cross', 'Cross'], ['xcross', 'X-cross'], ['f2l', 'F2L cases'], ['f2lb', 'Other slots'], ['f2lt', 'F2L trainer'], ['f2lbf', 'Blind F2L'], ['oll', '2-look OLL'], ['ollf', 'Full OLL'], ['ollt', 'OLL trainer'], ['pll2', '2-look PLL'], ['pll', 'PLL'], ['pllt', 'PLL trainer'], ['pllr', 'PLL recognition'], ['coll', 'COLL'], ['collt', 'COLL trainer'], ['zbll', 'ZBLL'], ['zbllt', 'ZBLL trainer'], ['tps', 'TPS'], ['saved', 'My solves'], ['notation', 'Notation'], ['words', 'Words']] },
+    roux: { name: 'Roux', steps: [['fb', 'First block'], ['sb', 'Second block'], ['cmll', 'CMLL'], ['lse', 'LSE'], ['tps', 'TPS'], ['saved', 'My solves'], ['notation', 'Notation'], ['words', 'Words']] },
   };
   // each Roux step has a Teach page (the lesson and a worked example) and a Train page (a trainer)
   const ROUX_PAGES = { fb: { teach: 'fb', train: 'fbt' }, sb: { teach: 'sb', train: 'sbt' }, cmll: { teach: 'cmll', train: 'cmllt' }, lse: { teach: 'lse', train: 'lset' } };
@@ -7304,7 +7240,7 @@ body { font-weight: 700; }
   const stepOf = page => Object.keys(ROUX_PAGES).find(s => ROUX_PAGES[s].teach === page || ROUX_PAGES[s].train === page) || page;
   const pageOf = step => ROUX_PAGES[step] ? ROUX_PAGES[step][learnMode()] : step;
   const LESSON = { cross: CFOP_STEPS[0], xcross: CFOP_STEPS[0], f2l: CFOP_STEPS[1], f2lb: CFOP_STEPS[1], f2lt: CFOP_STEPS[1], f2lbf: CFOP_STEPS[1], oll: CFOP_STEPS[2], ollf: CFOP_STEPS[2], ollt: CFOP_STEPS[2], pll2: CFOP_STEPS[3], pll: CFOP_STEPS[3], pllt: CFOP_STEPS[3], coll: CFOP_STEPS[4], collt: CFOP_STEPS[4], zbll: CFOP_STEPS[5], zbllt: CFOP_STEPS[5], fb: ROUX_STEPS[0], sb: ROUX_STEPS[1], cmll: ROUX_STEPS[2], lse: ROUX_STEPS[3] };
-  // Learn's pages in sections: one row of sections (Today, each step, More), then a row of the open section's pages.
+  // Learn's pages in sections: one row of sections (Progress, each step, More), then a row of the open section's pages.
   // A page not listed here is a section of its own. The beginner method has three pages, so they stay one row.
   const LEARN_SECTION = { cross: 'Cross', xcross: 'Cross', f2l: 'F2L', f2lb: 'F2L', f2lt: 'F2L', f2lbf: 'F2L', oll: 'OLL', ollf: 'OLL', ollt: 'OLL', pll2: 'PLL', pll: 'PLL', pllt: 'PLL', pllr: 'PLL',
     coll: 'COLL/ZBLL', collt: 'COLL/ZBLL', zbll: 'COLL/ZBLL', zbllt: 'COLL/ZBLL', tps: 'More', saved: 'More', notation: 'More', words: 'More' };
@@ -8781,116 +8717,10 @@ body { font-weight: 700; }
   })();
 
 
-  // ---------- Learn → Today: a daily practice plan from your own times ----------
-  // Made once a day per method and kept until midnight. Progress counts what you did today: timed tries in a
-  // trainer, cases marked learned, and timed solves. CFOP: your slowest step (from smart-cube splits), the
-  // trainer with your slowest case, new cases from the next set you haven't finished, and 12 solves.
   const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
-  // What to learn next: the order of the CFOP lesson (Cross → What to learn, in order), then COLL, the other slots
-  // and ZBLL. [set, name, the cases of that step if it's only part of the set, what they are]
-  const LEARN_ORDER = [['f2l', 'F2L cases', ['f2l:1', 'f2l:2', 'f2l:3', 'f2l:4'], 'the 4 short inserts (F2L 1–4)'], ['oll', '2-look OLL'],
-    ['pll2', '2-look PLL', null, 'T and Y for the corners, then Ua, Ub, H and Z'], ['f2l', 'F2L cases'], ['pll', 'PLL'],
-    ['ollf', 'Full OLL'], ['coll', 'COLL'], ['f2lb', 'F2L other slots'], ['zbll', 'ZBLL']];
-  // the yellow edges on top in an OLL case: a cross, a line, an L or none
-  const ollEdges = c => { const e = Cube.apply(Cube.solved(3), 3, caseScramble(c)).filter(k => k.p[1] === 2 && k.n[1] === 1 && k.col === 'U' && k.p.filter(v => v === 0).length === 1);
-    return e.length === 4 ? 'cross' : !e.length ? 'dot' : e[0].p[0] === -e[1].p[0] && e[0].p[2] === -e[1].p[2] ? 'line' : 'L'; };
-  // A 2-look OLL case is also known through full OLL: its corner cases are OLL 21–27 (the same algorithms), and the
-  // line, L and dot are never needed once every full OLL with that edge shape is learned.
-  function planKnows(c) {
-    if (db.learned[c.id]) return true;
-    if (!c.id.startsWith('oll:')) return false;
-    const full = OLL_FULL.flatMap(g => g.items), shape = ollEdges(c);
-    return shape === 'cross' ? full.some(f => f.alg === c.alg && db.learned[f.id]) : full.filter(f => ollEdges(f) === shape).every(f => db.learned[f.id]);
-  }
-  const PHASE_PAGE = ['cross', 'f2lt', 'ollt', 'pllt'], PAGE_NAME = { cross: 'Cross', f2lt: 'F2L trainer', f2lbf: 'Blind F2L', ollt: 'OLL trainer', pllt: 'PLL trainer', collt: 'COLL trainer', zbllt: 'ZBLL trainer', fbt: 'First block trainer', sbt: 'Second block trainer', cmllt: 'CMLL trainer', lset: 'LSE trainer' };
-  function makePlan(method) {
-    const items = [];
-    if (method === 'roux') {
-      items.push({ kind: 'train', page: 'fbt', n: 5, why: 'Plan the first block during inspection: the biggest step in Roux.' });
-      const w = slowest(CMLL_GROUPS.flatMap(g => g.items), 1)[0];
-      items.push({ kind: 'train', page: 'cmllt', n: 6, why: w ? `Your slowest CMLL case is ${w.c.name} (${fmt(w.a.tot)}).` : '2-look CMLL, recognition and solving.' });
-      items.push({ kind: 'train', page: 'lset', n: 5, why: 'Last six edges with M and U turns.' });
-    } else {
-      // 1. the step that takes the biggest share of your smart-cube solves, compared with most CFOP solvers
-      const sp = solvesFor('333').concat(solvesFor('oh')).filter(x => x.splits).slice(-12);
-      if (sp.length) {
-        const avg = [0, 1, 2, 3].map(i => sp.reduce((a, x) => a + phaseTimes(x.splits)[i], 0) / sp.length), tot = avg.reduce((a, b) => a + b, 0) || 1;
-        const r = avg.map((v, i) => v / (tot * TYPICAL[i])), i = r.indexOf(Math.max(...r));
-        items.push({ kind: 'train', page: PHASE_PAGE[i], n: 8, why: `${PHASES[i]} takes more of your solve than usual: ${fmt(avg[i])} on average in your last ${sp.length} solve${sp.length === 1 ? '' : 's'} with step times.` });
-      } else items.push({ kind: 'train', page: 'cross', n: 5, why: 'Plan the whole cross in inspection.' });
-      // 2. the trainer with your slowest case
-      const worst = [['f2lt', F2L], ['ollt', OLL_FULL], ['pllt', PLL], ['collt', COLL], ['zbllt', ZBLL]].map(([page, groups]) => ({ page, w: slowest(groups.flatMap(g => g.items), 1)[0] })).filter(x => x.w && !items.some(it => it.page === x.page)).sort((a, b) => b.w.a.tot - a.w.a.tot)[0];
-      if (worst) items.push({ kind: 'train', page: worst.page, n: 6, why: `Your slowest case is ${worst.w.c.name} (${fmt(worst.w.a.tot)} to recognize and solve). The trainer focuses on your slowest.` });
-      else if (!items.some(x => x.page === 'f2lt')) items.push({ kind: 'train', page: 'f2lt', n: 6, why: 'F2L pairs, one at a time. Once you have times, it focuses on your slowest.' });
-      // 3. new cases from the first set you haven't finished
-      const left = ([k, , ids]) => ALL_CASES.filter(c => inCaseSet(k, c) && (!ids || ids.includes(c.id)) && !planKnows(c));
-      const set = LEARN_ORDER.find(s => left(s).length);
-      if (set) items.push({ kind: 'learn', page: set[0], n: Math.min(2, left(set).length), why: (set[3] ? `Start with ${set[3]}. ` : '') + 'Watch them in 3D, drill them on the timer, then tap their ✓.' });
-    }
-    items.push({ kind: 'solves', page: 'timer', n: 12, why: 'Twelve timed solves for a fresh ao12.' });
-    return { day: dayStart(), items };
-  }
-  function planDone(it) {
-    const t0 = dayStart();
-    if (it.kind === 'train') return ((db.trHist || {})[it.page] || []).filter(r => (r.t || 0) >= t0).length;
-    if (it.kind === 'learn') return Object.entries(db.learnedAt || {}).filter(([id, t]) => t >= t0 && db.learned[id] && inCaseSet(it.page, { id })).length;
-    return Object.keys(EVENTS).concat(Object.keys(db.sessions)).reduce((n, k) => n + (db.solves[k] || []).filter(x => x.t >= t0 && !x.ex).length, 0);
-  }
-  function renderToday() {
-    db.plan = db.plan || {};
-    let P = db.plan[learnMethod];
-    if (!P || P.day !== dayStart()) { P = db.plan[learnMethod] = makePlan(learnMethod); save(); }
-    const next = P.items.findIndex(it => planDone(it) < it.n);   // only the next task to do gets the solid button
-    const rows = P.items.map((it, i) => {
-      const d = Math.min(planDone(it), it.n), ok = d >= it.n, title = planTitle(it);
-      return `<li class="plan-item${ok ? ' done' : ''}"><span class="plan-tick" aria-hidden="true">${ok ? '✓' : i + 1}</span>
-        <div class="plan-main"><b>${esc(title)}</b><p>${esc(it.why)}</p><div class="plan-prog"><div class="plan-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${it.n}" aria-valuenow="${Math.min(d, it.n)}" aria-label="${d} of ${it.n} done"><i style="width:${Math.round(d / it.n * 100)}%"></i></div><span class="plan-count">${d}/${it.n}</span></div></div>
-        <span class="plan-acts">${ok ? '' : `<button type="button" class="btn${i === next ? '' : ' ghost'}" data-plan="go:${i}">Start</button>`}</span><button type="button" class="plan-rm" data-plan="rm:${i}" aria-label="Remove ${esc(title)} from today's plan" title="Remove from today's plan">×</button></li>`;
-    });
-    const all = P.items.length > 0 && P.items.every(it => planDone(it) >= it.n), doneN = P.items.filter(it => planDone(it) >= it.n).length;
-    // Today's practice: Cubey, how far you are, and one big button for the next task
-    const hero = !P.items.length ? '' : `<section class="today-hero" aria-labelledby="thTitle">
-      <div class="th-top">${CUBEY_SVG(58, all ? 'ring' : 'bob')}<div class="th-text"><small>TODAY'S PRACTICE</small><b id="thTitle">${all ? 'Done for today!' : doneN ? `Nice! ${doneN} of ${P.items.length} done` : `${plur(P.items.length, 'thing')} to practice`}</b><span>${all ? 'Nice work. A new plan comes tomorrow.' : `Next: ${esc(planTitle(P.items[next]))}`}</span></div></div>
-      <div class="th-steps" aria-hidden="true">${P.items.map((it, i) => `<i class="${planDone(it) >= it.n ? 'on' : i === next ? 'now' : ''}"></i>`).join('')}</div>
-      ${all ? '' : `<button type="button" class="th-go" data-plan="go:${next}">${doneN ? 'KEEP GOING' : 'START PRACTICE'}</button>`}
-    </section>`;
-    $('learnBody').innerHTML = `${hero}<section class="panel plan-panel">
-      ${all && !hero ? '<p class="callout plan-win"><b>Done for today</b>Nice work. A new plan comes tomorrow.</p>' : ''}
-      ${P.items.length ? `<ol class="plan">${rows.join('')}</ol>` : '<p class="empty">You removed everything from today\'s plan. Make a new plan to get it back.</p>'}
-      <div class="row-btns" style="margin-top:10px"><button type="button" class="mini-btn" data-plan="new">Make a new plan</button></div>
-    </section>${coursesHtml()}`;
-  }
-  const planTitle = it => it.kind === 'train' ? `${PAGE_NAME[it.page] || it.page}: ${it.n} timed tries` : it.kind === 'learn' ? `${(LEARN_ORDER.find(([k]) => k === it.page) || [, 'New cases'])[1]}: learn ${it.n} new case${it.n === 1 ? '' : 's'}` : `${it.n} timed solves`;
-  const plur = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;   // (plural, defined further down, isn't ready when Learn first draws)
+  const PAGE_NAME = { cross: 'Cross', f2lt: 'F2L trainer', f2lbf: 'Blind F2L', ollt: 'OLL trainer', pllt: 'PLL trainer', collt: 'COLL trainer', zbllt: 'ZBLL trainer', fbt: 'First block trainer', sbt: 'Second block trainer', cmllt: 'CMLL trainer', lset: 'LSE trainer' };
   // Cubey, the Sub-X cube (the same drawing as on the welcome card)
   const CUBEY_SVG = (px, cls) => `<svg class="cubey${cls ? ' ' + cls : ''}" width="${px}" height="${px}" viewBox="0 0 120 120" aria-hidden="true"><rect class="cb" x="16" y="26" width="88" height="86" rx="22" stroke-width="3"/><rect x="24" y="34" width="22" height="22" rx="6" fill="#FF5A4E"/><rect x="49" y="34" width="22" height="22" rx="6" fill="#FFFFFF"/><rect x="74" y="34" width="22" height="22" rx="6" fill="#3DD68C"/><rect x="24" y="59" width="22" height="22" rx="6" fill="#FFD43B"/><rect x="49" y="59" width="22" height="22" rx="6" fill="#FF9A3C"/><rect x="74" y="59" width="22" height="22" rx="6" fill="#4D8DFF"/><rect x="24" y="84" width="22" height="20" rx="6" fill="#4D8DFF"/><rect x="49" y="84" width="22" height="20" rx="6" fill="#3DD68C"/><rect x="74" y="84" width="22" height="20" rx="6" fill="#FFFFFF"/><circle class="ce" cx="44" cy="70" r="6.5"/><circle class="ce" cx="76" cy="70" r="6.5"/><circle cx="46" cy="68" r="2.2" fill="#fff"/><circle cx="78" cy="68" r="2.2" fill="#fff"/><path class="cm" d="M50 86q10 9 20 0" fill="none" stroke-width="4" stroke-linecap="round"/></svg>`;
-  // Your courses: every set of cases for this method, with how many you've learned (a gold ring when it's all done)
-  function coursesHtml() {
-    const sets = learnMethod === 'roux' ? [['fb', 'First block', 'Build a 1×2×3 block on the left'], ['sb', 'Second block', 'The same block on the right'], ['cmll', 'CMLL', 'The top corners in one go'], ['lse', 'LSE', 'The last six edges with M and U']]
-      : [['f2l', 'F2L', 'Pair them up'], ['oll', '2-look OLL', 'Yellow on top in two steps'], ['pll2', '2-look PLL', 'Finish in two steps'], ['pll', 'PLL', 'Finish the solve in one'], ['ollf', 'OLL', 'Yellow on top in one'], ['coll', 'COLL', 'Corners and the solve together'], ['zbll', 'ZBLL', 'The whole last layer in one']];
-    const card = ([k, name, note]) => {
-      const all = ALL_CASES.filter(c => inCaseSet(k, c)), got = all.filter(c => db.learned[c.id]).length, full = all.length && got === all.length, c0 = all[0];
-      const pic = c0 ? caseDiagram(c0) : `<span class="course-num">${esc(name.slice(0, 2))}</span>`;
-      const ring = all.length ? `<span class="course-ring${full ? ' full' : ''}" role="img" aria-label="${got} of ${all.length} learned" style="--p:${Math.round(got / all.length * 360)}deg"><b>${full ? '★' : got}</b></span>` : '';
-      return `<button type="button" class="course" data-lset="${k}"><span class="course-pic" aria-hidden="true">${pic}</span><span class="course-main"><b>${esc(name)}${pageLocked(k) ? ' <small class="pro-tag">PRO</small>' : ''}</b><small>${esc(note)}${all.length ? ` · ${all.length} cases` : ''}</small></span>${ring}</button>`;
-    };
-    const B = Object.values(db.bgn || {}).filter(Boolean).length, known = ALL_CASES.filter(c => db.learned[c.id]).length;
-    const bgn = `<button type="button" class="course" data-method="beginner"><span class="course-pic" aria-hidden="true">${CUBEY_SVG(40)}</span><span class="course-main"><b>Beginner method</b><small>Solve your first cube · 7 steps</small></span><span class="course-ring${B >= BEGINNER.length ? ' full' : ''}" role="img" aria-label="${B} of ${BEGINNER.length} steps done" style="--p:${Math.round(B / BEGINNER.length * 360)}deg"><b>${B >= BEGINNER.length ? '★' : B}</b></span></button>`;
-    return `<section class="courses" aria-labelledby="coursesH"><div class="courses-h"><h3 id="coursesH">Your courses</h3><span>${plur(known, 'case')} learned</span></div>
-      <div class="course-list">${B < BEGINNER.length ? bgn : ''}${sets.map(card).join('')}${B >= BEGINNER.length ? bgn : ''}</div></section>`;
-  }
-  function planAction(a) {
-    if (a === 'new') { delete db.plan[learnMethod]; save(); renderToday(); return; }
-    if (a.startsWith('rm:')) {
-      const P = db.plan[learnMethod], at = +a.slice(3), [it] = P.items.splice(at, 1); save(); renderToday();
-      toast('Removed from today\'s plan', () => { P.items.splice(at, 0, it); save(); if (view === 'learn' && learnSet === 'today') renderToday(); });
-      return;
-    }
-    const it = db.plan[learnMethod].items[+a.slice(3)]; if (!it) return;
-    if (it.page === 'timer') { location.hash = 'timer'; return; }
-    goLearn(it.page);
-  }
-
   // ---------- Learn → My solves ----------
   const is3x3 = s => ['333', 'oh'].includes(s.ev) && Cube.tokens(s.scr).length > 0 && Cube.tokens(s.scr).every(t => /^[URFDLB](2|')?$/.test(t));
   function renderSaved() {
@@ -8959,12 +8789,10 @@ body { font-weight: 700; }
   let learnShown = null;   // the Learn page drawn last: a different one means you left it
   function drawLearn() {
     if (learnShown !== learnSet) { if (learnShown) trLeave(); learnShown = learnSet; }
-    achCheck();  // marking cases learned or finishing the plan can earn one
+    achCheck();  // marking cases learned can earn one
     const set = SETS[learnSet];
     $('learnTitle').textContent = set.title;
-    $('learnLead').textContent = learnSet === 'today' && neverSolved() && !Object.values(db.learned).some(Boolean)
-      ? 'A short plan for today. It starts with the basics, then follows your own times.'
-      : learnSet === 'today' && learnMethod === 'roux' ? 'A short Roux plan, new each day: first block, CMLL, LSE and timed solves.' : set.lead;
+    $('learnLead').textContent = set.lead;
     const count = key => ALL_CASES.filter(c => inCaseSet(key, c)).length;
     const done = key => ALL_CASES.filter(c => inCaseSet(key, c) && db.learned[c.id]).length;
     const M = METHODS[learnMethod];
@@ -9001,7 +8829,6 @@ body { font-weight: 700; }
     }
     if (learnSet === 'tps') { renderTPS(); return; }
     if (learnSet === 'pllr') { renderPLLR(); return; }
-    if (learnSet === 'today') { renderToday(); return; }
     if (learnSet === 'saved') { renderSaved(); return; }
     if (learnSet === 'algs') { renderProgress(); return; }
     if (TRAINERS.includes(learnSet)) { renderTrainer(); return; }
@@ -13101,7 +12928,7 @@ body { font-weight: 700; }
   if (location.hostname === 'localhost') window.__subxSmart = { connect: smartConnect, state: () => state, SM, onSmartEvent, smartUI, smartScramble, toCube, TR, L3, stackDecoder, stackPacket, Solver, CrossSolver, coachCheck, stepTimes, savingsCheck, caseTable, mergeData, SY, db, drillDone, startDrill, caseById, SmartCore, getDrill: () => drill };
 
   // ---------- splits ----------
-  const PHASES = ['Cross', 'F2L', 'OLL', 'PLL'], TYPICAL = [0.13, 0.5, 0.17, 0.2];   // usual share of a CFOP solve
+  const PHASES = ['Cross', 'F2L', 'OLL', 'PLL'];
   const phaseTimes = p => { const f = p.pairs && Number.isFinite(p.pairs[3]) ? p.pairs[3] : p.cross; return [p.cross, f - p.cross, p.oll - f, p.total - p.oll].map(v => Math.max(0, v || 0)); };
   // A smart-cube solve split into the Beginner or Roux steps, from its moves (worked out once, kept in memory): time, the
   // pause before each step, and turns. null when it wasn't solved that way. CFOP's come from s.splits and stepRun.
@@ -13627,7 +13454,6 @@ body { font-weight: 700; }
     const rounds = {}; for (const k of keys) for (const x of db.solves[k]) if (x.comp && !x.ex) (rounds[x.comp] = rounds[x.comp] || { f: compFmt(evOfKey(k)), r: [] }).r.push(x);
     const full = Object.values(rounds).filter(({ f, r }) => r.length >= f.n).map(({ f, r }) => compResult(r, f));   // finished rounds, each in its event's format
     const learnedAll = pre => { const c = ALL_CASES.filter(x => x.id.startsWith(pre)); return c.length > 0 && c.every(x => db.learned[x.id]); };
-    const P = db.plan && db.plan[learnMethod];
     const perDay = {}; for (const x of all) { const d = dayKey(x.t); perDay[d] = (perDay[d] || 0) + 1; }
     const bestOf = ev => Math.min(Infinity, ...keys.filter(k => evOfKey(k) === ev).flatMap(k => db.solves[k]).filter(x => !x.ex).map(eff));
     let clean = 0, run = 0; for (const x of all.slice().sort((a, b) => a.t - b.t)) { run = x.pen ? 0 : run + 1; clean = Math.max(clean, run); }
@@ -13638,8 +13464,7 @@ body { font-weight: 700; }
       night: hours.some(h => h < 4), early: hours.some(h => h >= 5 && h < 7), dsTop: Object.keys(db.dsTop || {}).length > 0 };
     return { ...extra, n: all.length, best, ao5, ao12, streak: dayRun(days), today: days.has(dayKey(Date.now())), dailyRun: dayRun(new Set(Object.keys(dailyN).filter(d => dailyN[d] >= 5))),
       daily: Object.values(dailyN).some(n => n >= 5), events: new Set(keys.filter(k => db.solves[k].some(x => !x.ex)).map(evOfKey)).size,
-      comp: full.length > 0, compGoal: full.some(a => a < db.goal * 1000), learnedAll,
-      plan: !!(P && P.day === dayStart() && P.items.length >= 3 && P.items.every(it => planDone(it) >= it.n)) };
+      comp: full.length > 0, compGoal: full.some(a => a < db.goal * 1000), learnedAll };
   }
   const ACH = [
     ['solve1', 'First solve', 'Time your first solve.', S => S.n >= 1],
@@ -13682,7 +13507,8 @@ body { font-weight: 700; }
     ['daily7', 'Daily week', 'Finish the Daily 5 on 7 days in a row.', S => S.dailyRun >= 7],
     ['daily30', 'Daily month', 'Finish the Daily 5 on 30 days in a row.', S => S.dailyRun >= 30],
     ['dsTop10', 'Daily top 10', 'Finish in the top 10 of a Daily solve leaderboard (given when that day ends).', S => S.dsTop],
-    ['plan', 'Plan done', "Finish everything in a day's practice plan.", S => S.plan],
+    // the daily plan is gone from Learn: only whoever earned this badge still sees it
+    ...(db.ach && db.ach.plan ? [['plan', 'Plan done', "Finished everything in a day's practice plan.", () => true]] : []),
     ['comp', 'Competitor', 'Finish a comp sim round.', S => S.comp],
     ['compgoal', 'Podium', 'Finish a comp sim round under your goal.', S => S.compGoal],
     ['events5', 'All-rounder', 'Time solves in 5 different events.', S => S.events >= 5],
@@ -13925,7 +13751,7 @@ body { font-weight: 700; }
   const TOUR = [
     ['#scrCard', 'First, scramble your cube with these moves, holding white on top and green in front. The picture shows how it should look.'],
     ['#stage', () => startHow()],
-    ['.tabs a[data-view="learn"]', 'Learn starts from zero with the Beginner method, then has every CFOP and Roux case with a 3D player, trainers, and Today: a short practice plan made from your own times.'],
+    ['.tabs a[data-view="learn"]', 'Learn starts from zero with the Beginner method, then has every CFOP and Roux case with a 3D player, plus trainers and your progress with each set.'],
     ['#barMore, #compBtn', 'Practice modes: Daily 5 and F2L scrambles, comp sim rounds and racing a friend.'],
     ['#setBtn', 'Settings: inspection, voice calls, the coach and the look. Your times stay on this device, so save a backup now and then (Backup is on the Account page: the round button beside this one).'],
   ];
