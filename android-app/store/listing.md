@@ -11,7 +11,7 @@ Everything to paste into the Play Console, and the steps that need the owner.
   `keystore.properties`, which holds its password). These are not in git. **Back up that folder** somewhere
   safe (a USB stick or a password manager). With Play App Signing, a lost upload key can be reset through
   Google support, but it's slow.
-- Package name: `app.subx.cubetimer`. Version 1.9 (version code 12). 1.9 opens subxcubing.com instead of the old
+- Package name: `app.subx.cubetimer`. Version 1.11 (version code 14): the Cubey icon and start screen. 1.9 opens subxcubing.com instead of the old
   github.io address and brings its saved times along on first start; 1.8 added Google Play Billing for Sub-X Pro
   (set up the subscription with `payments.md` before releasing it).
 - The Play version and the GitHub APK are signed with different keys, so Android won't update one with the
@@ -86,10 +86,13 @@ Don't use "Rubik's" in the name or as a main keyword: it's a trademark.
 
 ## Graphics (ready in `store/graphics/`)
 
-- App icon 512×512: `graphics/icon-512.png` (same as `docs/icon-512.png`).
+- App icon 512×512: `graphics/icon-512.png` (Cubey on yellow, made by `marketing/brand/ideas/final.js`; the installed app keeps the old icon until a
+  release with new launcher icons).
 - Feature graphic 1024×500: `graphics/feature-1024x500.png`.
-- Phone screenshots 1080×1920: `graphics/phone-1-welcome.png` to `phone-7-oll.png`, taken from the live site
-  with the app's user agent. Swap in real phone shots later (a solve in progress, stats with real times).
+- Phone screenshots 1080×1920, in this order: `phone-1-timer`, `phone-2-coach`, `phone-3-progress`, `phone-4-3d`, `phone-5-f2l`,
+  `phone-6-beginner`, `phone-7-events`. The other `phone-*` files are the old set from November.
+- To remake them: `cd store/src && node capture.js && node pictures.js` (live site with made-up example times; needs Edge and
+  `marketing/video/studio/node_modules`). Captions are in `pictures.js`, screens in `screens.js`.
 
 ## App content answers
 
