@@ -734,6 +734,10 @@ body.running .set-btn { visibility: hidden; }
 @media (min-width: 1100px) { .scramble { font-size: clamp(21px, 1.75vw, 26px); } .scramble.long { font-size: clamp(17px, 1.35vw, 21px); } }
 @media (max-width: 520px) { .scramble-card { padding: 10px 12px; } }
 @media (max-width: 860px) { .scramble { font-size: clamp(19px, 5.6vw, 25px); word-spacing: .18em; } .scramble.long { font-size: clamp(15px, 4vw, 18px); } }   /* phones: big enough to read at arm's length while you scramble */
+.scramble .scr-mv { white-space: nowrap; }
+.trend-range .mini-btn { white-space: nowrap; }
+@media (max-width: 520px) { .trend-range .mini-btn { padding-inline: 8px; font-size: 12px; letter-spacing: 0; } }
+@media (max-width: 520px) { :root .scramble.minx { font-size: clamp(9px, 3.3vw, 15px); word-spacing: .05em !important; letter-spacing: 0 !important; } }   /* each line of ten turns and a U stays on one line */
 .drill-note { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
 .sess-panel { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .sess-panel .field { width: auto; flex: 1 1 180px; }
@@ -1207,7 +1211,7 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 .fp-dots i.on { background: var(--accent); }
 .case.closed .case-head > :first-child { opacity: .85; }
 .case.closed .acts small { font-weight: 600; opacity: .85; text-transform: none; letter-spacing: 0; }
-.rem-row input[type="time"] { min-height: 36px; }
+.rem-row input[type="time"] { min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; }
 .rem-note { flex-basis: 100%; font-size: 12px; color: var(--muted); }
 /* the reminder picker: four times of day, a 15-minute nudge either way, and one big button */
 .rem-pick { width: min(420px, 100%); }
@@ -1637,6 +1641,9 @@ body.running .saving { visibility: hidden; }
 .w-feats b { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
 .welcome a.pill-btn { text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; }
 .w-app { margin: 0; font-size: 14px; }
+.welcome > .row-btns { position: sticky; bottom: -1px; z-index: 1; background: var(--surface); padding: 10px 0 4px; flex-wrap: nowrap; gap: 8px; }   /* Start timing is in view without scrolling */
+.welcome > .row-btns .btn { flex: 1 1 auto; padding-inline: 12px; white-space: nowrap; }
+@media (max-width: 400px) { .welcome > .row-btns .btn { font-size: 13px; letter-spacing: 0; } }
 .news-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .news-date { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 .news-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; }
@@ -1753,7 +1760,7 @@ body.running .acct-btn { visibility: hidden; }
   :root .top > .tabs > a[aria-current="page"] { color: var(--ink); background: none; box-shadow: none; }
   :root .top > .tabs > a[aria-current="page"] svg { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
   body { height: auto; min-height: 100%; padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }   /* a body fixed to the screen height let long pages end under the bottom bar; 112px clears the bar and the raised Daily button */
-  .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+  .toast { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
   body.timing .top > .tabs { opacity: 0; pointer-events: none; }
 }
 .top > .brand { white-space: nowrap; flex: none; }
@@ -2446,6 +2453,7 @@ body.running .hw-pop { display: none; }
 .ph-pbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ph-pb { display: flex; flex-direction: column; padding: 9px 10px; border-radius: 18px; background: var(--surface); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line); min-width: 0; }
 .ph-pb.top { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 4px 0 var(--accent-edge); }
+.ph-pb.top { align-items: stretch; justify-content: flex-start; gap: 0; margin: 0; }   /* .top is also the page header's class */
 .ph-pb small { font-size: 11px; font-weight: 900; letter-spacing: .05em; opacity: .85; }
 .ph-pb b { font-family: var(--clock-font); font-size: 21px; font-weight: var(--clock-w); font-variant-numeric: tabular-nums; }
 .ph-badges-h { display: flex; align-items: baseline; justify-content: space-between; }
@@ -2588,7 +2596,7 @@ body { font-weight: 700; }
 .scramble-label, .mini-btn, .text-btn { font-size: 13px; }
 :root .session-panel td + td { padding-left: 10px; }   /* a gap between Current and Best */
 .set-body label, .set-body .ctl, .set-row { font-size: 15px; }
-@media (max-width: 860px) { :root .top > .tabs > :is(a, .tab-x) { font-size: 13px; } }
+@media (max-width: 860px) { :root .top > .tabs > :is(a, .tab-x) { font-size: 13px; } #statBtn { display: none; } }   /* Stats in the bottom bar opens Solves & stats */
 /* the phone's bottom bar: Timer, Learn, Daily, Stats (the Solves & stats sheet) and Me (your account, with Friends) */
 .tabs .tab-x { display: none; }
 @media (max-width: 860px) {
@@ -2810,7 +2818,7 @@ body { font-weight: 700; }
         </div>
         <div id="smartPick" class="smart-pick" hidden></div>
         <div id="smartSetup" class="smart-setup" hidden>
-          <p><b>First time with a GAN cube on this computer?</b> <span id="smartSetupPhone">Connect it once in the Sub-X Android app, signed in to the same account as here. After that it connects here by itself: no settings, nothing to copy.</span></p>
+          <p><b>First time with a GAN cube on this device?</b> <span id="smartSetupPhone">Connect it once in the Sub-X Android app, signed in to the same account as here. After that it connects here by itself: no settings, nothing to copy.</span></p>
           <button type="button" class="mini-btn" id="smartSetupSign" hidden>Sign in here</button>
           <details class="smart-noapp"><summary>No Android phone?</summary>
           <p>Turn on one Chrome setting, once:</p>
@@ -5021,7 +5029,7 @@ body { font-weight: 700; }
       $('drillNote').hidden = false;
       $('drillNote').textContent = 'Hold a solved cube with yellow on top and green in front, do these setup moves, then solve the case. You may need to turn the top layer first so the case lines up. Drill times stay out of your session: each case keeps its own, shown on its card in Learn.';
       $('scrCard').classList.add('drill');
-      $('net').hidden = false; drawNet(scramble, 3, PAL_LL);
+      $('net').removeAttribute('hidden'); drawNet(scramble, 3, PAL_LL);
     } else if (duelArm) {   // a duel with a friend: one scramble for the two of you today, one try (the friends block below)
       scramble = duelArm.live ? btScramble() : duelScramble(duelArm.id);
       $('scrLabel').innerHTML = duelArm.live ? `<strong>Live battle · you vs ${esc(frName(duelArm.uid))}</strong><button class="mini-btn" id="btBack" type="button">Open the battle</button>` : `<strong>Duel · one try</strong><button class="mini-btn" id="duCancel" type="button">Not now</button>`;
@@ -5055,7 +5063,7 @@ body { font-weight: 700; }
       $('drillNote').hidden = false;
       $('drillNote').textContent = `Hold a solved cube with white on the bottom and green in front, and do these moves. The cross stays solved: solve the four pairs with only ${H.moves} turns, without turning the cube. The timer stops at the end of F2L on a smart cube; otherwise stop it when the pairs are in. Tip: make a session for this so the times stay apart from full solves.`;
       $('scrCard').classList.add('drill');
-      $('net').hidden = false; drawNet(scramble, 3, PAL_LL);
+      $('net').removeAttribute('hidden'); drawNet(scramble, 3, PAL_LL);
     } else if (db.scrMode === 'own') {
       $('scrLabel').innerHTML = '<span>Your scramble</span>';
       $('drillNote').hidden = true;
@@ -5090,13 +5098,17 @@ body { font-weight: 700; }
     }
     const own = !drill && !compOn() && db.scrMode === 'own';
     $('scramble').hidden = own; $('ownScr').hidden = !own;
-    if (!own) { $('ownNote').hidden = true; $('scramble').textContent = scramble; }
+    if (!own) {
+      $('ownNote').hidden = true;
+      if (EV() === 'minx' && !drill) $('scramble').innerHTML = esc(scramble).replace(/[^\s]+/g, '<span class="scr-mv">$&</span>'); else $('scramble').textContent = scramble;
+    }
+    $('scramble').classList.toggle('minx', !drill && EV() === 'minx');
     $('scramble').classList.toggle('long', !drill && ['444', '555', '666', '777', 'minx'].includes(EV()));
     if (OLD_APP) { $('drillNote').hidden = false; $('drillNote').textContent = 'This version of the Sub-X app is out of date, so its scrambles no longer work. Install Sub-X 1.4 from github.com/BlueX7710/sub-x/releases.'; }
     if (SM && SM.conn) smartScramble();
   }
   // Cube events get a picture of the scrambled cube; Pyraminx and Skewb show the text only.
-  function drawNetFor(s) { const N = EVENTS[EV()].n; $('net').hidden = !N; if (N) drawNet(s, N, PAL_WCA); }
+  function drawNetFor(s) { const N = EVENTS[EV()].n; $('net').toggleAttribute('hidden', !N); /* an SVG has no .hidden */ if (N) drawNet(s, N, PAL_WCA); }
   const MOVE_RE = /^(\d?[URFDLB]w|[URFDLB]w?|[urfdlbMESxyz])(2'|'2|'|2)?$/;
   function ownScrChanged() {
     const txt = $('ownScr').value.trim().replace(/[’‘]/g, "'").replace(/\s+/g, ' ');
@@ -5969,6 +5981,7 @@ body { font-weight: 700; }
 
   document.addEventListener('click', e => keepFocus(() => {
     const b = e.target.closest('button'); if (!b) return;
+    if (e.detail && b.closest('#lastActions') && performance.now() - stoppedAt < 800) return;   // they appear where you just tapped: not a +2 by accident
     if (b.dataset.pen) setPen(+b.dataset.i, b.dataset.pen);
     else if (b.dataset.del !== undefined) del(+b.dataset.del);
     else if (b.dataset.row !== undefined) { const i = +b.dataset.row; openIdx = openIdx === i ? -1 : i; renderList(solvesFor(db.event), goalMs()); }
@@ -12063,10 +12076,11 @@ body { font-weight: 700; }
   if (PRO_LIVE) { db.proTest = false; db.pro = false; }   // the testing switch and pretend Pro end when payments are live
 
   // say once per device that the free period is on (only a convenience, so it lives in localStorage, not the backup)
-  if (PRO_LIVE && proOpenNow()) {
+  if (PRO_LIVE && proOpenNow() && db.welcomed) {   // not on top of someone's very first solve
     let seen = false; try { seen = localStorage.getItem(PRO_KEY + '-open') === String(PRO_OPEN_UNTIL); } catch (e) {}
     if (!seen) {
-      setTimeout(() => toast(`Sub-X Pro is here. Every Pro feature is free for everyone until ${proDate(PRO_OPEN_UNTIL)}.`), 1500);
+      const tell = () => state === 'idle' ? toast(`Sub-X Pro is here. Every Pro feature is free for everyone until ${proDate(PRO_OPEN_UNTIL)}.`) : setTimeout(tell, 3000);
+      setTimeout(tell, 1500);
       try { localStorage.setItem(PRO_KEY + '-open', String(PRO_OPEN_UNTIL)); } catch (e) {}
     }
   }
