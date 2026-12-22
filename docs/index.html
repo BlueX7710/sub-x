@@ -197,7 +197,7 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .ds-name { display: flex; align-items: center; gap: 10px; }
 .ds-name label { font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; }
 .ds-name input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; }
-.ds-board-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ds-board-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .ds-board-h b { font-size: 17px; font-weight: 900; }
 .ds-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--sunk); }
 .ds-seg button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 800; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
@@ -306,15 +306,16 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .bt-stats td:first-child, .bt-stats th:first-child { text-align: left; opacity: .8; font-weight: 700; }
 .bt-stats td.win { font-weight: 900; color: #FFE27A; }
 .bt-stats tr + tr td { border-top: 1px solid rgb(255 255 255 / .14); }
-.bt-side { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 20px; background: var(--sunk); }
+#btSheet .bt-scr { min-height: 0; }
+.bt-side { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 20px; background: var(--sunk); }
 .bt-who { align-self: stretch; display: flex; align-items: center; gap: 10px; }
 .bt-who > div { flex: 1; min-width: 0; }
 .bt-who b { display: block; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bt-who span { font-size: 13px; color: var(--muted); }
 .bt-who .av { width: 36px; height: 36px; border-radius: 12px; font-size: 16px; }
 .bt-who .bt-clk { color: var(--ink); font-family: var(--font-mono); font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 4.2ch; text-align: right; }
-.bt-cube { width: min(56vw, 27vh, 280px); aspect-ratio: 1; touch-action: none; }
-.bt-mid { margin: 0; text-align: center; padding: 14px 16px; }
+.bt-cube { flex: 1 1 0; min-height: 56px; max-height: min(56vw, 300px); aspect-ratio: 1; touch-action: none; }   /* takes the room that's left, so both clocks stay on screen */
+.bt-mid { flex: none; margin: 0; text-align: center; padding: 14px 16px; }
 .bt-mid .ds-scr { margin: 4px 0 6px; font-size: 17px; }
 .bt-mid .ds-note { margin: 0 0 10px; }
 .bt-mid .ds-note:last-child { margin: 0; }
@@ -323,9 +324,11 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .bt-score span { opacity: .6; }
 .bt-score[hidden] { display: none; }
 .ds-go.on { background: rgb(255 255 255 / .25); color: #fff; box-shadow: none; }
-#btSheet.bt-done .bt-cube { width: min(30vw, 11vh, 130px); }   /* the round's numbers need the room */
+#btSheet.bt-done .bt-side { min-height: min-content; }
+@media (max-height: 700px) { #btSheet.bt-done .bt-cube { display: none; } #btSheet.bt-done .bt-side { flex: none; } }
+@media (max-height: 600px) { .bt-cube { min-height: 40px; } .bt-done .bt-stats { margin: 4px 0 2px; } .bt-done .bt-stats :is(th, td) { padding: 2px 6px; } }   /* the round's numbers need the room */
 .bt-done .bt-stats { font-size: 13px; }
-@media (max-height: 700px) { .bt-cube { width: min(50vw, 24vh); } .bt-who .bt-clk { font-size: 24px; } }
+@media (max-height: 700px) { .bt-who .bt-clk { font-size: 24px; } }
 @media (max-width: 380px) {   /* small phones: the five buttons fit, and the Daily button stays in the middle */
   :root .top > .tabs > :is(a, .tab-x) { padding: 2px 1px; }
   :root .top > .tabs > :is(a, .tab-x) svg { width: 50px; padding: 5px 13px; }
@@ -394,7 +397,7 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .ds-nmb { min-width: 0; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline dotted; text-underline-offset: 3px; }
 /* the Smart cube box isn't in Progress any more (the Bluetooth button at the top connects); its "More" still opens it there */
 #statBody:not(.hw-more) > #smartPanel, .box-moving #statBody > #smartPanel { display: none; }
-.ds-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.ds-live { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
 .ds-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .ds-live.on { color: var(--ready); }
 .ds-live.on i { background: var(--ready); animation: dsPulse 1.6s ease-out infinite; }
@@ -626,7 +629,7 @@ body.running .set-btn { visibility: hidden; }
   .set-sheet::before { content: ''; display: block; width: 40px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--line); }
   #newSheet { align-items: flex-start; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 12px; }   /* at the top: the phone's keyboard would cover a sheet at the bottom */
   #newSheet .set-sheet { border-radius: 24px; padding-bottom: 0; }
-  #newSheet .set-sheet::before { content: none; }
+  #newSheet .set-sheet::before, #btSheet .set-sheet::before { content: none; }
   .set-head { padding-top: 10px; }
 }
 /* Your subscription (Manage subscription), in the same sheet as Settings */
@@ -1847,6 +1850,7 @@ body.running .acct-btn { visibility: hidden; }
 .top.tight > .set-btn { width: 34px; }
 .top.tight > .set-btn + .set-btn { margin-left: -8px; }
 .top.tighter .brand { font-size: 20px; }
+.top.tightest .streak { display: none; }
 .top.tighter .tabs a { padding: 5px 6px; font-size: 12px; }
 .top.tighter .acct-btn { width: 34px; height: 34px; }
 .hw-pop { position: fixed; z-index: 40; padding: 14px 16px 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 48px rgb(0 0 0 / .3); display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 90px); overflow-y: auto; }
@@ -3975,7 +3979,8 @@ body { font-weight: 700; }
   // solved with just those faces and U, without turning the cube: right hand (R U), left hand (L U) or both.
   // Done holding white on the bottom and green in front.
   const F2L_HANDS = { f2lR: { faces: ['R'], name: 'right hand', moves: 'R and U' }, f2lL: { faces: ['L'], name: 'left hand', moves: 'L and U' }, f2lB: { faces: ['R', 'L'], name: 'both hands', moves: 'R, L and U' } };
-  const f2lMode = () => !drill && !!F2L_HANDS[db.scrMode] && ['333', 'oh'].includes(EV());
+  const oneTry = () => !!((typeof dsArm !== 'undefined' && dsArm) || (typeof duelArm !== 'undefined' && duelArm));   // a Daily solve, duel or battle: always a full solve of its own scramble, whatever the scramble setting
+  const f2lMode = () => !drill && !oneTry() && !!F2L_HANDS[db.scrMode] && ['333', 'oh'].includes(EV());
   const f2lDoneBottom = st => st.every(k => k.p[1] === 2 || k.col === (k.n[0] ? (k.n[0] > 0 ? 'R' : 'L') : k.n[1] ? (k.n[1] > 0 ? 'U' : 'D') : (k.n[2] > 0 ? 'F' : 'B')));
   function genF2L(mode) {
     if (OLD_APP) return BAD_SCRAMBLE;
@@ -10659,7 +10664,7 @@ body { font-weight: 700; }
     const note = $('smartNote');
     if (!SM.conn) { note.hidden = true; SM.T = null; return; }
     if (state === 'smartReady' || state === 'inspecting') cancel();   // a new scramble: the last one's inspection is over
-    if ((!drill && db.scrMode === 'own') || !SMART_EVENTS.includes(EV())) {
+    if ((!drill && !oneTry() && db.scrMode === 'own') || !SMART_EVENTS.includes(EV())) {
       SM.T = null; note.hidden = false; note.classList.remove('err');
       note.textContent = 'Smart cube connected: the timer stops by itself when the cube is solved. Scramble tracking works with generated 3×3 scrambles.';
       return;
@@ -10994,10 +10999,11 @@ body { font-weight: 700; }
     cancelAnimationFrame(fitRaf);
     fitRaf = requestAnimationFrame(() => {
       const t = document.querySelector('.top'); if (!t) return;
-      t.classList.remove('tight', 'tighter');
+      t.classList.remove('tight', 'tighter', 'tightest');
       const over = () => t.scrollWidth > t.clientWidth + 1;
       if (over()) t.classList.add('tight');
       if (over()) t.classList.add('tighter');
+      if (over()) t.classList.add('tightest');   // the narrowest phones: the streak chip goes (it's on Stats too)
     });
   }
   addEventListener('resize', fitTop);
@@ -13176,7 +13182,8 @@ body { font-weight: 700; }
     const me = SY.user && SY.user.uid, fresh = R && typeof R.at === 'number' && Math.abs(Date.now() - R.at) < 120000;
     if (BT.id && BT.uid === uid) {   // the battle that's open
       BT.room = R;
-      if (!R || R.st === 'end') { if (BT.phase !== 'left') { BT.phase = BT.phase === 'wait' ? 'no' : 'left'; btDisarm(); btDraw(); } return; }
+      if (!R || R.st === 'end') { btGone(); return; }
+      if (R.st === 'inv' && R.by !== me && BT.phase === 'wait' && fresh) { btAccept(); return; }   // you both invited each other at the same moment
       if (R.st === 'on' && (R.r !== BT.r || BT.phase === 'wait')) { BT.seed = R.seed || ''; btRound(R.r); }
       return;
     }
@@ -13189,7 +13196,7 @@ body { font-weight: 700; }
     if (!BT.inv || BT.id || BT.invHid === BT.inv.at) { el.hidden = true; return; }
     if (['running', 'inspecting', 'holding', 'ready'].includes(state)) { el.hidden = true; clearTimeout(BT.invW); BT.invW = setTimeout(btInvShow, 2000); return; }
     const uid = BT.inv.uid, p = FR.prof[uid] || {}, n = frName(uid);
-    el.innerHTML = `${avHtml(n, uid, p.color)}<div><b>${esc(n)}</b><span>wants a live battle · swipe to hide</span></div><button type="button" class="btn" data-bt="join">Join</button><button type="button" class="text-btn" data-bt="no">Not now</button>`;
+    el.innerHTML = `${avHtml(n, uid, p.color)}<div><b>${esc(n)}</b><span>wants a live battle</span></div><button type="button" class="btn" data-bt="join">Join</button><button type="button" class="text-btn" data-bt="no">Not now</button>`;
     el.hidden = false;
     clearTimeout(BT.invT); BT.invT = setTimeout(() => { if (BT.inv && Date.now() - BT.inv.at > 110000) { BT.inv = null; btInvShow(); } }, 120000);
   }
@@ -13223,7 +13230,7 @@ body { font-weight: 700; }
       if (Math.abs(dx) > 70 || dy < -40) {
         el.style.transition = 'transform .18s ease-in, opacity .18s ease-in';
         el.style.transform = `translate(calc(-50% + ${Math.abs(dx) > 70 ? Math.sign(dx) * 110 : 0}vw), ${dy < -40 && Math.abs(dx) <= 70 ? -160 : 0}px)`; el.style.opacity = '0';
-        setTimeout(() => { BT.invHid = BT.inv && BT.inv.at; back(); btInvShow(); toast('Put away. Join it from your Inbox (the box at the top) for the next 2 minutes.'); }, 190);
+        setTimeout(() => { BT.invHid = BT.inv && BT.inv.at; back(); btInvShow(); toast('Put away. Join it from your Inbox (the box at the top) for the next minute.'); }, 190);
       } else back();
     };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', e => { d = null; back(); });
@@ -13243,11 +13250,25 @@ body { font-weight: 700; }
     if (!$('pfSheet').hidden) pfShut();
     return true;
   }
+  async function btAccept() {
+    try { const id = BT.id, L = await fsLive(); await L.F.setDoc(L.F.doc(L.D, 'battles', id), { st: 'on', at: Date.now() }, { merge: true }); } catch (e) { if (BT.phase === 'wait') { BT.phase = 'err'; btDraw(); } }
+  }
+  // they left. Before the solve the battle is over; mid-solve you finish and keep your time; after it the result stays
+  function btGone() {
+    if (BT.phase === 'left' || BT.phase === 'no' || BT.phase === 'err') return;
+    if (BT.phase === 'run' || BT.phase === 'done') BT.gone = true;
+    else { BT.phase = BT.phase === 'wait' ? 'no' : 'left'; btDisarm(); }
+    btDraw();
+  }
   async function btInvite(uid) {
     if (!SY.user || !btNeedCube() || !btCan()) return;
+    const O = BT.rooms[uid];
+    if (O && O.st === 'inv' && O.by === uid && Math.abs(Date.now() - O.at) < 60000) { if (BT.inv && BT.inv.uid === uid) BT.inv = null; btJoin(uid); return; }   // they've just invited you: join theirs
     btOpen(uid); BT.phase = 'wait'; btDraw();
     try {
-      const L = await fsLive(), R = BT.rooms[uid];
+      const L = await fsLive(); if (!BT.id) return;
+      if (!(uid in BT.rooms)) { const s = await L.F.getDoc(L.F.doc(L.D, 'battles', BT.id)); BT.rooms[uid] = s.exists() ? s.data() : null; if (BT.uid !== uid) return; }   // the last round's number: a new battle never reuses one
+      const R = BT.rooms[uid];
       BT.seed = Math.random().toString(36).slice(2, 10);
       await L.F.setDoc(L.F.doc(L.D, 'battles', BT.id), { by: SY.user.uid, r: ((R && R.r) | 0) + 1, st: 'inv', at: Date.now(), seed: BT.seed });
       BT.pend = Date.now();
@@ -13266,7 +13287,7 @@ body { font-weight: 700; }
   // the sheet: their cube on top, yours at the bottom
   function btOpen(uid) {
     const S = $('btSheet');
-    Object.assign(BT, { id: btId(uid), uid, r: 0, phase: 'wait', me: {}, them: {}, themRaw: null, room: BT.rooms[uid] || null, cnt0: 0, themGo: 0, theirN: null, n: 0, mv: [], counted: {} });
+    Object.assign(BT, { id: btId(uid), uid, r: 0, gone: false, pend: null, phase: 'wait', me: {}, them: {}, themRaw: null, room: BT.rooms[uid] || null, cnt0: 0, themGo: 0, theirN: null, n: 0, mv: [], counted: {} });
     const p = FR.prof[uid] || {}, n = frName(uid), meP = FR.mineP || profMine();
     $('btBody').innerHTML = `<div class="bt-side them"><div class="bt-who">${avHtml(n, uid, p.color)}<div><b>${esc(n)}</b><span id="btThemSt"></span></div><span class="bt-clk" id="btThemClk">–</span></div><canvas class="bt-cube" id="btThemCube" width="10" height="10" aria-label="${esc(n)}'s cube"></canvas></div>`
       + '<div class="ds-hero bt-mid"><div class="bt-score" id="btScore"></div><div class="ds-scr bt-scr" id="btScr"></div><p class="ds-note" id="btNote"></p><div class="bt-btns" id="btBtns"></div></div>'
@@ -13280,7 +13301,7 @@ body { font-weight: 700; }
   }
   async function btListenP() {
     try {
-      const L = await fsLive(), id = BT.id; if (!id) return;
+      const id = BT.id, L = await fsLive(); if (!id || BT.id !== id || BT.unsubP) return;
       BT.unsubP = L.F.onSnapshot(L.F.collection(L.D, 'battles', id, 'p'), s => {
         if (BT.id !== id) return;
         for (const d of s.docs) if (d.id === BT.uid) btThem(d.data());
@@ -13291,6 +13312,8 @@ body { font-weight: 700; }
     BT.themRaw = T;
     if (!BT.r || T.r !== BT.r) return;   // a round not started here yet (or an old battle's): btRound picks it up
     const was = BT.them || {};
+    const out = T.st === 'out';
+    if (out && T.ms > 0) T = { ...T, st: 'done' };   // they left after their solve: their time stands
     BT.them = T;
     if (T.st === 'go' && was.st !== 'go') BT.themGo = performance.now();
     // their cube: play the new turns, or jump to where it is
@@ -13300,8 +13323,8 @@ body { font-weight: 700; }
       else btCubeSet(BT.opp, SmartCore.fromFacelets(T.f));
       BT.theirN = T.n | 0;
     }
-    if (T.st === 'out') { BT.phase = 'left'; btDisarm(); }
     btCheck(); btDraw();
+    if (out) btGone();
   }
   function btPut(o, now) {   // your round, for them to see; cube updates at most every 150 ms
     BT.putQ = { ...(BT.putQ || {}), ...o };
@@ -13314,6 +13337,7 @@ body { font-weight: 700; }
   function btCubeOf() { return typeof SM !== 'undefined' && SM.conn ? { f: SmartCore.toFacelets(SM.cur), n: BT.n, mv: BT.mv.slice(-30).join(' ') } : {}; }
   // a new round: everyone's scramble, then Ready, a 3-2-1 and 15 seconds of inspection together
   function btRound(r) {
+    BT.gone = false;
     if (state === 'running' || state === 'inspecting') cancel();
     BT.r = r; BT.me = { st: 'in' }; BT.phase = 'scr'; BT.cnt0 = 0; BT.themGo = 0;
     BT.them = BT.themRaw && BT.themRaw.r === r ? BT.themRaw : { st: 'in' };
@@ -13359,7 +13383,7 @@ body { font-weight: 700; }
     ['Cross', 'F2L', 'OLL', 'PLL'].forEach((nm, i) => rows.push([nm, A && A.steps && A.steps[i], B && B.steps && B.steps[i], x => fmt(x), 1]));
     const body = rows.filter(r => r[1] != null || r[2] != null).map(([nm, a, b, f, lo]) => {
       const both = a != null && b != null, aw = both && (lo > 0 ? a < b : a > b), bw = both && (lo > 0 ? b < a : b > a);
-      return `<tr><td>${nm}</td><td${aw ? ' class="win"' : ''}>${a != null ? esc(f(a)) : '–'}</td><td${bw ? ' class="win"' : ''}>${b != null ? esc(f(b)) : tDone ? '–' : '…'}</td></tr>`;
+      return `<tr><td>${nm}</td><td${aw ? ' class="win"' : ''}>${a != null ? esc(f(a)) : '–'}</td><td${bw ? ' class="win"' : ''}>${b != null ? esc(f(b)) : tDone || BT.gone ? '–' : '…'}</td></tr>`;
     }).join('');
     return `<table class="bt-stats" aria-label="This round"><tr><th></th><th>You</th><th>${esc(n)}</th></tr>${body}</table>`;
   }
@@ -13374,7 +13398,7 @@ body { font-weight: 700; }
     const pb = ms !== Infinity && L.length > 1 && L.every(x => x === keep || eff(x) > ms);
     afterPaint(() => { try { renderStats(); } catch (e) {} });
     if (pb) { say('New PB'); toast(`New PB: ${fmt(ms)}! Saved with your 3×3 times.`); }
-    BT.me = { st: 'done', ms: ms === Infinity ? DS_DNF : Math.round(ms), sx: btStatOf(solve), pb }; BT.phase = 'done';
+    BT.me = { st: 'done', ms: ms === Infinity ? DS_DNF : Math.round(ms), sx: btStatOf(solve), pb }; BT.phase = 'done'; $('smartNote').hidden = true;
     btPut({ st: 'done', ms: BT.me.ms, pen: solve.pen || '', ...btCubeOf() }, true); btSx(BT.me.sx);
     if (!(typeof SM !== 'undefined' && SM.conn)) btCubeSet(BT.mine, Cube.solved(3));
     btCheck(); btDraw();
@@ -13411,7 +13435,7 @@ body { font-weight: 700; }
       setTimeout(() => { if (BT.id && BT.r === r && BT.phase === 'run' && state === 'running') { BT.stopTried = true; btDraw(); } }, 3200);
       return;
     }
-    if (BT.phase === 'done' && BT.them.st === 'done') btRematch();
+    if (BT.phase === 'done' && BT.them.st === 'done' && !BT.gone) btRematch();
   }
   async function btRematch() {
     try { const L = await fsLive(), R = BT.room || {}; await L.F.setDoc(L.F.doc(L.D, 'battles', BT.id), { by: R.by || SY.user.uid, r: BT.r + 1, st: 'on', at: Date.now(), seed: BT.seed || R.seed || '' }); } catch (e) { toast("Couldn't start a rematch. Check your connection."); }
@@ -13419,11 +13443,12 @@ body { font-weight: 700; }
   function btDisarm() {   // the timer goes back to the Timer page
     if (duelArm && duelArm.live) { if (state === 'running' || state === 'inspecting') cancel(); duelArm = null; newScramble(); }
   }
-  async function btLeave(why) {
+  function btLeave(why) {   // closes at once; the other player hears about it as soon as the network allows
     const id = BT.id; if (!id) return;
-    btPut({ st: 'out' }, true);
-    try { const L = await fsLive(); await L.F.setDoc(L.F.doc(L.D, 'battles', id), { st: 'end', at: Date.now() }, { merge: true }); } catch (e) {}
-    if (why === 'nobody') { toast(`${frName(BT.uid)} didn't join. Try again when they're online.`); }
+    const n = frName(BT.uid), p = { st: 'out', r: BT.r, name: foName().slice(0, 20) || 'Cuber', at: Date.now() }, me = SY.user && SY.user.uid;
+    clearTimeout(BT.putT); BT.putT = 0; BT.putQ = null;
+    if (me) fsLive().then(L => { L.F.setDoc(L.F.doc(L.D, 'battles', id, 'p', me), p, { merge: true }).catch(() => {}); return L.F.setDoc(L.F.doc(L.D, 'battles', id), { st: 'end', at: Date.now() }, { merge: true }); }).catch(() => {});
+    if (why === 'nobody') toast(`${n} didn't join. Try again when they're online.`);
     btShut();
   }
   function btShut() {
@@ -13458,7 +13483,7 @@ body { font-weight: 700; }
     if (!BT.id || !$('btBody')) return;
     const n = frName(BT.uid), sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T, me = BT.me, th = BT.them, rec = (db.bt || {})[BT.uid] || { w: 0, l: 0 };
     $('btTitle').textContent = `You vs ${n}`; $('btMiniT').textContent = `You vs ${n}`;
-    $('btThemSt').textContent = BT.phase === 'wait' ? 'Waiting for them to join…' : BT_ST[th.st] || '';
+    $('btThemSt').textContent = BT.phase === 'wait' ? 'Waiting for them to join…' : BT.gone ? 'Left' : BT_ST[th.st] || '';
     $('btMeSt').textContent = BT_ST[me.st] || '';
     $('btScore').innerHTML = `<b>${rec.w}</b><span>–</span><b>${rec.l}</b>`;
     $('btScore').hidden = BT.phase === 'wait' || BT.phase === 'no' || BT.phase === 'err';
@@ -13483,11 +13508,13 @@ body { font-weight: 700; }
     else if (BT.phase === 'run') {
       const any = sm && BT.stopTried;
       note = any ? "Your cube doesn't look solved. Finish it, or stop now as a DNF." : sm ? 'Solve it: your clock stops by itself, or press Stop.' : 'Press Stop when it is solved.';
+      if (BT.gone && !any) note = `${n} left, but your time still counts. Finish your solve!`;
       btns = `<button type="button" class="ds-go stop" data-bt="go">${any ? 'Stop anyway (DNF)' : 'Stop'}</button>`;
     }
     else if (BT.phase === 'done') {
-      if (th.st !== 'done' || th.r !== BT.r) note = (me.pb ? 'New PB! ' : '') + (th.st === 'out' ? `${n} left.` : `Done. Waiting for ${n}…`);
-      else { const a = me.ms, b = th.ms; note = (me.pb ? 'New PB! ' : '') + (a >= DS_DNF && b >= DS_DNF ? 'Both DNF: nobody wins this one.' : b >= DS_DNF ? `You win: ${n}'s solve was a DNF.` : a >= DS_DNF ? `${n} wins: your solve was a DNF.` : a < b ? `You win by ${pfGap(b - a)}!` : b < a ? `${n} wins by ${pfGap(a - b)}.` : 'A tie!'); btns = '<button type="button" class="ds-go" data-bt="go">Rematch</button>'; }
+      if (th.st !== 'done' || th.r !== BT.r) note = (me.pb ? 'New PB! ' : '') + (BT.gone ? `${n} left before finishing. Your time is saved.` : `Done. Waiting for ${n}…`);
+      else { const a = me.ms, b = th.ms; note = (me.pb ? 'New PB! ' : '') + (a >= DS_DNF && b >= DS_DNF ? 'Both DNF: nobody wins this one.' : b >= DS_DNF ? `You win: ${n}'s solve was a DNF.` : a >= DS_DNF ? `${n} wins: your solve was a DNF.` : a < b ? `You win by ${pfGap(b - a)}!` : b < a ? `${n} wins by ${pfGap(a - b)}.` : 'A tie!') + (BT.gone ? ` ${n} has left.` : ''); btns = '<button type="button" class="ds-go" data-bt="go">Rematch</button>'; }
+      if (BT.gone) btns = '<button type="button" class="ds-go" data-bt="close">Close</button>';
     }
     $('btNote').textContent = note; $('btBtns').innerHTML = (BT.phase === 'done' ? btStatsHtml(n) : '') + btns;
     $('btSheet').classList.toggle('bt-won', BT.phase === 'done' && th.st === 'done' && me.ms < th.ms);
@@ -13524,7 +13551,7 @@ body { font-weight: 700; }
     if (a === 'go') btGo();
     else if (a === 'conn') { if (btNeedCube('Connect')) btDraw(); }
     else if (a === 'leave') btLeave();
-    else if (a === 'close') { if (BT.phase === 'left') btLeave(); else btShut(); }
+    else if (a === 'close') { if (BT.phase === 'left' || BT.gone) btLeave(); else btShut(); }
   });
   function btMin(on) {
     const S = $('btSheet'); if (S.hidden || S.classList.contains('bt-min') === on) return;
@@ -13577,6 +13604,7 @@ body { font-weight: 700; }
     const el = $('dsClock'); if (!el) return;
     const left = Math.max(0, dsDayStart(dsDay()) + 864e5 - Date.now()), h = Math.floor(left / 36e5), m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1000) % 60;
     el.textContent = `Ends in ${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+    if (dsArm && dsArm !== dsDay() && state !== 'running') { if (state !== 'idle') cancel(); dsArm = null; newScramble(); dsDotDraw(); toast("A new day's Daily solve is out. That one is over."); dsDraw(); }   // set up but not started before midnight
     if (DS.day && DS.day !== dsDay()) { dsUnlisten(); dsListen(); dsDraw(); }   // midnight in Jakarta with the sheet open: the new day's board
     else if (dsBots(dsDay()).length !== DS.botN) dsDraw();   // a made-up time "arrived"
   }
@@ -13602,7 +13630,7 @@ body { font-weight: 700; }
       const top = mine.ms < DS_DNF && rank > 0 && rank <= 10;
       h += `<div class="ds-time">${esc(dsFmt(mine.ms))}</div><div class="ds-sub">${rank > 0 ? `<span><b>#${rank}</b> of ${L.length} today</span>` : ''}${top ? '<span class="ds-chip gold">Top 10</span>' : ''}</div>`;
       const left = top ? 'Stay in the top 10 until the day ends to earn the badge.' : 'A new scramble comes out when the countdown ends.';
-      h += `<div class="ds-small">${!SY.user && syncHere ? `Only you can see this time. <button type="button" data-act="signin">Sign in</button> to put it on the board.` : DS.sending ? 'Posting your time…' : mine.sent ? `On the board. ${left}` : smartWk && !mine.smart ? 'Not on the board: this week only smart-cube times count.' : left}</div>`;
+      h += `<div class="ds-small">${!SY.user && syncHere ? `Only you can see this time. <button type="button" data-act="signin">Sign in</button> to put it on the board.` : DS.sending ? 'Posting your time…' : DS.err ? `${esc(DS.err)} <button type="button" data-act="retry">Try again</button>` : mine.sent ? `On the board. ${left}` : smartWk && !mine.smart ? 'Not on the board: this week only smart-cube times count.' : left}</div>`;
     }
     h += '</div>';
     if (SY.user && !(mine && mine.sent)) h += `<div class="ds-name"><label for="dsName">Your name on the board</label><input class="field" id="dsName" maxlength="20" value="${esc(foName())}"></div>`;
@@ -13618,7 +13646,6 @@ body { font-weight: 700; }
       DS.seen = new Set(F.map(x => x.uid));
     }
     if (fr && SY.user) h += `<p class="fr-mine fr-go">Add friends, see their profiles and duel them on the Me page.<button type="button" class="text-btn" data-act="mefriends">Go to Friends</button></p>`;
-    if (DS.err) h += `<p class="drill-note err">${esc(DS.err)}</p>`;
     const tops = Object.keys(db.dsTop || {}).length;
     h += `<p class="ds-foot">A new Daily solve every day: the same scramble for everyone.${tops ? ` You've been in the top 10 on ${plural(tops, 'day')}.` : ''}</p>`;
     B.innerHTML = h; dsClock();
@@ -13729,7 +13756,7 @@ body { font-weight: 700; }
       try { await fs.setDoc(ref, { name: foName().slice(0, 20) || 'Cuber', ms: Math.max(1000, r.ms), smart: !!r.smart, at: Date.now() }); }
       catch (e) { if (!(await fs.getDoc(ref)).exists()) throw e; }   // already posted from another device: that one stands
       r.sent = true; r.uid = SY.user.uid; save();
-    } catch (e) { DS.err = /permission/i.test(String(e && (e.code || e.message))) ? "The board didn't take your time. Try again later." : 'Could not post your time. Check your connection.'; }
+    } catch (e) { DS.err = /permission/i.test(String(e && (e.code || e.message))) ? "The board didn't take your time." : "Your time isn't on the board yet. It goes up when you're back online."; }
     DS.sending = false; dsDraw();
   }
   function dsAuth(u) {
@@ -13770,6 +13797,7 @@ body { font-weight: 700; }
     if (e.target === e.currentTarget) { dsShut(); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'start') dsStart();
+    else if (b.dataset.act === 'retry') dsSend();
     else if (b.dataset.act === 'go') dsGo();
     else if (b.dataset.act === 'tab') { if (b.dataset.tab === 'friends') frTab(); else { DS.tab = 'all'; DS.seen = new Set(); dsDraw(); } }
     else if (b.dataset.act === 'mefriends') { dsShut(); frMeGo(); }
@@ -13795,6 +13823,7 @@ body { font-weight: 700; }
   setTimeout(() => { try { dsDotDraw(); } catch (e) { console.error(e); } }, 0);
   setTimeout(() => { if (FR.link && !SY.user) { FR.typed = FR.link; frMeGo(); } }, 2500);   // a friend's link, not signed in: the Me page asks you to sign in
   setInterval(() => { dsDotDraw(); dsJudge(); }, 600000);
+  addEventListener('online', () => dsSend());   // a time that couldn't be posted goes up by itself
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { dsDotDraw(); dsJudge(); } });
   async function proLoadPlans() {
     if (PRO.plans || PRO.loading) return;
