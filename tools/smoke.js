@@ -18,11 +18,14 @@ const bare = /sub-x-cube-timer\.html/.test(url);   // the claude.ai copy has no 
     }));
     return p;
   }
-  // first-visit cards that cover the page: the Terms / Privacy agree card, What's new and the welcome card
+  // first-visit cards that cover the page: the Terms / Privacy agree card, What's new and Cubey's hello
   async function pastCards(pg) {
     if (await pg.isVisible('#agree')) { await pg.check('#agBox'); await pg.click('#agGo'); await pg.waitForTimeout(200); }
     if (await pg.isVisible('#news')) { await pg.click('#nwX'); await pg.waitForTimeout(200); }
-    if (await pg.isVisible('#welcome')) { await pg.click('#wGo'); await pg.waitForTimeout(200); }
+    if (await pg.isVisible('#pathSheet')) {   // someone new: Cubey's hello, out through "Time me", then back to the page asked for
+      const at = await pg.evaluate(() => location.hash);
+      await pg.check('#ptAgree'); await pg.click('[data-pt=time]'); await pg.click('[data-pt=leave]'); await pg.evaluate(h => { location.hash = h; }, at); await pg.waitForTimeout(300);
+    }
   }
   const p = await open({ viewport: { width: 1280, height: 900 } });
   await p.goto(url + '#learn'); await p.waitForTimeout(600); await pastCards(p);

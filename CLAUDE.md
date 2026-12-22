@@ -64,6 +64,10 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   follows the timer's event (`learnTo`). `Poly` is the sticker model for every puzzle but Square-1 (`Sq1`) and Clock (`Clock`); a new case must be checked
   in it first. Shared with the claude.ai copy.
 
+- The path (`#pathSheet`, `PT`, `PATH`): the first visit of someone new only (no solves, never welcomed, not from a shared link): Cubey's hello with the
+  Terms tick, the beginner method's seven steps as cards (same ticks as Learn, `db.bgn`), then a first timed solve. `db.path` is 1 while they're on it.
+  Everyone else gets the old agree card and never sees it. `?path=1` previews it for anyone and saves nothing. Shared with the claude.ai copy.
+
 ## Rules the code keeps
 
 - Every algorithm in Learn is checked in the cube model before it goes in (it must keep what it

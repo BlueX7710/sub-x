@@ -1182,24 +1182,6 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 .fun-head { display: flex; align-items: center; gap: 10px; }
 .fun-say { position: relative; margin: 0 0 0 6px; flex: 1; background: var(--sunk); color: var(--ink); border-radius: 16px; padding: 9px 12px; font-weight: 800; font-size: 15px; line-height: 1.3; }
 .fun-say::before { content: ''; position: absolute; left: -6px; top: calc(50% - 6px); width: 12px; height: 12px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
-/* the welcome card's "how fast are you?" question: five chunky answers, each with a speed meter */
-.w-level { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.w-level legend { padding: 0; margin-bottom: 8px; font-weight: 900; font-size: 17px; }
-.w-chips { display: flex; flex-direction: column; gap: 8px; }
-.w-lvl { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 50px; padding: 7px 12px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-weight: 800; font-size: 16px; line-height: 1.2; box-shadow: 0 3px 0 var(--line); cursor: pointer; }
-.w-lvl small { display: block; font-weight: 700; font-size: 13px; color: var(--muted); }
-.w-lvl[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: 0 3px 0 var(--accent); }
-@media (hover: hover) { .w-lvl:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); } }
-.w-bars { display: flex; align-items: flex-end; gap: 3px; flex: none; width: 47px; }
-.w-bars i { width: 7px; border-radius: 2px; background: var(--line); }
-.w-bars i:nth-child(1) { height: 8px; } .w-bars i:nth-child(2) { height: 14px; } .w-bars i:nth-child(3) { height: 20px; } .w-bars i:nth-child(4) { height: 26px; } .w-bars i:nth-child(5) { height: 32px; }
-.w-lvl[data-n="1"] .w-bars i:nth-child(-n+1) { background: #FF5A4E; }
-.w-lvl[data-n="2"] .w-bars i:nth-child(-n+2) { background: #FF9A3C; }
-.w-lvl[data-n="3"] .w-bars i:nth-child(-n+3) { background: #F2B705; }
-.w-lvl[data-n="4"] .w-bars i:nth-child(-n+4) { background: #2FBF71; }
-.w-lvl[data-n="5"] .w-bars i:nth-child(-n+5) { background: #4D8DFF; }
-.w-react { margin-top: 2px; }
-.w-goal { min-height: 1.35em; }
 /* daily reminder: Settings row and the one-time offer after a few solves */
 .rem-row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
 /* free picks on Learn: ten dots, and the Pro cases you haven't opened */
@@ -1638,14 +1620,95 @@ body.running .saving { visibility: hidden; }
 .pcase-acts .pill-btn { white-space: nowrap; }
 .pcase-main { min-width: 0; }
 .pcase-head h3 { overflow-wrap: anywhere; }
+/* ---------- The path: the first visit of someone new (from the owner's design "The path"). A full screen of its own with
+   its own colours, the same in every look: Cubey says hello, seven steps up a hill, one card at a time, then a first timed solve ---------- */
+#pathSheet { position: fixed; inset: 0; z-index: 45; background: #A9DDFB; color: #17324A; color-scheme: light; font-family: var(--font-fun); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pt { position: relative; width: 100%; max-width: 460px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; background: #A9DDFB; }
+@media (min-width: 700px) and (min-height: 700px) { #pathSheet { display: grid; place-items: center; background: #8CCBF0; } #pathSheet[hidden] { display: none; } .pt { height: min(860px, 94vh); border-radius: 32px; box-shadow: 0 18px 60px rgb(23 50 74 / .3); } }
+.pt h1, .pt h2, .pt p { margin: 0; font-family: inherit; color: inherit; }
+.pt h1, .pt h2, .pt b, .pt strong { font-weight: 900; }
+.pt h1:focus { outline: none; }
+.pt :is(button, a, input):focus-visible { outline: 3px solid #17324A; outline-offset: 2px; }
+.pt svg { flex: none; display: block; }
+.pt-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pt-top { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 0; min-height: 44px; box-sizing: content-box; }
+.pt-logo { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 900; flex: 1; }
+.pt-quiet { min-height: 44px; padding: 0 14px; border: 0; border-radius: 14px; background: rgb(255 255 255 / .82); color: #17324A; font: 800 15px var(--font-fun); cursor: pointer; }
+.pt-back { width: 44px; height: 44px; margin-left: -10px; padding: 10px; border: 0; background: none; color: #17324A; cursor: pointer; }
+.pt-btn { min-height: 56px; width: 100%; padding: 8px 16px; border: 0; border-radius: 16px; background: #D03823; color: #fff; font: 900 18px/1.2 var(--font-fun); cursor: pointer; box-shadow: 0 5px 0 #A92B19; transition: transform .08s, box-shadow .08s; }
+.pt-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #A92B19; }
+.pt-btn.soft { background: #E4F2FB; color: #17324A; box-shadow: none; }
+.pt-btn.dark { background: #17324A; box-shadow: none; }
+.pt-btn.small { min-height: 46px; border-radius: 14px; font-size: 16px; }
+.pt-sheet { position: relative; z-index: 1; flex: none; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; background: #fff; }
+.pt-say { position: relative; padding: 18px 20px; border-radius: 24px; background: #fff; }
+.pt-say h1 { font-size: 32px; line-height: 1.08; text-wrap: balance; }
+.pt-say p { margin-top: 6px; font-size: 18px; line-height: 1.35; }
+.pt-say svg { position: absolute; left: 56px; bottom: -18px; }
+.pt-hill { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 24px; padding: 12px 20px 14px; overflow: hidden; }
+.pt-hill .cubey { width: min(190px, 24vh); height: min(190px, 24vh); margin-left: 6px; }
+.pt-agree { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; line-height: 1.4; }
+.pt-agree input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: #D03823; }
+.pt-agree a { color: inherit; font-weight: 800; text-decoration: underline; }
+.pt-agree.ask { margin: -6px -8px; padding: 6px 8px; border-radius: 12px; background: #FFE27A; }
+.pt-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 18px; margin: -4px 0 -8px; }
+.pt-links :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: none; color: #17324A; font: 800 14px var(--font-fun); text-decoration: underline; cursor: pointer; }
+/* the hill: laid out on the design's 390 × 670, scaled to the width, and scrolled where the screen is short */
+.pt-mapbox { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; scrollbar-width: none; margin-top: -58px; }
+.pt-mapbox::-webkit-scrollbar { display: none; }
+.pt-mapbox.short { margin-top: 6px; -webkit-mask-image: linear-gradient(transparent, #000 18px); mask-image: linear-gradient(transparent, #000 18px); }   /* it scrolls: stay clear of the buttons on top */
+.pt-map { position: relative; flex: none; margin: auto auto 0; width: 390px; height: 670px; }
+.pt-map > svg { position: absolute; inset: 0; }
+.pt-node { position: absolute; width: 62px; height: 62px; padding: 0; border: 4px solid #fff; border-radius: 50%; background: #fff; display: grid; place-items: center; cursor: pointer; }
+.pt-node.now { border: 6px solid #D03823; }
+.pt-node.done { border-color: #2E9C62; }
+.pt-node i { position: absolute; right: -6px; top: -6px; width: 24px; height: 24px; border-radius: 50%; background: #1F7F4D; color: #fff; display: grid; place-items: center; }
+.pt-lab { position: absolute; padding: 7px 9px; border-radius: 10px; background: #fff; font-size: 14px; line-height: 1; font-weight: 900; white-space: nowrap; pointer-events: none; }
+.pt-flag { position: absolute; left: 38px; top: 88px; width: 152px; min-height: 48px; border: 0; border-radius: 14px; background: #fff; color: #17324A; font: 900 15px/1.15 var(--font-fun); cursor: pointer; }
+.pt-row { display: flex; align-items: center; gap: 14px; }
+.pt-row h1, .pt-row h2 { font-size: 23px; line-height: 1.1; }
+.pt-row p { margin-top: 4px; font-size: 16px; line-height: 1.3; }
+.pt.plain { background: #fff; }
+.pt-dots { flex: 1; display: flex; gap: 8px; }
+.pt-dots i { flex: 1; height: 12px; border-radius: 6px; background: #C9D6DF; }
+.pt-dots i.on { background: #D03823; }
+.pt-card { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 20px; text-align: center; }
+.pt-card > :first-child { margin-top: auto; } .pt-card > :last-child { margin-bottom: auto; }
+.pt-card h1 { font-size: 29px; line-height: 1.08; }
+.pt-card p { max-width: 38ch; font-size: 17px; line-height: 1.4; text-wrap: pretty; }
+.pt-big { width: min(300px, 38vh, 80vw); height: auto; } .pt-big.alg { width: min(230px, 28vh, 62vw); }
+.pt-minis { display: flex; justify-content: center; gap: 10px; width: 100%; }
+.pt-minis div { flex: 1; min-width: 0; max-width: 120px; } .pt-minis svg { width: 100%; height: auto; }
+.pt-minis b { display: block; margin-top: 6px; font-size: 16px; } .pt-minis span { display: block; font-size: 14px; line-height: 1.25; }
+.pt-turns { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.pt-turns span { min-width: 34px; padding: 6px 5px; border-radius: 9px; background: #E4F2FB; font-size: 18px; line-height: 1; font-weight: 900; text-align: center; }
+.pt-turns span.past { opacity: .55; } .pt-turns span.at { background: #D03823; color: #fff; }
+.pt-turn { font-size: 18px; font-weight: 900; min-height: 1.4em; }
+.pt-two { display: flex; gap: 10px; width: 100%; max-width: 420px; } .pt-two > :first-child { flex: 1; } .pt-two > :last-child { flex: 2; }
+.pt-foot { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 8px 20px calc(22px + env(safe-area-inset-bottom, 0px)); }
+.pt-tip { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 20px; background: #E4F2FB; font-size: 15px; line-height: 1.3; }
+.pt-time { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.pt-top h1 { flex: 1; font-size: 25px; line-height: 1.08; }
+.pt-top h1:not(:last-child) { font-size: 20px; text-wrap: balance; }   /* beside Open the app: two lines at most */
+@media (max-width: 350px) { .pt-top h1:not(:last-child) { font-size: 17px; } .pt-time .pt-row { gap: 8px; } .pt-time .pt-row > svg { width: 100px; } }
+.pt-box { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 24px; background: #fff; font-size: 16px; line-height: 1.3; }
+.pt-mv { font-size: 44px; line-height: 1; font-weight: 900; color: #D03823; }
+.pt-all { font-size: 21px; line-height: 1.6; font-weight: 900; word-spacing: .25em; text-align: center; }
+.pt-box .pt-links { margin: -6px 0 -10px; }
+.pt-pad { flex: 1 0 230px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; border: 0; border-radius: 24px; background: #fff; color: #17324A; font-family: inherit; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.pt-pad[data-ph="hold"] { background: #FFD0C7; } .pt-pad[data-ph="ready"] { background: #FFE27A; }
+.pt-clock { font-size: min(80px, 21vw); line-height: 1; font-weight: 900; }
+.pt-pad strong { font-size: 23px; line-height: 1.1; } .pt-pad small { font-size: 16px; line-height: 1.3; font-weight: 600; }
+.pt-run { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.pt-run strong { font-size: 23px; line-height: 1.2; }
+@media (max-height: 640px) { .pt-say h1 { font-size: 26px; } .pt-say p { font-size: 16px; } .pt-tip { display: none; } .pt-card { gap: 9px; } .pt-card h1 { font-size: 25px; } .pt-card p { font-size: 16px; } .pt-btn { min-height: 50px; } .pt-sheet { gap: 9px; padding-top: 14px; }
+  .pt-hill { gap: 20px; } .pt-hill .cubey { width: 14vh; height: 14vh; } .pt-big.alg { width: 18vh; }
+  .pt-pad { flex-basis: 150px; gap: 7px; padding: 12px; } #ptPad .cubey { display: none; } .pt-clock { font-size: 52px; } }
+@media (prefers-reduced-motion: reduce) { .pt-btn { transition: none; } }
 .welcome { width: min(520px, 100%); gap: 12px; }
 .welcome h3 { margin: 0; font-family: var(--font-display); font-size: 28px; }
 .welcome .lead { margin: 0; color: var(--muted); }
-.w-feats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.w-feats li { font-size: 14px; line-height: 1.45; padding-left: 12px; border-left: 3px solid var(--accent); }
-.w-feats b { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
 .welcome a.pill-btn { text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; }
-.w-app { margin: 0; font-size: 14px; }
 .welcome > .row-btns { position: sticky; bottom: -1px; z-index: 1; background: var(--surface); padding: 10px 0 4px; flex-wrap: nowrap; gap: 8px; }   /* Start timing is in view without scrolling */
 .welcome > .row-btns .btn { flex: 1 1 auto; padding-inline: 12px; white-space: nowrap; }
 @media (max-width: 400px) { .welcome > .row-btns .btn { font-size: 13px; letter-spacing: 0; } }
@@ -1658,7 +1721,6 @@ body.running .saving { visibility: hidden; }
 .agree-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; cursor: pointer; }
 .agree-check input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
 .agree .btn:disabled { opacity: .45; cursor: not-allowed; }
-.w-app a { color: var(--accent); }
 .tour { position: absolute; z-index: 12; width: min(320px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 30px rgb(0 0 0 / .3); font-size: 14px; line-height: 1.45; }
 .tour p { margin: 0; }
 .tour .row-btns { margin-top: 10px; align-items: center; }
@@ -3214,32 +3276,7 @@ body { font-weight: 700; }
   </div>
 </div>
 <div class="sr-only" id="srSay" role="status" aria-live="polite"></div>
-<div class="p3d-overlay" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="wTitle">
-  <div class="p3d welcome fun">
-    <h3 id="wTitle">Welcome to Sub-<span style="color:var(--accent)">X</span></h3>
-    <p class="lead">A speedcubing timer that teaches you too. Free, works offline, no account needed.</p>
-    <ul class="w-feats">
-      <li><b>Time a solve</b><span id="wHow">Hold space, then let go to start.</span></li>
-      <li><b>Learn</b>The beginner method, then every CFOP and Roux case.</li>
-      <li><b>Every day</b>Daily 5 scrambles, a daily solve and streaks.</li>
-    </ul>
-    <fieldset class="w-level"><legend>How fast are you now?</legend>
-      <div class="w-chips" id="wLevel">
-        <button type="button" class="w-lvl chunky" data-lvl="0" data-n="1" aria-pressed="false"><span class="w-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Can't solve one yet<small>Start with the beginner method</small></span></button>
-        <button type="button" class="w-lvl chunky" data-lvl="60" data-n="2" aria-pressed="false"><span class="w-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Over 1 minute<small>First goal: sub-60</small></span></button>
-        <button type="button" class="w-lvl chunky" data-lvl="30" data-n="3" aria-pressed="false"><span class="w-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>30–60 s<small>First goal: sub-30</small></span></button>
-        <button type="button" class="w-lvl chunky" data-lvl="20" data-n="4" aria-pressed="false"><span class="w-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>20–30 s<small>First goal: sub-20</small></span></button>
-        <button type="button" class="w-lvl chunky" data-lvl="15" data-n="5" aria-pressed="false"><span class="w-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Under 20 s<small>First goal: sub-15</small></span></button>
-      </div>
-      <div class="fun-head w-react"><svg class="cubey bob" width="52" height="52" viewBox="0 0 120 120" aria-hidden="true"><rect class="cb" x="16" y="26" width="88" height="86" rx="22" stroke-width="3"/><rect x="24" y="34" width="22" height="22" rx="6" fill="#FF5A4E"/><rect x="49" y="34" width="22" height="22" rx="6" fill="#FFFFFF"/><rect x="74" y="34" width="22" height="22" rx="6" fill="#3DD68C"/><rect x="24" y="59" width="22" height="22" rx="6" fill="#FFD43B"/><rect x="49" y="59" width="22" height="22" rx="6" fill="#FF9A3C"/><rect x="74" y="59" width="22" height="22" rx="6" fill="#4D8DFF"/><rect x="24" y="84" width="22" height="20" rx="6" fill="#4D8DFF"/><rect x="49" y="84" width="22" height="20" rx="6" fill="#3DD68C"/><rect x="74" y="84" width="22" height="20" rx="6" fill="#FFFFFF"/><circle class="ce" cx="44" cy="70" r="6.5"/><circle class="ce" cx="76" cy="70" r="6.5"/><circle cx="46" cy="68" r="2.2" fill="#fff"/><circle cx="78" cy="68" r="2.2" fill="#fff"/><path class="cm" d="M50 86q10 9 20 0" fill="none" stroke-width="4" stroke-linecap="round"/></svg><p class="fun-say w-goal" id="wGoal" aria-live="polite">Hi, I'm Cubey! Pick one and I'll set your first goal.</p></div>
-    </fieldset>
-    <div class="row-btns">
-      <button type="button" class="btn" id="wGo">Start timing</button>
-      <button type="button" class="btn ghost" id="wTour">Show me around</button>
-    </div>
-    <p class="w-app" id="wAppRow"><a id="wApp" href="https://play.google.com/store/apps/details?id=app.subx.cubetimer&amp;referrer=utm_source%3Dsite%26utm_campaign%3Dwelcome" target="_blank" rel="noopener">Get the Android app</a></p>
-  </div>
-</div>
+<div id="pathSheet" hidden role="dialog" aria-modal="true" aria-labelledby="ptTitle"></div>
 <div class="p3d-overlay" id="agree" hidden role="dialog" aria-modal="true" aria-labelledby="agTitle" aria-describedby="agLead">
   <div class="p3d welcome agree">
     <h3 id="agTitle">Before you start</h3>
@@ -5883,7 +5920,7 @@ body { font-weight: 700; }
   const spaceForFocus = () => { const f = document.activeElement; return !!f && f !== document.body && f.matches('button, summary, a[href], [tabindex]') && f.matches(':focus-visible'); };
   document.addEventListener('keydown', e => {
     if (view !== 'timer' || (typeof RACE !== 'undefined' && RACE.open) || document.body.classList.contains('arranging')) return;
-    if (!$('welcome').hidden || !$('agree').hidden || !$('news').hidden || tourHasFocus()) return;   // first-visit cards, or the tour's buttons: keys work them
+    if (!$('pathSheet').hidden || !$('agree').hidden || !$('news').hidden || tourHasFocus()) return;   // first-visit cards, or the tour's buttons: keys work them
     if (typing(e.target) && state !== 'running') return;
     if (e.repeat) { if (e.code === 'Space') e.preventDefault(); return; }
     if (state === 'running') { e.preventDefault(); runTap(); return; }
@@ -5903,7 +5940,7 @@ body { font-weight: 700; }
   });
   document.addEventListener('keyup', e => {
     if (view !== 'timer' || (typeof RACE !== 'undefined' && RACE.open) || document.body.classList.contains('arranging')) return;
-    if (!$('welcome').hidden || !$('agree').hidden || !$('news').hidden || tourHasFocus()) return;
+    if (!$('pathSheet').hidden || !$('agree').hidden || !$('news').hidden || tourHasFocus()) return;
     if (ignoreRelease) { ignoreRelease = false; return; }
     if (typing(e.target)) return;
     const f = document.activeElement;
@@ -6045,7 +6082,7 @@ body { font-weight: 700; }
     else if (b.dataset.rx) rxAction(b.dataset.rx);
     else if (b.dataset.defmethod) { db.defMethod = b.dataset.defmethod; save(); if (!db.statMethod) { statMethodUI(); renderStats(); } renderLearn(); toast(`Learn now opens on ${METHODS[db.defMethod].name}`); }
     else if (b.dataset.mz) memoAction(b.dataset.mz, b);
-    if (view === 'timer' && !b.closest('#tour, #welcome, #agree, #news, [role="dialog"], dialog')) unfocus(b);   // a dialog's buttons keep the focus
+    if (view === 'timer' && !b.closest('#tour, #pathSheet, #agree, #news, [role="dialog"], dialog')) unfocus(b);   // a dialog's buttons keep the focus
   }));
 
   $('event').addEventListener('change', e => {
@@ -9890,7 +9927,7 @@ body { font-weight: 700; }
     const st = BEGINNER[next];
     return `<div class="bgn-top"><ol class="bgn-path" aria-label="The ${BEGINNER.length} steps, ${n} done">${BEGINNER.map(node).join('')}</ol>
       <div class="bp-next">${CUBEY_SVG(52, next < 0 ? 'ring' : 'bob')}<div class="bp-say">${next < 0 ? '<b>You can solve the cube!</b><span>Time your solves on the timer and watch them get faster.</span>' : `<b>Step ${next + 1} · ${esc(st.t)}</b><span>Goal: ${esc(st.goal)}</span>`}</div>
-        ${next < 0 ? '<a class="th-go bp-go" href="#timer">TIME A SOLVE</a>' : `<button type="button" class="th-go bp-go" data-bpstep="${next}">${n ? 'KEEP GOING' : 'START'}</button>`}</div></div>`;
+        ${next < 0 ? '<a class="th-go bp-go" href="#timer">TIME A SOLVE</a>' : `<button type="button" class="th-go bp-go" data-bpstep="${next}">${n ? 'KEEP GOING' : 'START'}</button>`}${db.path === undefined ? '' : '<button type="button" class="pill-btn" data-ptopen>Walk the path with Cubey</button>'}</div></div>`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-bpstep]'); if (!b) return;
@@ -14407,7 +14444,7 @@ body { font-weight: 700; }
     settingsUI();
     if (save() === 'full') { dbBack(before); toast(`Your times don't fit in this browser's storage, so they're still at the old address: ${OLD_SITE}?stay=1`); return; }
     try { localStorage.setItem('subx-moved-in', String(Date.now())); if (first && typeof j.lay === 'string' && !localStorage.getItem(LAY_KEY)) localStorage.setItem(LAY_KEY, j.lay); } catch (e) {}
-    fillSessions(); renderStats(); if (view === 'learn') renderLearn();
+    fillSessions(); renderStats(); if (view === 'learn') renderLearn(); ptNotNew();
     const again = j.signedIn && !syncState().on ? ' Sign in again here (Account) to keep syncing.' : '';
     if (added || newSessions || first) toast(`Sub-X has moved to ${SITE_HOST}${added ? `: your ${added} solve${added === 1 ? '' : 's'} came along` : ''}.${again}`);
   }
@@ -14718,12 +14755,224 @@ body { font-weight: 700; }
   const achNewDay = () => { if (achDay && achDay !== dayKey(Date.now())) try { achCheck(); } catch (e) { console.error(e); } };
   setInterval(achNewDay, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) achNewDay(); });
 
-  // ---------- first visit: a welcome card, then an optional short tour ----------
-  // how to start a solve, for this device and the inspection setting (short: one line for the welcome card)
-  function startHow(short) {
+  // ---------- The path: a first visit for someone new, instead of the Terms card and the old welcome card ----------
+  // Only for someone new (no solves, no welcome seen, not from a shared link): firstVisit's block below decides. Cubey says
+  // hello; "Teach me from the start" goes up the hill, the beginner method's seven steps one card at a time (the same steps
+  // and ticks as Learn → Beginner: db.bgn), and "I can solve one" goes straight to the timed solve at the top, which is saved
+  // like any other solve. db.path (this device only): 1 while someone is on the path, so Sub-X opens on it until they leave
+  // or finish; 0 after; missing for everyone from before it. ?path=1 shows it to anyone and saves nothing.
+  const PT = { on: false, pv: /[?&]path=1\b/.test(location.search), pvD: {}, scr: 'hello', step: 0, card: 0, mv: 0, mix: 0, all: false, agreed: false, ask: false, ph: 'idle', t0: 0, ms: 0, arm: 0, tick: 0, note: '', agree: null, app: false, end: -1e9 };
+  // One card: h, p; pic: a cube (setup moves from solved; keep: which stickers stay coloured; left: seen from the front-left;
+  // flip: white on top); alg: turns to do on your own cube, one at a time from that setup; minis: small cubes side by side.
+  // Every algorithm and setup is one of BEGINNER's, which are checked in the cube model.
+  const PT_SOLVED = "U U'", PT_KEEP = i => BGN_KEEP[i] || (() => true);
+  const PATH = [
+    { name: 'White plus', goal: 'a white plus', sub: 'Three cards. Nothing to memorize.', win: 'You made a white plus!', done: 'My plus is done', cards: [
+      { h: 'Make a flower', p: 'Keep yellow on top. Bring the four white edges up around it, white facing up.', pic: { setup: 'B2 L2 R2 F2', label: 'White petals around the yellow center' } },
+      { h: 'Match, then drop', p: 'Turn the top until a petal\'s side color matches the center below it. Then turn that side twice. Do all four.', pic: { setup: 'B2 L2 R2', label: 'The front petal has dropped to the bottom' } },
+      { h: 'There\'s your plus', p: 'Flip the cube over to see it. Each edge matches the center beside it. Then turn yellow back on top.', pic: { flip: true, label: 'A white plus, seen with white on top' } }] },
+    { name: 'White corners', goal: 'the white corners', sub: 'Your first move pattern, just 4 turns.', win: 'The white side is done!', done: 'My white side is done', cards: [
+      { h: 'Find a white corner', p: 'Look on top for a corner with white on it. Turn the top until it sits above its gap: its other two colors match the centers on both sides.', pic: { setup: "U R U' R'", label: 'A white corner above its gap, at the front-right' } },
+      { h: 'Four turns, on repeat', p: 'Hold the gap at the front-right. Repeat these 4 turns until the corner drops in with white down. It takes 5 rounds at most.', pic: { setup: "U R U' R'" }, alg: "R U R' U'" },
+      { h: 'Now the other three', p: 'Turn the whole cube to the next gap and do the same. Is a white corner stuck at the bottom in the wrong place? Do the 4 turns once to bring it up.', pic: { setup: PT_SOLVED, label: 'The first layer done' } }] },
+    { name: 'Middle edges', goal: 'the middle edges', sub: 'Two patterns that mirror each other.', win: 'Two layers done!', done: 'My two layers are done', cards: [
+      { h: 'Find an edge with no yellow', p: 'Look in the top layer. Turn the top until the edge\'s front color matches the front center.', pic: { setup: "F' U' F U R U R' U'", label: 'An edge on top that matches the front center' } },
+      { h: 'It goes right', p: 'Does its top color match the center on the right? Do these 8 turns.', pic: { setup: "F' U' F U R U R' U'" }, alg: "U R U' R' U' F' U F" },
+      { h: 'It goes left', p: 'Does its top color match the center on the left? Do these 8 turns.', pic: { setup: "F U F' U' L' U' L U", left: true }, alg: "U' L' U L U F U' F'" },
+      { h: 'All four in', p: 'Is an edge stuck in the middle the wrong way? Hold it at the front-right and do the right pattern once to bring it up. Then put it in.', pic: { setup: PT_SOLVED, label: 'The first two layers done' } }] },
+    { name: 'Yellow plus', goal: 'a yellow plus', sub: 'One pattern, 6 turns.', win: 'A yellow plus!', done: 'My yellow plus is done', cards: [
+      { h: 'What\'s on top?', p: 'Look only at the yellow edges on top, and hold the cube so your shape sits like this. Is it a plus already? This step is done.', minis: [
+        { setup: "F U R U' R' F'", b: 'Line', s: 'left to right' },
+        { setup: "F U R U' R' F' F U R U' R' F'", b: 'L', s: 'back and left' },
+        { setup: "F U R U' R' F' F U R U' R' F' U2 F U R U' R' F'", b: 'Dot', s: 'any way' }] },
+      { h: 'Six turns, then look', p: 'A line needs one round, an L two and a dot three. Look again after each round and hold the new shape the right way.', pic: { setup: "F U R U' R' F'" }, alg: "F R U R' U' F'" }] },
+    { name: 'Yellow face', goal: 'a yellow face', sub: 'One pattern, 7 turns.', win: 'The whole top is yellow!', done: 'My top is all yellow', cards: [
+      { h: 'Count yellow corners', p: 'How many corners have yellow on top? Turn the top until the front-left corner looks like this.', minis: [
+        { setup: "R U2 R' U' R U' R'", left: true, b: 'One', s: 'it\'s yellow on top' },
+        { setup: "R U2 R' U' R U' R' R U2 R' U' R U' R'", left: true, b: 'None', s: 'yellow faces left' },
+        { setup: "R U2 R' U' R U' R' U2 R U2 R' U' R U' R' R U2 R' U' R U' R'", left: true, b: 'Two', s: 'yellow faces you' }] },
+      { h: 'Seven turns, then count', p: 'Do these, then count again and hold it right for the next round. It takes 3 rounds at most.', pic: { setup: "R U2 R' U' R U' R'" }, alg: "R U R' U R U2 R'" }] },
+    { name: 'Yellow corners', goal: 'the yellow corners', sub: 'One pattern, 9 turns.', win: 'All the corners are home!', done: 'My corners are done', cards: [
+      { h: 'Find the headlights', p: 'Look for two corners with the same color on one side, like the green ones here. Turn the top to put them at the back. None? Start from any side.', pic: { setup: "R2 B2 R F R' B2 R F' R U2", label: 'Headlights: two corners with the same color on the front side' } },
+      { h: 'Nine turns', p: 'Keep the headlights at the back. Started without any? You have some now: put them at the back and go again.', pic: { setup: "R2 B2 R F R' B2 R F' R" }, alg: "R' F R' B2 R F' R' B2 R2" },
+      { h: 'Line them up', p: 'Turn the top until every corner matches the centers on its sides.', pic: { setup: "R2 U R U R' U' R' U' R' U R'", label: 'The corners match, the edges on top don\'t yet' } }] },
+    { name: 'Yellow edges', goal: 'the last edges', sub: 'One pattern, and the cube is solved.', win: 'You solved the cube!', done: 'My cube is solved!', cards: [
+      { h: 'Find a finished side', p: 'Is one side all one color? Turn the whole cube so it\'s at the back. None? Start from any side.', pic: { setup: "R2 U R U R' U' R' U' R' U R' y2", label: 'One finished side, shown at the front' } },
+      { h: 'Eleven turns, then look', p: 'Keep the finished side at the back. Not solved yet? Put the finished side at the back and go again. It takes 3 rounds at most.', pic: { setup: "R2 U R U R' U' R' U' R' U R'" }, alg: "R U' R U R U R U' R' U' R2" }] },
+  ];
+  const PT_WORDS = (() => {
+    const W = { U: ['Top layer to the left', 'Top layer to the right', 'Top layer, half turn'], D: ['Bottom layer to the right', 'Bottom layer to the left', 'Bottom layer, half turn'], R: ['Right side up', 'Right side down', 'Right side, half turn'],
+      L: ['Left side down', 'Left side up', 'Left side, half turn'], F: ['Front, clockwise', 'Front, counterclockwise', 'Front, half turn'], B: ['Back layer, its top goes left', 'Back layer, its top goes right', 'Back layer, half turn'] };
+    return t => (W[t[0]] || [])[t.endsWith("'") ? 1 : t.endsWith('2') ? 2 : 0] || '';
+  })();
+  // a cube seen from a corner, flat and rounded like the design's: the top, the front and the right side (or the left)
+  function ptCube(c, i, cls, label) {
+    const st = markGrey(Cube.apply(Cube.solved(3), 3, c.setup || PT_SOLVED), c.flip ? cols => cols.length === 1 || (cols.length === 2 && cols.includes('U')) : i === null ? () => true : PT_KEEP(i));
+    const pal = c.flip || i === null ? PAL_WCA : PAL_LL, L = c.left ? -1 : 1, X = .866, g = .76, f = n => n.toFixed(2);
+    const at = (x, y, z) => `${f((x * L - z) * X * L)},${f((x * L + z) / 2 - y)}`;   // the near edge runs down the middle
+    let h = '';
+    for (const k of st) {
+      const [x, y, z] = k.p, n = k.n, col = k.grey ? '#9AA2AF' : pal[k.col];
+      const p = n[1] === 1 ? [[-g, 3, -g], [g, 3, -g], [g, 3, g], [-g, 3, g]].map(v => [x + v[0], 3, z + v[2]])
+        : n[2] === 1 ? [[-g, -g], [g, -g], [g, g], [-g, g]].map(v => [x + v[0], y + v[1], 3])
+        : n[0] === L ? [[-g, -g], [g, -g], [g, g], [-g, g]].map(v => [3 * L, y + v[0], z + v[1]]) : null;
+      if (p) h += `<polygon points="${p.map(v => at(...v)).join(' ')}" fill="${col}" stroke="${col}" stroke-width=".22" stroke-linejoin="round"/>`;
+    }
+    return `<svg class="${cls || ''}" viewBox="-6.3 -6.3 12.6 12.6" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><polygon points="0,-6 5.2,-3 5.2,3 0,6 -5.2,3 -5.2,-3" fill="#16181C" stroke="#16181C" stroke-width=".5" stroke-linejoin="round"/>${h}</svg>`;
+  }
+  const PT_HILLS = { hello: [[320, 190, 270, 240], [400, 320, 380, 340], [550, 460, 530, 490]], path: [[240, 110, 190, 160], [320, 240, 300, 260], [470, 380, 450, 410]], win: [[400, 270, 350, 320], [480, 400, 460, 420], [630, 540, 610, 570]] };
+  const ptBg = k => `<svg class="pt-bg" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true"><circle cx="318" cy="96" r="42" fill="#FFE27A"/><path d="M20 118q18-30 46-14q16-26 44-6q26-4 28 20z" fill="#fff"/><path d="M236 210q14-22 36-10q14-18 34-4q20-2 22 14z" fill="#fff"/>${PT_HILLS[k].map(([a, b, c, d], i) => `<path d="M0 ${a}Q${[120, 110, 140][i]} ${b} ${[250, 220, 270][i]} ${c}T390 ${d}V844H0z" fill="${['#8FD6A2', '#5CBF7B', '#2E9C62'][i]}"/>`).join('')}</svg>`;
+  const PT_ROAD = 'M30 650C50 625 62 612 84 604S160 562 206 540S330 520 312 472S240 425 196 412S70 390 88 342S150 285 196 274S300 260 306 212S250 150 206 132';
+  // each step on the hill: the middle of its button, and where its name goes (from the left, or from the right)
+  const PT_AT = [[84, 604, 134], [206, 540, 244], [312, 472, 0, 116], [196, 412, 234], [88, 342, 126], [196, 274, 234], [306, 212, 0, 122]];
+  const PT_BACK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  const ptD = () => PT.pv ? PT.pvD : (db.bgn || {});
+  const ptNext = () => PATH.findIndex((_, i) => !ptD()[i]);
+  const ptLogo = `<span class="pt-logo">${CUBEY_SVG(34)}Sub-X</span>`;
+  const ptMoves = () => Cube.tokens(PT.pv && !ptPlain() ? PT.pvS || (PT.pvS = genScramble('333')) : scramble);
+  const ptPlain = () => { const m = Cube.tokens(scramble); return EV() === '333' && !drill && m.length > 0 && m.every(t => /^[URFDLB](2|')?$/.test(t)); };
+  function ptDraw(focus) {
+    const el = $('pathSheet'), D = ptD(), n = PATH.filter((_, i) => D[i]).length, next = ptNext(), s = PT.scr;
+    let h = '';
+    if (s === 'hello') h = `<div class="pt">${ptBg('hello')}<div class="pt-top">${ptLogo}</div>
+      <div class="pt-hill"><div class="pt-say"><h1 tabindex="-1" id="ptTitle">Hi, I'm Cubey!</h1><p>I'll take you from a mixed-up cube to a solved one. Then we'll time it.</p><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><path d="M0 0h30L8 20z" fill="#fff"/></svg></div>${CUBEY_SVG(190, 'bob')}</div>
+      <section class="pt-sheet"><label class="pt-agree${PT.ask ? ' ask' : ''}"><input type="checkbox" id="ptAgree"${PT.agreed ? ' checked' : ''}${PT.ask ? ' aria-describedby="ptAsk"' : ''}><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Under 18? Read them with a parent or guardian.${PT.ask ? ' <b id="ptAsk" role="alert">Tick this first.</b>' : ''}</span></label>
+        <button type="button" class="pt-btn" data-pt="teach">Teach me from the start</button><button type="button" class="pt-btn soft" data-pt="time">I can solve one. Time me</button>
+        <div class="pt-links"><button type="button" data-pt="old">I already use Sub-X</button>${PT.app ? '<a href="https://play.google.com/store/apps/details?id=app.subx.cubetimer&amp;referrer=utm_source%3Dsite%26utm_campaign%3Dwelcome" target="_blank" rel="noopener">Get the Android app</a>' : ''}</div></section></div>`;
+    else if (s === 'path') {
+      const node = (st, i) => { const [x, y, l, r] = PT_AT[i], now = i === next, z = now ? 42 : 31;
+        return `<button type="button" class="pt-node${now ? ' now' : D[i] ? ' done' : ''}" style="left:${x - z}px;top:${y - z}px;width:${z * 2}px;height:${z * 2}px" data-pt="step:${i}" aria-label="Step ${i + 1}: ${esc(st.name)}${D[i] ? ', done' : now ? ', next' : ''}">${ptCube(st.cards[st.cards.length - 1].alg ? { setup: PT_SOLVED } : st.cards[st.cards.length - 1].pic, i).replace('<svg ', `<svg width="${now ? 62 : 44}" height="${now ? 62 : 44}" `)}${D[i] ? '<i aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></i>' : ''}</button><span class="pt-lab" aria-hidden="true" style="top:${y - 14}px;${l ? `left:${l}px` : `right:${r}px`}">${i + 1}. ${esc(st.name)}</span>`; };
+      const st = PATH[next];
+      h = `<div class="pt">${ptBg('path')}<div class="pt-top">${ptLogo}<button type="button" class="pt-quiet" data-pt="leave">Open the app</button></div>
+        <div class="pt-mapbox"><div class="pt-map"><svg width="390" height="670" viewBox="0 0 390 670" aria-hidden="true"><path d="${PT_ROAD}" fill="none" stroke="#F7E9C6" stroke-width="26" stroke-linecap="round"/><path d="${PT_ROAD}" fill="none" stroke="#C9A95F" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/><path d="M206 134V74" stroke="#17324A" stroke-width="5" stroke-linecap="round"/><path d="M206 74h46l-12 15 12 15h-46z" fill="#D03823"/></svg>
+          <button type="button" class="pt-flag" data-pt="time">Your first timed solve</button>${PATH.map(node).join('')}</div></div>
+        <section class="pt-sheet"><div class="pt-row">${CUBEY_SVG(60)}<div><h1 tabindex="-1" id="ptTitle">${st ? `Step ${next + 1}: ${esc(st.goal)}` : 'You made it to the top!'}</h1><p>${st ? esc(st.sub) : 'Mix your cube, then see how long a solve takes.'}</p></div></div>
+          <button type="button" class="pt-btn" data-pt="${st ? `step:${next}` : 'time'}">${st ? `Start step ${next + 1}` : 'Time a solve'}</button></section></div>`;
+    } else if (s === 'lesson') {
+      const st = PATH[PT.step], c = st.cards[PT.card], N = st.cards.length, last = PT.card === N - 1, T = c.alg ? Cube.tokens(c.alg) : [], i = PT.step;
+      const cube = c.alg ? ptCube({ ...c.pic, setup: [c.pic.setup, ...T.slice(0, PT.mv)].join(' ') }, i, 'pt-big alg', PT.mv ? `The cube after ${PT.mv} turn${PT.mv === 1 ? '' : 's'}` : 'The cube before you start') : c.pic ? ptCube(c.pic, i, 'pt-big', c.pic.label) : `<div class="pt-minis">${c.minis.map(m => `<div>${ptCube(m, i)}<b>${esc(m.b)}</b><span>${esc(m.s)}</span></div>`).join('')}</div>`;
+      h = `<div class="pt plain"><div class="pt-top"><button type="button" class="pt-back" data-pt="back" aria-label="Back">${PT_BACK}</button><div class="pt-dots" aria-hidden="true">${st.cards.map((_, j) => `<i${j <= PT.card ? ' class="on"' : ''}></i>`).join('')}</div><span>${PT.card + 1} of ${N}</span></div>
+        <div class="pt-card">${cube}<h1 tabindex="-1" id="ptTitle">${esc(c.h)}</h1><p>${esc(c.p)}</p>${c.alg ? `<div class="pt-turns" role="img" aria-label="${esc(c.alg)}">${T.map((t, j) => `<span class="${j < PT.mv ? 'past' : j === PT.mv ? 'at' : ''}">${esc(t)}</span>`).join('')}</div>
+          <p class="pt-turn" aria-live="polite">${PT.mv < T.length ? `${esc(T[PT.mv])}: ${esc(PT_WORDS(T[PT.mv]))}` : 'That\'s one round'}</p><div class="pt-two"><button type="button" class="pt-btn small soft" data-pt="mv:-1"${PT.mv ? '' : ' disabled'}>Back</button><button type="button" class="pt-btn small dark" data-pt="mv:1">${PT.mv < T.length ? 'Show the turn' : 'Watch again'}</button></div>` : ''}</div>
+        <div class="pt-foot">${c.alg ? '' : `<div class="pt-tip">${CUBEY_SVG(48)}<p>${i < 5 ? 'Gray pieces don\'t matter yet. Only look at the colored ones.' : 'Take your time. Nobody\'s timing you yet.'}</p></div>`}<button type="button" class="pt-btn" data-pt="card">${last ? esc(st.done) : 'Done, next'}</button></div></div>`;
+    } else if (s === 'win') {
+      const st = PATH[PT.step], nx = PATH[next];
+      h = `<div class="pt">${ptBg('win')}<div class="pt-top">${ptLogo}</div>
+        <div class="pt-hill"><div class="pt-say"><h1 tabindex="-1" id="ptTitle">${esc(st.win)}</h1><p>${nx ? `That's ${n} step${n === 1 ? '' : 's'} done and ${PATH.length - n} to go.` : 'All seven steps, by yourself. Now let\'s see how fast you are.'}</p><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><path d="M0 0h30L8 20z" fill="#fff"/></svg></div>${CUBEY_SVG(190, 'ring')}</div>
+        <section class="pt-sheet"><div class="pt-row">${nx ? `${ptCube(nx.cards[nx.cards.length - 1].alg ? { setup: PT_SOLVED } : nx.cards[nx.cards.length - 1].pic, next).replace('<svg ', '<svg width="80" height="80" ')}<div><h2>Next: ${esc(nx.goal)}</h2><p>${esc(nx.sub)}</p></div>` : `${CUBEY_SVG(60)}<div><h2>Next: your first time</h2><p>Mix it, solve it, stop the clock.</p></div>`}</div>
+          <button type="button" class="pt-btn" data-pt="${nx ? 'path' : 'time'}">${nx ? 'Back to the path' : 'Time a solve'}</button></section></div>`;
+    } else if (PT.ph === 'run') h = `<div class="pt"><div class="pt-run" id="ptRun">${CUBEY_SVG(88)}<span class="pt-clock" id="ptClock">0.00</span><strong>Tap anywhere when it's solved</strong><span>Go go go</span></div></div>`;
+    else {
+      const M = ptMoves(), m = Math.min(PT.mix, M.length - 1), over = PT.ph === 'over';
+      h = `<div class="pt"><div class="pt-top">${over ? '' : `<button type="button" class="pt-back" data-pt="back" aria-label="Back">${PT_BACK}</button>`}<h1 tabindex="-1" id="ptTitle">${over ? 'That\'s your time' : 'Mix it, then time it'}</h1>${over ? '' : '<button type="button" class="pt-quiet" data-pt="leave">Open the app</button>'}</div>
+        <div class="pt-time">${over ? `<section class="pt-box"><p>${PT.note}</p><button type="button" class="pt-btn" data-pt="leave">Open the app</button><button type="button" class="pt-btn small soft" data-pt="again">Time another one</button></section>` : `<section class="pt-box"><p><strong>1. Mix it.</strong> White on top, green facing you.</p>
+          ${PT.all ? `<p class="pt-all">${esc(M.join(' '))}</p>` : `<div class="pt-row">${ptCube({ setup: M.slice(0, m + 1).join(' ') }, null, '', 'The cube after this move').replace('<svg ', '<svg width="124" height="124" ')}<div aria-live="polite"><span class="pt-mv">${esc(M[m] || '')}</span><p><strong>${esc(PT_WORDS(M[m] || ''))}</strong></p><p>Move ${m + 1} of ${M.length}</p></div></div>
+          <div class="pt-two"><button type="button" class="pt-btn small soft" data-pt="mix:-1"${m ? '' : ' disabled'}>Back</button><button type="button" class="pt-btn small dark" data-pt="mix:1"${m === M.length - 1 ? ' disabled' : ''}>${m === M.length - 1 ? 'All mixed' : 'Next move'}</button></div>`}
+          <div class="pt-links"><button type="button" data-pt="all">${PT.all ? 'One move at a time' : `Show all ${M.length} moves`}</button></div></section>`}
+          ${over ? `<div class="pt-pad">${CUBEY_SVG(88, 'ring')}<span class="pt-clock">${esc(fmt(PT.ms))}</span><strong>Solved!</strong></div>` : `<button type="button" class="pt-pad" id="ptPad" data-ph="${PT.ph}">${CUBEY_SVG(80)}<span class="pt-clock">0.00</span><strong id="ptHint">Press and hold here</strong><small id="ptSub">Then let go to start the timer</small></button>`}</div></div>`;
+    }
+    const was = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.pt : null;
+    el.innerHTML = h;
+    if (s === 'path') ptFit();
+    if (focus) { const t = $('ptTitle'); if (t) t.focus({ preventScroll: true }); }
+    else if (was) { const b = [...el.querySelectorAll('[data-pt]')].find(x => x.dataset.pt === was && !x.disabled); if (b) b.focus({ preventScroll: true }); }
+  }
+  // the hill fits the width; on a short screen it keeps a readable size and scrolls, starting at the next step
+  function ptFit() {
+    const box = document.querySelector('.pt-mapbox'), map = box && box.firstElementChild; if (!map) return;
+    box.classList.remove('short');
+    map.style.zoom = Math.min(box.clientWidth / 390, Math.max(box.clientHeight / 670, .8));
+    box.classList.toggle('short', box.scrollHeight > box.clientHeight + 1);
+    const now = map.querySelector('.now'); if (now) { const a = now.getBoundingClientRect(), b = box.getBoundingClientRect(); box.scrollTop += a.top + a.height / 2 - (b.top + b.height * .6); }
+  }
+  addEventListener('resize', () => { if (PT.on && PT.scr === 'path') ptFit(); });
+  function ptGo(s, more) { Object.assign(PT, { scr: s, ph: 'idle' }, more); ptDraw(true); }
+  function ptOpen(s) { PT.on = true; PT.scr = s; $('pathSheet').hidden = false; ptDraw(); dlgOpen($('pathSheet'), $('ptTitle')); }
+  function ptClose() { clearTimeout(PT.arm); clearInterval(PT.tick); PT.on = false; $('pathSheet').hidden = true; $('pathSheet').innerHTML = ''; dlgClose($('pathSheet')); }
+  // times arrived from somewhere else (the old address, a sync) while Cubey was saying hello: not someone new after all
+  function ptNotNew() { if (PT.on && !PT.pv && PT.scr === 'hello' && (db.welcomed || Object.values(db.solves).some(l => l.length))) { ptClose(); PT.agree(); } }
+  function ptSolved(ms) {
+    clearInterval(PT.tick); PT.ms = ms;
+    if (!PT.pv) {
+      if (!db.level) { db.level = db.goal = ms >= 6e4 ? 60 : ms >= 3e4 ? 30 : ms >= 2e4 ? 20 : 15; $('goal').value = db.goal; }   // the first goal, from a real solve
+      lastPen = null; stop(ms); ignoreRelease = false;   // saved like any solve, with the scramble shown here
+    }
+    PT.note = PT.pv ? 'This is a preview, so nothing was saved.' : `Saved with your times. Your first goal: <strong>under ${db.goal === 60 ? 'a minute' : db.goal + ' seconds'}</strong>.`;
+    PT.ph = 'over'; PT.end = performance.now(); ptDraw(true);
+  }
+  function ptPress() {
+    if (PT.scr !== 'time') return;
+    if (PT.ph === 'run') { const ms = Math.round(performance.now() - PT.t0); if (ms > 300) ptSolved(ms); return; }   // not the same touch that started it
+    if (PT.ph !== 'idle') return;
+    const pad = $('ptPad'), to = (ph, a, b) => { PT.ph = ph; pad.dataset.ph = ph; $('ptHint').textContent = a; $('ptSub').textContent = b; };
+    keepAwake(); to('hold', 'Keep holding', 'The timer starts when you let go');
+    PT.arm = setTimeout(() => to('ready', 'Now let go!', 'The timer starts when you let go'), 400);
+  }
+  function ptRelease(off) {
+    clearTimeout(PT.arm);
+    if (PT.ph === 'ready' && !off) {
+      PT.t0 = performance.now(); PT.ph = 'run'; ptDraw();
+      let n = 0; PT.tick = setInterval(() => { const c = $('ptClock'); if (c) c.textContent = fmt(performance.now() - PT.t0); if (++n % 1000 === 0) keepAwake(); }, 60);   // a first solve can take many minutes
+    } else if (PT.ph === 'hold' || PT.ph === 'ready') { PT.ph = 'idle'; ptDraw(); }
+  }
+  function ptAct(a) {
+    const [k, v] = a.split(':'); keepAwake();
+    if (PT.scr === 'hello') {
+      if (!PT.agreed) { PT.ask = true; ptDraw(); $('ptAgree').focus(); return; }
+      if (!PT.pv) {
+        PT.agree(true); db.welcomed = Date.now();
+        if (k === 'teach') { db.path = 1; db.level = 'new'; db.goal = 60; $('goal').value = 60; db.defMethod = 'beginner'; }
+        save();
+      }
+      if (k === 'old') { ptClose(); if (!PT.pv) { location.hash = 'account'; toast('Sign in with Google, or restore a backup, to get your times back.'); } return; }
+    }
+    if (k === 'teach' || k === 'path') ptGo('path');
+    else if (k === 'time' || k === 'again') { if (!PT.pv && !ptPlain()) { drill = null; if (db.scrMode !== 'gen') { db.scrMode = 'gen'; $('scrMode').value = 'gen'; } if (EV() !== '333') switchSession('333'); else newScramble(); } ptGo('time', { mix: 0, all: false }); }
+    else if (k === 'step') ptGo('lesson', { step: +v, card: 0, mv: 0 });
+    else if (k === 'card') {
+      const st = PATH[PT.step];
+      if (PT.card < st.cards.length - 1) { ptGo('lesson', { card: PT.card + 1, mv: 0 }); return; }
+      if (PT.pv) PT.pvD[PT.step] = true; else { (db.bgn = db.bgn || {})[PT.step] = true; (db.bgnE = db.bgnE || {})[PT.step] = Date.now(); save(); }
+      ptGo('win');
+    }
+    else if (k === 'mv') { const n = Cube.tokens(PATH[PT.step].cards[PT.card].alg).length; PT.mv = +v > 0 && PT.mv >= n ? 0 : Math.max(0, PT.mv + +v); ptDraw(); }
+    else if (k === 'mix') { PT.mix = Math.max(0, Math.min(ptMoves().length - 1, PT.mix + +v)); ptDraw(); }
+    else if (k === 'all') { PT.all = !PT.all; ptDraw(); }
+    else if (k === 'back') ptBack();
+    else if (k === 'leave') {
+      const timed = PT.scr === 'time'; ptClose(); if (PT.pv) return;
+      if (db.path) { db.path = 0; save(); }
+      if (timed) { location.hash = 'timer'; try { renderStats(); } catch (e) { console.error(e); } }
+      else { goLearn('bgn', 'beginner'); toast('Your steps are in Learn. The path is there too.'); }
+    }
+  }
+  function ptBack() {
+    if (PT.scr === 'lesson') { if (PT.card) ptGo('lesson', { card: PT.card - 1, mv: 0 }); else ptGo('path'); }
+    else if (PT.scr === 'time' && PT.ph === 'idle') { if (PT.pv || db.path) ptGo('path'); else ptAct('leave'); }
+    else if (PT.scr === 'win') ptGo('path');
+  }
+  $('pathSheet').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (b && PT.ph !== 'run' && !(performance.now() - PT.end < 500)) ptAct(b.dataset.pt); });
+  $('pathSheet').addEventListener('change', e => { if (e.target.id === 'ptAgree') { PT.agreed = e.target.checked; if (PT.agreed && PT.ask) { PT.ask = false; ptDraw(); $('ptAgree').focus(); } } });
+  $('pathSheet').addEventListener('pointerdown', e => {
+    if (PT.ph === 'run') { e.preventDefault(); ptPress(); return; }
+    const p = e.target.closest('#ptPad'); if (!p) return;
+    e.preventDefault(); try { p.setPointerCapture(e.pointerId); } catch (x) {} ptPress();
+  });
+  $('pathSheet').addEventListener('pointerup', () => ptRelease());
+  $('pathSheet').addEventListener('pointercancel', () => ptRelease(true));
+  $('pathSheet').addEventListener('contextmenu', e => { if (e.target.closest('#ptPad, #ptRun')) e.preventDefault(); });
+  document.addEventListener('keydown', e => {
+    if (!PT.on || !DLG.length || DLG[DLG.length - 1].el !== $('pathSheet')) return;
+    if (PT.ph === 'run') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) ptPress(); return; }
+    if (e.key === 'Escape' && PT.scr !== 'hello') { e.preventDefault(); ptBack(); return; }
+    if (e.code === 'Space' && PT.scr === 'time' && PT.ph !== 'over') { const f = document.activeElement; if (f && f.matches('button:not(#ptPad)') && f.matches(':focus-visible')) return; e.preventDefault(); if (!e.repeat) ptPress(); }
+  }, true);
+  document.addEventListener('keyup', e => { if (PT.on && e.code === 'Space' && PT.scr === 'time' && (PT.ph === 'hold' || PT.ph === 'ready')) { e.preventDefault(); ptRelease(); } }, true);
+  document.addEventListener('click', e => { if (e.target.closest('[data-ptopen]')) { db.path = 1; save(); ptOpen('path'); } });
+
+  // ---------- an optional short tour (Settings) ----------
+  function startHow() {
     const touch = matchMedia('(pointer: coarse)').matches, insp = useInspection();
-    if (short) return insp ? (touch ? 'Tap the timer for inspection, then touch and hold it and let go to start.' : 'Press space for inspection, then hold space and let go to start.')
-      : touch ? 'Touch and hold the timer, then let go to start.' : 'Hold space, then let go to start.';
     return (insp ? (touch ? 'This is the timer. Tap it to start the 15-second inspection, then touch and hold until it turns green, and let go to start.' : 'This is the timer. Press space to start the 15-second inspection, then hold space until it turns green, and let go to start.')
       : touch ? 'This is the timer. Touch and hold until it turns green, then let go to start.' : 'This is the timer. Hold space until it turns green, then let go to start.') + (touch ? ' A tap stops it.' : ' Any key stops it.') + ' Starting a solve ends the tour.';
   }
@@ -14763,35 +15012,18 @@ body { font-weight: 700; }
   $('tourNext').addEventListener('click', () => { if (++tourI >= TOUR.filter(tourEl).length) tourEnd(); else tourShow(); });
   $('tourSkip').addEventListener('click', tourEnd);
   addEventListener('resize', () => { if (tourI >= 0) tourShow(); });
-  function welcomeClose(tour) { db.welcomed = Date.now(); save(); $('welcome').hidden = true; dlgClose($('welcome')); try { renderStats(); } catch (e) { console.error(e); } if (tour) { tourI = 0; tourShow(); } }
-  const welcomeOpen = () => { $('wHow').textContent = startHow(true); $('welcome').hidden = false; dlgOpen($('welcome'), $('wGo')); };
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    if (P3.open || (typeof RACE !== 'undefined' && RACE.open) || DLG.some(d => d.el !== $('welcome'))) return;   // something else is on top: its own Esc
-    if (!$('welcome').hidden) { e.preventDefault(); welcomeClose(false); }
-    else if (!$('tour').hidden) { e.preventDefault(); tourEnd(); }
-  });
-  $('wTour').addEventListener('click', () => welcomeClose(true));
-  $('wGo').addEventListener('click', () => welcomeClose(false));
-  // "How fast are you now?": a time sets your first goal (Settings → Goal sub); "Can't solve one yet" opens the beginner method in Learn
-  const LVL_TEXT = { 60: 'Solid start! Your first goal: sub-60, a solve in under a minute.', 30: 'Nice! Your first goal: sub-30.', 20: 'Fast hands! Your first goal: sub-20.', 15: 'Whoa, a speedcuber! Your first goal: sub-15.' };
-  $('wLevel').addEventListener('click', e => {
-    const b = e.target.closest('[data-lvl]'); if (!b) return;
-    const lvl = +b.dataset.lvl;
-    if (!lvl) { welcomeClose(false); db.level = 'new'; db.goal = 60; $('goal').value = 60; db.defMethod = 'beginner'; save(); goLearn('bgn', 'beginner'); return; }   // new to cubing: Learn opens on the beginner method
-    $('wLevel').querySelectorAll('[data-lvl]').forEach(x => x.setAttribute('aria-pressed', x === b));
-    db.goal = lvl; db.level = lvl; $('goal').value = lvl; save();
-    $('wGoal').textContent = LVL_TEXT[lvl] + ' The line under the timer shows how close you are.';
-    $('wGo').focus();
+    if (e.key !== 'Escape' || P3.open || (typeof RACE !== 'undefined' && RACE.open) || DLG.length) return;   // something else is on top: its own Esc
+    if (!$('tour').hidden) { e.preventDefault(); tourEnd(); }
   });
   $('tourAgain').addEventListener('click', () => { setDrawer(false); tourI = 0; tourShow(); });
   {
     const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-    $('wAppRow').hidden = native || !!window.claude || !/Android/.test(navigator.userAgent);   // the app is for Android phones
+    PT.app = !native && !window.claude && /Android/.test(navigator.userAgent);   // the app is for Android phones
     const anySolves = Object.values(db.solves).some(l => l.length);
     // "What's new": shown once after each update, closable (×, Got it, Esc or a tap outside). For an update people
-    // should hear about, change NEWS.v to its date and write NEWS.items in plain words. New people see the welcome
-    // card instead. LATEST_APP: the newest Android app version; older apps also get a link to update.
+    // should hear about, change NEWS.v to its date and write NEWS.items in plain words. New people see the
+    // path instead. LATEST_APP: the newest Android app version; older apps also get a link to update.
     const NEWS = { v: '2026-12-06', items: [
       'Sub-X has a new home: subxcubing.com. Your times came along with you.',
       'Sub-X Pro now says clearly that it’s billed every month (or once a year) until you cancel, and that the first 7 days are free.',
@@ -14815,7 +15047,7 @@ body { font-weight: 700; }
     $('news').addEventListener('click', e => { if (e.target === $('news')) newsClose(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('news').hidden && DLG.length && DLG[DLG.length - 1].el === $('news')) { e.preventDefault(); newsClose(); } });
     const firstVisit = () => {
-      if (!db.welcomed && !anySolves && !friendScr) { db.seenNews = NEWS.v; save(); welcomeOpen(); }   // new here: nothing is "new" yet
+      if (db.path && !PT.pv) ptOpen('path');   // on the path, and back for more
       else {
         if (!db.welcomed) { db.welcomed = Date.now(); save(); }
         if (db.seenNews !== NEWS.v && !movingAway) newsOpen();
@@ -14825,8 +15057,7 @@ body { font-weight: 700; }
     // changes (set it to the policies' new date when they change in a way people should see). It can't be closed
     // any other way. The answer is kept in db.agreed: { v: the version agreed to, at: when }.
     const POLICY_V = '2026-12-06';
-    if (db.agreed && db.agreed.v === POLICY_V) firstVisit();
-    else if (!movingAway) {
+    const start = () => { if (db.agreed && db.agreed.v === POLICY_V) firstVisit(); else if (!movingAway) {
       $('agree').hidden = false; dlgOpen($('agree'), $('agBox'));
       $('agBox').addEventListener('change', () => { $('agGo').disabled = !$('agBox').checked; });
       $('agGo').addEventListener('click', () => {
@@ -14835,7 +15066,11 @@ body { font-weight: 700; }
         $('agree').hidden = true; dlgClose($('agree'));
         firstVisit();
       });
-    }
+    } };
+    // someone new: Cubey's hello has the agreement in it, and nothing is "new" to them yet. Everyone else as before.
+    PT.agree = yes => { if (!yes) start(); else { db.agreed = { v: POLICY_V, at: Date.now() }; db.seenNews = NEWS.v; } };
+    if (PT.pv || (!db.welcomed && !anySolves && !friendScr && !movingAway)) { PT.agreed = !!db.agreed && db.agreed.v === POLICY_V; ptOpen('hello'); }
+    else start();
   }
 
   // ---------- daily reminder ----------
