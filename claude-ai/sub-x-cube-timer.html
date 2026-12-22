@@ -304,6 +304,9 @@ body.simple .kpis.in-sess .delta { display: block; font-size: 11px; }
 .sub-body #cmbNote { margin: 0; }
 .fs-rule { height: 1px; margin: 6px 12px; background: var(--line); }
 .fs-opt.fs-act { color: var(--accent); font-weight: 700; }
+.sd-row { display: flex; gap: 8px; }
+.sd-row .btn { flex: 1; min-height: 48px; }
+.btn.sd-go { background: var(--hold); color: #fff; box-shadow: none; }
 /* the Settings sheet (the gear at the top): a card on wide screens, a sheet from the bottom on phones */
 .set-btn { order: 5; margin-left: auto; }
 .set-btn ~ .acct-btn, .skin-pick ~ .set-btn { margin-left: 4px; }
@@ -2014,6 +2017,15 @@ body { font-weight: 700; }
     </form>
   </div>
 </div>
+<div class="set-overlay" id="sdSheet" hidden role="alertdialog" aria-modal="true" aria-labelledby="sdTitle" aria-describedby="sdText">
+  <div class="set-sheet">
+    <div class="set-head"><h2 id="sdTitle">Delete session?</h2><button type="button" class="set-x" id="sdClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="set-body sub-body">
+      <p class="cmb-lead" id="sdText"></p>
+      <div class="sd-row"><button type="button" class="btn ghost" id="sdNo">Keep it</button><button type="button" class="btn sd-go" id="sdGo">Delete</button></div>
+    </div>
+  </div>
+</div>
 <div class="set-overlay" id="cmbSheet" hidden role="dialog" aria-modal="true" aria-labelledby="cmbTitle">
   <div class="set-sheet">
     <div class="set-head"><h2 id="cmbTitle">Combine sessions</h2><button type="button" class="set-x" id="cmbClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
@@ -2508,7 +2520,7 @@ body { font-weight: 700; }
       d.innerHTML = '<span></span>' + FS_TICK; d.firstChild.textContent = o.textContent;
       m.append(d);
     });
-    if (sel.id === 'session') {   // the last lines of the session menu (see fsPick): Combine and hold-to-delete once there are two
+    if (sel.id === 'session') {   // the last lines of the session menu (see fsPick): Combine once there are two
       const n = sel.options.length, act = (i, text) => {
         const d = document.createElement('div'); d.className = 'fs-opt fs-act'; d.setAttribute('role', 'option'); d.setAttribute('aria-selected', 'false');
         d.id = 'fsOpt' + i; d.dataset.i = i; d.textContent = text; m.append(d);
@@ -2517,10 +2529,8 @@ body { font-weight: 700; }
       if (n > 1) act(n, 'Combine sessions…');
       act(n + 1, 'New session…');
       if (db.sessions[db.event]) act(n + 2, 'Rename this session…');   // Main keeps its name
-      if (n > 1) {
-        const tip = document.createElement('p'); tip.className = 'fs-tip'; tip.textContent = 'Hold a session to delete it.'; m.append(tip);
-        fsHold(m, sel);
-      }
+      const tip = document.createElement('p'); tip.className = 'fs-tip'; tip.textContent = 'Hold a session to delete it.'; m.append(tip);
+      fsHold(m);
     }
     (b.closest('[role="dialog"]') || document.body).append(m);
     Object.assign(FS, { menu: m, sel, btn: b, kb, i: sel.selectedIndex });
@@ -2537,20 +2547,20 @@ body { font-weight: 700; }
     m.addEventListener('click', e => { const o = e.target.closest('.fs-opt'); if (o && o.getAttribute('aria-disabled') !== 'true') fsPick(+o.dataset.i); });
     m.addEventListener('keydown', fsKey);
   }
-  // the session menu: hold a line for 0.8 s to delete that session (with Undo). Moving, scrolling or letting go stops it.
-  function fsHold(m, sel) {
+  // the session menu: hold a line for 0.8 s to delete that session (it asks first). Moving, scrolling or letting go stops it.
+  function fsHold(m) {
+    const sel = $('session');
     let h = null, swallow = false;
     const stop = () => { if (!h) return; clearTimeout(h.t); h.o.classList.remove('holding'); h = null; };
-    m.querySelectorAll('.fs-opt:not(.fs-act)').forEach(o => { if (sel.options[+o.dataset.i].value !== EV()) o.classList.add('fs-hold'); });
+    m.querySelectorAll('.fs-opt:not(.fs-act)').forEach(o => o.classList.add('fs-hold'));
     m.addEventListener('pointerdown', e => {
       stop(); swallow = false;
       const o = e.target.closest('.fs-opt:not(.fs-act)'); if (!o || e.button || !e.isPrimary) return;
       const key = sel.options[+o.dataset.i].value;
       h = { o, x: e.clientX, y: e.clientY, t: setTimeout(() => {
         stop(); swallow = true; if (FS.menu !== m) return;
-        if (!db.sessions[key]) { toast("Main can't be deleted."); return; }
         try { navigator.vibrate && navigator.vibrate(30); } catch (err) {}
-        fsClose(); sessRemove(key);
+        fsClose(); sessAsk(key);
       }, 800) };
       o.classList.add('holding');
     });
@@ -2578,7 +2588,7 @@ body { font-weight: 700; }
     else if (e.key === 'Tab') { e.preventDefault(); fsClose(true); }
     else if (e.key === 'Delete' && FS.sel.id === 'session' && FS.sel.options[FS.i]) {
       e.preventDefault(); const key = FS.sel.options[FS.i].value;
-      if (db.sessions[key]) { fsClose(true); sessRemove(key); } else toast("Main can't be deleted.");
+      fsClose(true); sessAsk(key);
     }
     else if (e.key.length === 1) {   // type a letter to jump to the next option starting with it
       const k = e.key.toLowerCase(), sel = FS.sel, n = sel.options.length;
@@ -5211,8 +5221,14 @@ body { font-weight: 700; }
   }
 
   // ---------- sessions ----------
+  // an event's sessions, Main first. Main (its key is the event's own) is where solves go when there's nothing else, so once
+  // you've deleted it (db.mainGone) it's only left out of the list, for as long as it's empty and there's another session
+  function sessKeys(ev) {
+    const more = Object.keys(db.sessions).filter(k => db.sessions[k].event === ev);
+    return more.length && isObj(db.mainGone) && db.mainGone[ev] && db.event !== ev && !(db.solves[ev] || []).length ? more : [ev].concat(more);
+  }
   function fillSessions() {
-    const ev = EV(), keys = [ev].concat(Object.keys(db.sessions).filter(k => db.sessions[k].event === ev));
+    const keys = sessKeys(EV());
     $('session').innerHTML = keys.map(k => `<option value="${esc(k)}">${esc(db.sessions[k] ? db.sessions[k].name : 'Main')} (${(db.solves[k] || []).length})</option>`).join('');
     $('session').value = db.event;
   }
@@ -5221,6 +5237,7 @@ body { font-weight: 700; }
     for (const o of $('session').options) o.textContent = `${db.sessions[o.value] ? db.sessions[o.value].name : 'Main'} (${(db.solves[o.value] || []).length})`;
   }
   function switchSession(key) {
+    if (!db.sessions[key] && isObj(db.mainGone)) delete db.mainGone[key];   // you're back in Main
     db.event = key; db.lastSess[EV()] = key; drill = null; save(); cancel();
     justSolved = false; openIdx = -1; solIdx = -1; confirmClear = false; listAll = false;
     $('event').value = EV(); fillSessions(); newScramble(); renderStats(); showTime('0.00');
@@ -5261,18 +5278,40 @@ body { font-weight: 700; }
     db.sessions[key] = { name, event: EV() }; db.solves[key] = [];
     switchSession(key); toast(`Created session "${name}"`);
   });
-  // deletes a session (held in the session menu, or the Delete key there), with Undo; you stay where you are if it's another one
+  // deleting a session: held in the session menu, or the Delete key there. It asks first.
+  let sdKey = '';
+  function sessAsk(key) {
+    if (state !== 'idle' || !(key in EVENTS || db.sessions[key])) return;
+    const n = (db.solves[key] || []).length, main = !db.sessions[key], alone = main && sessKeys(key).length < 2;
+    if (alone && !n) { toast("Main is your only session, and it's already empty."); return; }
+    sdKey = key;
+    $('sdTitle').textContent = alone ? 'Empty Main?' : 'Delete session?'; $('sdGo').textContent = alone ? 'Empty it' : 'Delete';
+    $('sdText').textContent = alone ? `Main is your only ${EVENTS[key].name} session, so it stays, but its ${cmbN(n)} will be deleted.`
+      : `“${cmbName(key)}” ${n ? `and its ${cmbN(n)} ` : ''}will be deleted.`;
+    $('sdSheet').hidden = false; dlgOpen($('sdSheet'), $('sdNo'));
+  }
+  function sdShut() { if ($('sdSheet').hidden) return; $('sdSheet').hidden = true; dlgClose($('sdSheet')); document.activeElement?.blur(); }
+  $('sdNo').addEventListener('click', sdShut); $('sdClose').addEventListener('click', sdShut);
+  $('sdGo').addEventListener('click', () => { const k = sdKey; sdShut(); sessRemove(k); });
+  $('sdSheet').addEventListener('click', e => { if (e.target === e.currentTarget) sdShut(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sdSheet').hidden && DLG[DLG.length - 1]?.el === $('sdSheet')) { e.preventDefault(); sdShut(); } });
+  // with Undo; you stay where you are if it's another one
   function sessRemove(key) {
-    const s = db.sessions[key], was = db.event === key; if (!s) return;
-    const solves = db.solves[key] || []; delete db.sessions[key]; delete db.solves[key];
-    if (db.lastSess[s.event] === key) db.lastSess[s.event] = s.event;
-    const show = to => { if (was) switchSession(to); else { save(); fillSessions(); renderStats(); } };
-    show(s.event);
-    toast(`Deleted session "${s.name}"`, () => { db.sessions[key] = s; db.solves[key] = solves; show(key); });
+    const s = db.sessions[key], ev = s ? s.event : key, was = db.event === key, solves = db.solves[key] || [], left = sessKeys(ev).filter(k => k !== key);
+    if (s) { delete db.sessions[key]; delete db.solves[key]; }
+    else { db.solves[key] = []; if (left.length) (db.mainGone = isObj(db.mainGone) ? db.mainGone : {})[key] = 1; }
+    const to = left[0] || ev; if (db.lastSess[ev] === key) db.lastSess[ev] = to;
+    const show = k => { if (was) switchSession(k); else { save(); fillSessions(); renderStats(); } };
+    show(to);
+    toast(s || left.length ? `Deleted session "${s ? s.name : 'Main'}"` : 'Main is empty now', () => {
+      if (s) { db.sessions[key] = s; db.solves[key] = solves; }
+      else { db.solves[key] = solves.concat(db.solves[key] || []); if (isObj(db.mainGone)) delete db.mainGone[key]; }
+      show(key);
+    });
   }
   // ---------- combine sessions: tick the ones to put together, pick the name to keep, one tap (with Undo) ----------
   const CMB = { on: new Set(), keep: '' };
-  const cmbKeys = () => [EV()].concat(Object.keys(db.sessions).filter(k => db.sessions[k].event === EV()));
+  const cmbKeys = () => sessKeys(EV());
   const cmbName = k => db.sessions[k] ? db.sessions[k].name : 'Main';
   const cmbN = n => `${n} solve${n === 1 ? '' : 's'}`;
   function cmbOpen() {

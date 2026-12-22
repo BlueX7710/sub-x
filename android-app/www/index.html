@@ -259,6 +259,7 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .av-wrap .on { position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--ready); box-shadow: 0 0 0 3px var(--surface); }
 .fr-bt { flex: none; margin-right: 4px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
 .fr-bt:active { transform: scale(.96); }
+.fr-bt.off { background: var(--sunk); color: var(--muted); }
 .fr-wait .pf-who > span { color: var(--muted); }
 .fr-dot { position: absolute; top: 0; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--hold); color: #fff; font-size: 11px; font-weight: 900; line-height: 18px; text-align: center; font-style: normal; box-shadow: 0 0 0 2px var(--surface); }
 .fr-dot[hidden] { display: none; }
@@ -666,6 +667,9 @@ body.running .set-btn { visibility: hidden; }
 .sub-body #cmbNote { margin: 0; }
 .fs-rule { height: 1px; margin: 6px 12px; background: var(--line); }
 .fs-opt.fs-act { color: var(--accent); font-weight: 700; }
+.sd-row { display: flex; gap: 8px; }
+.sd-row .btn { flex: 1; min-height: 48px; }
+.btn.sd-go { background: var(--hold); color: #fff; box-shadow: none; }
 /* hold a session in its menu to delete it: red fills the line, and letting go early stops it */
 .fs-opt.fs-hold { background-image: linear-gradient(color-mix(in srgb, var(--hold) 38%, transparent), color-mix(in srgb, var(--hold) 38%, transparent)); background-repeat: no-repeat; background-size: 0 100%; -webkit-touch-callout: none; }
 .fs-opt.fs-hold.holding { background-size: 100% 100%; transition: background-size .65s linear .15s; }
@@ -3026,6 +3030,15 @@ body { font-weight: 700; }
     </form>
   </div>
 </div>
+<div class="set-overlay" id="sdSheet" hidden role="alertdialog" aria-modal="true" aria-labelledby="sdTitle" aria-describedby="sdText">
+  <div class="set-sheet">
+    <div class="set-head"><h2 id="sdTitle">Delete session?</h2><button type="button" class="set-x" id="sdClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <div class="set-body sub-body">
+      <p class="cmb-lead" id="sdText"></p>
+      <div class="sd-row"><button type="button" class="btn ghost" id="sdNo">Keep it</button><button type="button" class="btn sd-go" id="sdGo">Delete</button></div>
+    </div>
+  </div>
+</div>
 <div class="set-overlay" id="cmbSheet" hidden role="dialog" aria-modal="true" aria-labelledby="cmbTitle">
   <div class="set-sheet">
     <div class="set-head"><h2 id="cmbTitle">Combine sessions</h2><button type="button" class="set-x" id="cmbClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
@@ -3379,7 +3392,7 @@ body { font-weight: 700; }
       d.innerHTML = '<span></span>' + FS_TICK; d.firstChild.textContent = o.textContent;
       m.append(d);
     });
-    if (sel.id === 'session') {   // the last lines of the session menu (see fsPick): Combine and hold-to-delete once there are two
+    if (sel.id === 'session') {   // the last lines of the session menu (see fsPick): Combine once there are two
       const n = sel.options.length, act = (i, text) => {
         const d = document.createElement('div'); d.className = 'fs-opt fs-act'; d.setAttribute('role', 'option'); d.setAttribute('aria-selected', 'false');
         d.id = 'fsOpt' + i; d.dataset.i = i; d.textContent = text; m.append(d);
@@ -3388,10 +3401,8 @@ body { font-weight: 700; }
       if (n > 1) act(n, 'Combine sessions…');
       act(n + 1, 'New session…');
       if (db.sessions[db.event]) act(n + 2, 'Rename this session…');   // Main keeps its name
-      if (n > 1) {
-        const tip = document.createElement('p'); tip.className = 'fs-tip'; tip.textContent = 'Hold a session to delete it.'; m.append(tip);
-        fsHold(m, sel);
-      }
+      const tip = document.createElement('p'); tip.className = 'fs-tip'; tip.textContent = 'Hold a session to delete it.'; m.append(tip);
+      fsHold(m);
     }
     (b.closest('[role="dialog"]') || document.body).append(m);
     Object.assign(FS, { menu: m, sel, btn: b, kb, i: sel.selectedIndex });
@@ -3408,20 +3419,20 @@ body { font-weight: 700; }
     m.addEventListener('click', e => { const o = e.target.closest('.fs-opt'); if (o && o.getAttribute('aria-disabled') !== 'true') fsPick(+o.dataset.i); });
     m.addEventListener('keydown', fsKey);
   }
-  // the session menu: hold a line for 0.8 s to delete that session (with Undo). Moving, scrolling or letting go stops it.
-  function fsHold(m, sel) {
+  // the session menu: hold a line for 0.8 s to delete that session (it asks first). Moving, scrolling or letting go stops it.
+  function fsHold(m) {
+    const sel = $('session');
     let h = null, swallow = false;
     const stop = () => { if (!h) return; clearTimeout(h.t); h.o.classList.remove('holding'); h = null; };
-    m.querySelectorAll('.fs-opt:not(.fs-act)').forEach(o => { if (sel.options[+o.dataset.i].value !== EV()) o.classList.add('fs-hold'); });
+    m.querySelectorAll('.fs-opt:not(.fs-act)').forEach(o => o.classList.add('fs-hold'));
     m.addEventListener('pointerdown', e => {
       stop(); swallow = false;
       const o = e.target.closest('.fs-opt:not(.fs-act)'); if (!o || e.button || !e.isPrimary) return;
       const key = sel.options[+o.dataset.i].value;
       h = { o, x: e.clientX, y: e.clientY, t: setTimeout(() => {
         stop(); swallow = true; if (FS.menu !== m) return;
-        if (!db.sessions[key]) { toast("Main can't be deleted."); return; }
         try { navigator.vibrate && navigator.vibrate(30); } catch (err) {}
-        fsClose(); sessRemove(key);
+        fsClose(); sessAsk(key);
       }, 800) };
       o.classList.add('holding');
     });
@@ -3449,7 +3460,7 @@ body { font-weight: 700; }
     else if (e.key === 'Tab') { e.preventDefault(); fsClose(true); }
     else if (e.key === 'Delete' && FS.sel.id === 'session' && FS.sel.options[FS.i]) {
       e.preventDefault(); const key = FS.sel.options[FS.i].value;
-      if (db.sessions[key]) { fsClose(true); sessRemove(key); } else toast("Main can't be deleted.");
+      fsClose(true); sessAsk(key);
     }
     else if (e.key.length === 1) {   // type a letter to jump to the next option starting with it
       const k = e.key.toLowerCase(), sel = FS.sel, n = sel.options.length;
@@ -6401,8 +6412,14 @@ body { font-weight: 700; }
   }
 
   // ---------- sessions ----------
+  // an event's sessions, Main first. Main (its key is the event's own) is where solves go when there's nothing else, so once
+  // you've deleted it (db.mainGone) it's only left out of the list, for as long as it's empty and there's another session
+  function sessKeys(ev) {
+    const more = Object.keys(db.sessions).filter(k => db.sessions[k].event === ev);
+    return more.length && isObj(db.mainGone) && db.mainGone[ev] && db.event !== ev && !(db.solves[ev] || []).length ? more : [ev].concat(more);
+  }
   function fillSessions() {
-    const ev = EV(), keys = [ev].concat(Object.keys(db.sessions).filter(k => db.sessions[k].event === ev));
+    const keys = sessKeys(EV());
     $('session').innerHTML = keys.map(k => `<option value="${esc(k)}">${esc(db.sessions[k] ? db.sessions[k].name : 'Main')} (${(db.solves[k] || []).length})</option>`).join('');
     $('session').value = db.event;
   }
@@ -6411,6 +6428,7 @@ body { font-weight: 700; }
     for (const o of $('session').options) o.textContent = `${db.sessions[o.value] ? db.sessions[o.value].name : 'Main'} (${(db.solves[o.value] || []).length})`;
   }
   function switchSession(key) {
+    if (!db.sessions[key] && isObj(db.mainGone)) delete db.mainGone[key];   // you're back in Main
     db.event = key; db.lastSess[EV()] = key; drill = null; save(); cancel();
     justSolved = false; openIdx = -1; solIdx = -1; confirmClear = false; listAll = false;
     $('event').value = EV(); fillSessions(); newScramble(); renderStats(); showTime('0.00');
@@ -6451,18 +6469,41 @@ body { font-weight: 700; }
     db.sessions[key] = { name, event: EV() }; db.solves[key] = [];
     switchSession(key); toast(`Created session "${name}"`);
   });
-  // deletes a session (held in the session menu, or the Delete key there), with Undo; you stay where you are if it's another one
+  // deleting a session: held in the session menu, or the Delete key there. It asks first.
+  let sdKey = '';
+  function sessAsk(key) {
+    if (state !== 'idle' || !(key in EVENTS || db.sessions[key])) return;
+    const n = (db.solves[key] || []).length, main = !db.sessions[key], alone = main && sessKeys(key).length < 2;
+    if (alone && !n) { toast("Main is your only session, and it's already empty."); return; }
+    sdKey = key;
+    $('sdTitle').textContent = alone ? 'Empty Main?' : 'Delete session?'; $('sdGo').textContent = alone ? 'Empty it' : 'Delete';
+    $('sdText').textContent = alone ? `Main is your only ${EVENTS[key].name} session, so it stays, but its ${cmbN(n)} will be deleted.`
+      : `“${cmbName(key)}” ${n ? `and its ${cmbN(n)} ` : ''}will be deleted.`;
+    $('sdSheet').hidden = false; dlgOpen($('sdSheet'), $('sdNo'));
+  }
+  function sdShut() { if ($('sdSheet').hidden) return; $('sdSheet').hidden = true; dlgClose($('sdSheet')); document.activeElement?.blur(); }
+  $('sdNo').addEventListener('click', sdShut); $('sdClose').addEventListener('click', sdShut);
+  $('sdGo').addEventListener('click', () => { const k = sdKey; sdShut(); sessRemove(k); });
+  $('sdSheet').addEventListener('click', e => { if (e.target === e.currentTarget) sdShut(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sdSheet').hidden && DLG[DLG.length - 1]?.el === $('sdSheet')) { e.preventDefault(); sdShut(); } });
+  // with Undo; you stay where you are if it's another one
   function sessRemove(key) {
-    const s = db.sessions[key], was = db.event === key; if (!s) return;
-    const solves = db.solves[key] || []; delete db.sessions[key]; delete db.solves[key]; (db.goneSess = db.goneSess || {})[key] = Date.now(); bury(solves, true);
-    if (db.lastSess[s.event] === key) db.lastSess[s.event] = s.event;
-    const show = to => { if (was) switchSession(to); else { save(); fillSessions(); renderStats(); } };
-    show(s.event);
-    toast(`Deleted session "${s.name}"`, () => { db.sessions[key] = s; db.solves[key] = solves; delete db.goneSess[key]; s.e = Date.now(); bury(solves, false); show(key); });
+    const s = db.sessions[key], ev = s ? s.event : key, was = db.event === key, solves = db.solves[key] || [], left = sessKeys(ev).filter(k => k !== key);
+    if (s) { delete db.sessions[key]; delete db.solves[key]; (db.goneSess = db.goneSess || {})[key] = Date.now(); }
+    else { db.solves[key] = []; if (left.length) (db.mainGone = isObj(db.mainGone) ? db.mainGone : {})[key] = 1; }
+    bury(solves, true);
+    const to = left[0] || ev; if (db.lastSess[ev] === key) db.lastSess[ev] = to;
+    const show = k => { if (was) switchSession(k); else { save(); fillSessions(); renderStats(); } };
+    show(to);
+    toast(s || left.length ? `Deleted session "${s ? s.name : 'Main'}"` : 'Main is empty now', () => {
+      if (s) { db.sessions[key] = s; s.e = Date.now(); delete db.goneSess[key]; db.solves[key] = solves; }
+      else { db.solves[key] = solves.concat(db.solves[key] || []); if (isObj(db.mainGone)) delete db.mainGone[key]; }
+      bury(solves, false); show(key);
+    });
   }
   // ---------- combine sessions: tick the ones to put together, pick the name to keep, one tap (with Undo) ----------
   const CMB = { on: new Set(), keep: '' };
-  const cmbKeys = () => [EV()].concat(Object.keys(db.sessions).filter(k => db.sessions[k].event === EV()));
+  const cmbKeys = () => sessKeys(EV());
   const cmbName = k => db.sessions[k] ? db.sessions[k].name : 'Main';
   const cmbN = n => `${n} solve${n === 1 ? '' : 's'}`;
   function cmbOpen() {
@@ -12191,7 +12232,89 @@ body { font-weight: 700; }
   const FO = { board: null, vs: null, busy: false, err: '', rival: null };
   { const v = new URLSearchParams(location.search).get('vs'); if (v && /^[A-Za-z0-9]{10,40}$/.test(v)) { FO.rival = v; if (foOn() && db.scrMode !== 'daily') { db.scrMode = 'daily'; save(); } } }
   const foKey = () => `${today()}_${db.event}`;
-  const foName = () => { if (!db.foName) { db.foName = 'Cuber ' + String(1000 + Math.floor(Math.random() * 9000)); save(); } return db.foName; };
+  // ---------- names other people see (yours, your motto, and everyone else's): no slurs or swear words ----------
+  // nameBad(text) sees through the usual disguises: numbers and symbols for letters (1 or ! for i, 0 for o, @ for a, $ for s,
+  // * for a vowel), repeated or spaced-out letters, dots between them, accents, and look-alike letters from other alphabets.
+  // The lists are in ROT13, so nobody has to read them here. NB_ANY is caught anywhere, NB_WORD only as a word of its own (Harshit,
+  // Scunthorpe and Essex are fine): ! doesn't take l for i, = is only the exact word, ~ only when it's disguised.
+  const NB_ANY = 'avttre avttn avtthu avtthe snttbg shpx shxx xphs ovgpu phag nffubyr nefrubyr onfgneq qvpxurnq ergneq chffl uvgyre qvyqb intvan oybjwbo unaqwbo phzfubg zbgureshx crqbcuvy cnrqbcuvy zbyrfgre xvyylbhefrys xvyywrjf xvyyoynpxf tnfgurwrjf juvgrcbjre furznyr genaal qhzonff sngnff wnpxnff ovtqvpx zlqvpx fhpxzl ovtpbpx zlpbpx cbeauho znfgheong jrgonpx enturnq gbjryurnq ornare wvtnobb cbepuzbaxrl tbyyvjbt mvccreurnq ohyyfuvg qvcfuvg fuvgurnq fuvgsnpr fuvgubyr ubylfuvg rngfuvg zlcravf ovtcravf atragbg xbagby onatfng onwvatna wnapbx wnaphx tboybx xhejn uherafbua nefpuybpu fpurvffr sbgmr chgnva pbaaneq raphyr pnenyub ohprgn inssnaphyb fgebamb craqrwb znevpba zvreqn znqnepubq ourapubq orurapubq puhgvln oubfqv bebfch fvxgve chgnatvan oylng cvqbenf';
+  const NB_WORD = 'nff nffrf nefr phz phzf pbpx pbpxf qvpx qvpxf gvg! gvgf! gvggvrf gvggl obbo obbof snt sntf avtn avtnf avtyrg erttva arteb artebf artre avtt xvxr xvxrf puvax puvaxf tbbx tbbxf fcvp! fcvpf! pbba pbbaf cnxv cnxvf jbt jbtf qnexvr anmv anmvf xxx= encr encrf encvfg frk frkl cbea cbeab nany= nahf= zvys ubr ubrf ubeal ubzb ubzbf cevpx cevpxf cvffrq cvffbss gjng gjngf jnax jnaxre jnaxref fyhg fyhgf fyhggl fuvg fuvgf fuvggl fuvggre fuvgr juber juberf cravf wvmm xlf vaprfg crqb crqbf cnrqb avtre~ shx shxre shxxre shxvat cuhpx cuhpxre cuhpxvat xhag chgn chgnf chgb chgbf chgr iretn puvatn puvatne cbeen ivnqb sbqn zreqn zreqr avdhr arter pnmmb jvpufre fpuynzcr zvfftroheg fnybcr nawvat onov zrzrx gbyby crcrx crerx ybagr cnagrx atrjr nzx= puhw wronp cvreqby';
+  const NB_RAW = /хуй|пидор|пизд|блять|блядь|ебать|ёбан|ниггер|傻逼|操你|草泥马|支那|씨발|시발|병신/;
+  const nbRot = s => s.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97));
+  const NB_CLS = { a: 'a4@*', b: 'b8', e: 'e3*', g: 'g96', i: 'i1!|l*', l: 'l1|i', o: 'o0*', s: 's5$z', t: 't7+', u: 'uv*', z: 'z2' };
+  const NB_LOOK = {}; {
+    const put = (from, to) => [...from].forEach((c, i) => { NB_LOOK[c] = to[i]; });
+    put('абвгеёзікмнопрсстухцѕјԁɡһԛԝ', 'a6breeziкmhonpcctyxuѕjdghqw'.replace('к', 'k').replace('ѕ', 's'));
+    Object.assign(NB_LOOK, { 'б': '6', 'в': 'b', 'г': 'r', 'з': '3', 'к': 'k', 'м': 'm', 'н': 'h', 'п': 'n', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x', 'и': 'u', 'ц': 'u', 'ь': 'b', 'я': 'r', 'ѕ': 's' });
+    put('αβεηικνορτυχγσω', 'abenikvoptuxysw');
+    put('ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘʀꜱᴛᴜᴠᴡʏᴢ', 'abcdefghijklmnoprstuvwyz');
+    Object.assign(NB_LOOK, { 'ı': 'i', 'ł': 'l', 'ø': 'o', 'đ': 'd', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', '¡': 'i', '€': 'e', '£': 'l', '¢': 'c', '¥': 'y', '§': 's', 'ŋ': 'n', 'ʟ': 'l' });
+  }
+  let NB = null;
+  function nbBuild() {
+    const S = '[^\\p{L}\\p{N}!@$*|+]*', D = '[^\\p{L}\\p{N}\\s!@$*|+]*', cls = (c, strict) => '[' + (strict && c === 'i' ? 'i1!|*' : NB_CLS[c] || c) + ']';
+    const pat = (w, sep, strict) => {   // each letter once or more; a double letter at least twice
+      let out = [];
+      for (let i = 0; i < w.length; i++) { const c = cls(w[i], strict); out.push(w[i] === w[i - 1] ? c : c + `(?:${sep}${c})*`); }
+      return out.join(sep);
+    };
+    const L = '(?:^|[^\\p{L}])', R = '(?![\\p{L}])';
+    NB = nbRot(NB_ANY).split(' ').map(w => new RegExp(`(${pat(w, D)})|${L}(${pat(w, S)})`, 'u'));
+    for (let w of nbRot(NB_WORD).split(' ')) {
+      const k = /[!=~]$/.test(w) ? w.slice(-1) : ''; if (k) w = w.slice(0, -1);
+      const re = new RegExp(k === '=' ? `(?:^|[^\\p{L}\\p{N}])(${w})(?![\\p{L}\\p{N}])` : `${L}(${pat(w, w.length > 3 ? S : D, k === '!')})${R}`, 'u');
+      re.tricky = k === '~'; NB.push(re);
+    }
+  }
+  const nbSeen = new Map();
+  function nameBad(text) {
+    const s0 = String(text == null ? '' : text).slice(0, 60); if (!s0) return false;
+    if (nbSeen.has(s0)) return nbSeen.get(s0);
+    let bad = false;
+    try { bad = nbTest(s0); } catch (e) { console.error(e); }
+    if (nbSeen.size > 500) nbSeen.clear();
+    nbSeen.set(s0, bad); return bad;
+  }
+  function nbTest(s0) {
+    if (!NB) nbBuild();
+    if (NB_RAW.test(s0.toLowerCase())) return true;
+    // letters in circles, squares and flags, then full-width and fancy letters, accents, invisible characters
+    let s = [...s0].map(c => { const p = c.codePointAt(0); return p >= 0x1F150 && p <= 0x1F169 ? String.fromCharCode(p - 0x1F150 + 97) : p >= 0x1F170 && p <= 0x1F189 ? String.fromCharCode(p - 0x1F170 + 97) : p >= 0x1F1E6 && p <= 0x1F1FF ? String.fromCharCode(p - 0x1F1E6 + 97) : c; }).join('');
+    s = s.normalize('NFKD').replace(/[\p{M}\p{Cf}]/gu, '').replace(/\*{4,}/g, '***');
+    const look = x => [...x.toLowerCase()].map(c => NB_LOOK[c] || c).join('');
+    const low = look(s), camel = look(s.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2'));   // BigName reads as two words too
+    if (/(^|[^\d.:])1488(?!\d)/.test(low) || /(^|[^\p{L}])(f[*#]{2,}|n[*#]{3,}|b[*#]{3,}|s[*#]{2}t|c[*#]{2}[tk])/u.test(low)) return true;
+    const T = new Set([low, camel]);
+    for (const x of [low, camel]) {
+      T.add(x.replace(/[!@$*|+]/g, '.'));                                                // symbols used only to split a word
+      T.add(x.replace(/(^|[^\p{L}\p{N}])((?:[\p{L}\p{N}!@$*|][^\p{L}\p{N}!@$*|]+){2,}[\p{L}\p{N}!@$*|])(?![\p{L}\p{N}])/gu, (m, a, b) => a + b.replace(/[^\p{L}\p{N}!@$*|]/gu, '')));   // l i k e  t h i s
+      T.add(x.replace(/[^\p{L}\p{N}!@$*|+]/gu, ''));                                     // all of it as one word
+      T.add(x.replace(/^[x_.\s-]+|[x_.\s\d-]+$/g, ''));                                  // xX…Xx around it
+    }
+    for (const x of T) for (const re of NB) {
+      const m = re.exec(x); if (!m) continue;
+      const hit = m[1] || m[2] || '', n = (hit.match(/[\p{L}!@$*|]/gu) || []).length;
+      if (n < Math.min(2, hit.length)) continue;                                         // T17 and 455 are just numbers
+      if (re.tricky && /^\p{L}+$/u.test(hit)) continue;
+      if (/scunthorpe/.test(x)) continue;
+      return true;
+    }
+    return false;
+  }
+  // someone else's data as it comes in: a name or motto that isn't allowed is never shown, whatever app or page sent it
+  const nbClean = d => { if (d && nameBad(d.name)) d.name = 'Cuber'; if (d && d.motto && nameBad(d.motto)) d.motto = ''; return d; };
+  const nbNo = what => toast(`That ${what || 'name'} isn't allowed. Please pick another one.`);
+  // the name you typed for the boards: kept if it's fine, or the old one stays
+  function foNameSet(el) {
+    const v = el.value.replace(/[<>]/g, '').trim().slice(0, 20);
+    if (nameBad(v)) { nbNo(); el.value = foName(); return; }
+    db.foName = v || ''; db.nameE = meStamp(db.nameE); foName(); save();
+  }
+  const foName = () => {
+    const bad = nameBad(db.foName);   // from before there was a check, or another device
+    if (!db.foName || bad) { do db.foName = 'Cuber ' + String(1000 + Math.floor(Math.random() * 9000)); while (nameBad(db.foName)); if (bad) db.nameE = meStamp(db.nameE); save(); }
+    return db.foName;
+  };
   function foMine() {   // today's five Daily times in scramble order (ms, -1 = DNF), or null until all five are done
     const dd = dailyDone(); if (dd.length < 5) return null;
     const t = new Array(5).fill(null);
@@ -12219,14 +12342,14 @@ body { font-weight: 700; }
     try {
       const { fs, D } = await fbLoad();
       const q = fs.query(fs.collection(D, 'faceoff', foKey(), 'results'), fs.orderBy('ao5'), fs.limit(50));
-      FO.board = (await fs.getDocs(q)).docs.map(d => ({ uid: d.id, ...d.data() }));
+      FO.board = (await fs.getDocs(q)).docs.map(d => nbClean({ uid: d.id, ...d.data() }));
     } catch (e) { FO.err = 'Could not load the board. Check your connection.'; }
     FO.busy = false; foDraw();
   }
   async function foFace(uid) {
     FO.vs = { uid, loading: true };
     let r = FO.board && FO.board.find(x => x.uid === uid);
-    if (!r) try { const { fs, D } = await fbLoad(), d = await fs.getDoc(fs.doc(D, 'faceoff', foKey(), 'results', uid)); if (d.exists()) r = { uid, ...d.data() }; } catch (e) {}
+    if (!r) try { const { fs, D } = await fbLoad(), d = await fs.getDoc(fs.doc(D, 'faceoff', foKey(), 'results', uid)); if (d.exists()) r = nbClean({ uid, ...d.data() }); } catch (e) {}
     FO.vs = r && Array.isArray(r.times) && r.times.length === 5 ? r : { uid, missing: true }; foDraw();
   }
   async function foChallenge() {
@@ -12275,7 +12398,7 @@ body { font-weight: 700; }
     else if (b.id === 'foBack') { FO.vs = null; FO.rival = null; if (!FO.board) foLoadBoard(); else foDraw(); }
     else if (b.dataset.fo) foFace(b.dataset.fo);
   });
-  $('foPanel').addEventListener('change', e => { if (e.target.id === 'foName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; db.nameE = meStamp(db.nameE); foName(); save(); } });
+  $('foPanel').addEventListener('change', e => { if (e.target.id === 'foName') foNameSet(e.target); });
   setTimeout(() => { try { foDraw(); } catch (e) { console.error(e); } }, 0);
   // ---------- Daily solve: one 3×3 scramble for everyone each day. The day changes at midnight Jakarta time (WIB, UTC+7)
   // for everyone, so it's the same scramble everywhere at the same moment, one try, and a leaderboard everyone sees update live (daily/<date>/results/<uid>, rules in
@@ -12332,14 +12455,14 @@ body { font-weight: 700; }
   // lower time wins. The rules show your friend's time only once you've posted yours (results/<uid>), and a "played"
   // mark (played/<uid>) tells them you've had your go. The Daily board's Friends view shows you and them, with today's
   // time or "Not yet". All of it is in server/firestore.rules.
-  const FR = { times: {}, day: '', busy: false, err: '', typed: '', making: false, prof: {}, duel: {}, edit: false, pick: null, view: null, loadedAt: 0, mineP: null };
+  const FR = { nm: {}, back: false, adding: false, times: {}, day: '', busy: false, err: '', typed: '', making: false, prof: {}, duel: {}, edit: false, pick: null, view: null, loadedAt: 0, mineP: null };
   var duelArm = null;   // the duel the timer is set up for, { id, uid } (a var: newScramble reads it before this runs)
   const FR_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no O, 0, I or 1: codes are read aloud and typed
   { const c = new URLSearchParams(location.search).get('friend'); if (c && /^[A-Za-z0-9]{6}$/.test(c)) { FR.link = c.toUpperCase(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} } }
   const AV_C = ['#4D8DFF', '#FF5A4E', '#22C27A', '#F2A81E', '#9B6BFF', '#FF6FAE', '#14B8C4', '#FF8A3D'];
   const avIdx = (uid, c) => Number.isInteger(c) && c >= 0 && c < AV_C.length ? c : [...String(uid || '')].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % AV_C.length;
   const avHtml = (name, uid, c, big, id) => `<span class="av${big ? ' big' : ''}"${id ? ` id="${id}"` : ''} style="--av:${AV_C[avIdx(uid, c)]}" aria-hidden="true">${esc(([...String(name || '').trim()][0] || '?').toUpperCase())}</span>`;
-  const frName = uid => { const p = FR.prof[uid], f = (db.friends || []).find(x => x.uid === uid); return String((p && p.name) || (f && f.name) || 'Cuber').slice(0, 20); };
+  const frName = uid => { const p = FR.prof[uid], f = (db.friends || []).find(x => x.uid === uid); return String((p && p.name) || (f && f.name) || FR.nm[uid] || 'Cuber').slice(0, 20); };
   const pfFmt = ms => ms > 0 ? fmt(ms) : '–';
   const pfGap = ms => (ms / 1000).toFixed(2) + ' s';
   function frBoard(L) {
@@ -12357,7 +12480,7 @@ body { font-weight: 700; }
     const want = F.filter(f => !DS.real.some(x => x.uid === f.uid) && !FR.times[f.uid]); if (!want.length) return;
     try {
       const { fs, D } = await fbLoad();
-      await Promise.all(want.map(async f => { const d = await fs.getDoc(fs.doc(D, 'daily', day, 'results', f.uid)); if (d.exists()) FR.times[f.uid] = d.data(); }));
+      await Promise.all(want.map(async f => { const d = await fs.getDoc(fs.doc(D, 'daily', day, 'results', f.uid)); if (d.exists()) FR.times[f.uid] = nbClean(d.data()); }));
     } catch (e) {}
     dsDraw();
   }
@@ -12389,7 +12512,7 @@ body { font-weight: 700; }
     FR.busy = true; frMeDraw();
     try {
       const { fs, D } = await fbLoad(), d = await fs.getDoc(fs.doc(D, 'friendCodes', c));
-      const v = d.exists() ? d.data() : null;
+      const v = d.exists() ? nbClean(d.data()) : null;
       if (!v || typeof v.uid !== 'string') FR.err = 'Nobody has that code. Check it and try again.';
       else if (v.uid === SY.user.uid) FR.err = "That's your own code.";
       else if (frAll().some(f => f.uid === v.uid && f.st === 'out')) FR.err = `You've asked ${v.name || 'them'} already. You'll be friends once they add you back.`;
@@ -12404,6 +12527,17 @@ body { font-weight: 700; }
       }
     } catch (e) { FR.err = "Couldn't look up that code. Check your connection."; }
     FR.busy = false; frRedraw();
+  }
+  async function frAddUid(uid) {   // from someone's profile on the leaderboard
+    if (!SY.user || FR.adding || frAll().some(f => f.uid === uid)) return;
+    if (FQ.inbox.some(x => x.uid === uid)) { await frAccept(uid); pfDraw(); return; }
+    FR.adding = true; pfDraw();
+    try {
+      const { fs, D } = await fbLoad(); if (!(await frSendReq(fs, D, uid))) throw 0;
+      const nm = frName(uid); db.friends = frAll().concat({ uid, name: nm, code: '', at: frAt(uid), st: 'out' }); FQ.sent[uid] = 1;
+      save(); toast(`Request sent. You'll be friends once ${nm} adds you back.`); frSync();
+    } catch (e) { toast("Couldn't send your friend request. Check your connection."); }
+    FR.adding = false; pfDraw(); frRedraw();
   }
   function frRemove(uid) {   // both requests go a few seconds later, unless you undo it
     const f = frAll().find(x => x.uid === uid); if (!f) return;
@@ -12425,7 +12559,7 @@ body { font-weight: 700; }
   // your own, from your solves (3×3 bests in ms, 0 while there's none)
   function profMine() {
     const S = achStats(), c = v => typeof v === 'number' && v > 0 && v < Infinity ? Math.round(v) : 0, P = db.prof || {};
-    return { name: foName().replace(/[<>]/g, '').trim().slice(0, 20) || 'Cuber', color: avIdx(SY.user && SY.user.uid, P.color), motto: String(P.motto || '').slice(0, 40),
+    return { name: foName().replace(/[<>]/g, '').trim().slice(0, 20) || 'Cuber', color: avIdx(SY.user && SY.user.uid, P.color), motto: nameBad(P.motto) ? '' : String(P.motto || '').slice(0, 40),
       pb: c(S.best), ao5: c(S.ao5), ao12: c(S.ao12), n: S.n | 0, streak: S.streak | 0, ...profExtra() };
   }
   function profExtra() {
@@ -12468,7 +12602,7 @@ body { font-weight: 700; }
     for (const f of Array.isArray(data.friends) ? data.friends : []) {
       if (!isObj(f) || !okUid(f.uid)) continue;
       const m = by.get(f.uid), a = E(f.at), b = m ? E(m.at) : -1;
-      if (a > b || (a === b && f.st === 'ok' && m.st !== 'ok')) by.set(f.uid, { uid: f.uid, name: String(f.name || 'Cuber').slice(0, 20), code: String(f.code || '').slice(0, 8), at: a, st: f.st === 'ok' ? 'ok' : 'out' });
+      if (a > b || (a === b && f.st === 'ok' && m.st !== 'ok')) by.set(f.uid, { uid: f.uid, name: nameBad(f.name) ? 'Cuber' : String(f.name || 'Cuber').slice(0, 20), code: String(f.code || '').slice(0, 8), at: a, st: f.st === 'ok' ? 'ok' : 'out' });
     }
     if (by.size) db.friends = [...by.values()].filter(f => !(G[f.uid] > E(f.at)));
     for (const [id, r] of Object.entries(O(data.duels))) {
@@ -12560,7 +12694,7 @@ body { font-weight: 700; }
   }
   // a friend's profile and duel marks, and their time in any duel of the last week you're still waiting on
   async function frLoadOne(fs, D, me, day, uid) {
-    try { const p = await fs.getDoc(fs.doc(D, 'profiles', uid)); if (p.exists()) FR.prof[uid] = p.data(); } catch (e) {}
+    try { const p = await fs.getDoc(fs.doc(D, 'profiles', uid)); if (p.exists()) FR.prof[uid] = nbClean(p.data()); } catch (e) {}
     const week = new Date(Date.now() + DS_TZ - 7 * 864e5).toISOString().slice(0, 10), all = db.duels || {};
     const ids = new Set([duelId(day, me, uid), ...Object.keys(all).filter(k => all[k].uid === uid && all[k].sent && typeof all[k].them !== 'number' && k.slice(0, 10) >= week)]);
     await Promise.all([...ids].map(async id => {
@@ -12625,7 +12759,7 @@ body { font-weight: 700; }
     if (F.length) h += `<div class="fr-sec"><h3>Your friends</h3><ul class="fr-list" aria-label="Your friends">${F.map(f => {
       const p = FR.prof[f.uid] || {}, n = frName(f.uid), on = frOnline(p);
       return `<li><button type="button" class="fr-li" data-act="prof" data-uid="${esc(f.uid)}"><span class="av-wrap">${avHtml(n, f.uid, p.color)}${on ? '<i class="on" aria-hidden="true"></i>' : ''}</span><span class="pf-who"><b>${esc(n)}</b><span>${on ? 'Online now' : p.at ? `${rankIco(rankOf(p).col, 14)}${esc(rankOf(p).name)}${p.best || p.pb ? ' · PB ' + esc(fmt(p.best || p.pb)) : ''}` : 'See profile'}</span></span>${on ? '' : duelChip(f.uid)}</button>`
-        + (on ? `<button type="button" class="fr-bt" data-act="battle" data-uid="${esc(f.uid)}">Battle</button>` : '')
+        + `<button type="button" class="fr-bt${on ? '' : ' off'}" data-act="battle" data-uid="${esc(f.uid)}"${on ? '' : ` aria-label="Battle (${esc(n)} isn't online)"`}>Battle</button>`
         + `<button type="button" class="fr-x" data-act="unfriend" data-uid="${esc(f.uid)}" aria-label="Remove ${esc(n)} from your friends">✕</button></li>`;
     }).join('')}</ul></div>`;
     if (W.length) h += `<div class="fr-sec"><h3>Waiting for them to add you back</h3><ul class="fr-list" aria-label="Waiting for them to add you back">${W.map(f => {
@@ -12638,6 +12772,8 @@ body { font-weight: 700; }
     const n = ($('pfName').value || '').replace(/[<>]/g, '').trim().slice(0, 20), m = ($('pfMotto').value || '').replace(/[<>]/g, '').trim().slice(0, 40);
     const bt = ($('pfBest') && $('pfBest').value || '').trim(), bp = bt ? parseTyped(bt) : null;
     if (bt && (!bp || bp.pen === 'dnf' || bp.ms < 1000)) { toast('Type your best time like 14.82 or 1:02.34, or leave it empty.'); $('pfBest').focus(); return; }
+    if (nameBad(n)) { nbNo(); $('pfName').focus(); return; }
+    if (nameBad(m)) { nbNo('motto'); $('pfMotto').focus(); return; }
     if (n) { db.foName = n; db.nameE = meStamp(db.nameE); }
     db.profE = meStamp(db.profE);
     db.prof = { ...(db.prof || {}), motto: m, color: FR.pick == null ? avIdx(SY.user && SY.user.uid, (db.prof || {}).color) : FR.pick, best: bp ? bp.ms : 0, badges: (FR.bpick || []).slice(0, 6), bg: FR.bgPick || 0, st: (FR.stPick && FR.stPick.length ? FR.stPick : PC_ST_DEF).slice(0, 6) };
@@ -12646,7 +12782,8 @@ body { font-weight: 700; }
   }
   // ---- a friend's profile, and today's duel with them, in a sheet
   function pfOpen(uid) {
-    if (!uid || !frAll().some(f => f.uid === uid && frIsOk(f))) return;
+    if (!uid || !SY.user || uid === SY.user.uid) return;
+    FR.back = false;
     if (!$('dsSheet').hidden) dsShut();
     const S = $('pfSheet'); FR.view = uid; FR.mineP = SY.user ? profMine() : null;
     if (S.hidden) { S.hidden = false; dlgOpen(S, $('pfClose')); }
@@ -12658,12 +12795,18 @@ body { font-weight: 700; }
     if (duelArm) { if (state === 'running' || state === 'inspecting') cancel(); duelArm = null; newScramble(); }   // closed before finishing: the try isn't used
     S.hidden = true; dlgClose(S); FR.view = null; frMeDraw();
   }
+  function pfBack() { const b = FR.back; FR.back = false; pfShut(); if (b) dsOpen(); }   // you closed it: back to the leaderboard it was opened from
   function pfDraw() {
     const B = $('pfBody'), uid = FR.view; if (!B || $('pfSheet').hidden || !uid) return;
     if (duelArm && state === 'running' && $('duRun') && $('duRun').classList.contains('on')) return;   // mid-solve: duTick keeps the clock going
     const p = FR.prof[uid] || {}, name = frName(uid), me = FR.mineP || {}, d = duelNow(uid), [w, l] = duelRecord(uid);
     $('pfTitle').textContent = name;
+    const F = frAll().find(f => f.uid === uid), pal = !!F && frIsOk(F);
     let h = pcHtml({ ...p, name }, uid, { empty: !p.at });
+    if (!pal) h += `<div class="ds-hero">${F ? `<p>Friend request sent. Once ${esc(name)} adds you back you can duel and battle.</p>`
+      : FQ.inbox.some(x => x.uid === uid) ? `<p>${esc(name)} wants to be friends.</p><button type="button" class="ds-go" data-act="pfadd">Add back</button>`
+      : `<p>Add ${esc(name)} as a friend to duel and battle them.</p><button type="button" class="ds-go" data-act="pfadd"${FR.adding ? ' disabled' : ''}>Add friend</button>`}</div>`;
+    else {
     h += '<div class="ds-hero">';
     if (!d.mine && duelArm && duelArm.id === d.id) {   // the duel itself: the scramble, a big clock and Start / Stop
       const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T, run = state === 'running', ready = !sm || SM.T.done;
@@ -12683,13 +12826,14 @@ body { font-weight: 700; }
       else h += `<p class="du-res">${meW ? `You win${dnf ? '' : ' by ' + esc(pfGap(d.them - d.mine.ms))}!` : themW ? `${esc(name)} wins${dnf ? '' : ' by ' + esc(pfGap(d.mine.ms - d.them))}` : "It's a tie"}</p><p>A new duel comes out tomorrow.</p>`;
     }
     h += '</div>';
+    }
     const rows = [['3×3 single', 'pb'], ['Best ao5', 'ao5'], ['Best ao12', 'ao12'], ['Solves', 'n', 1], ['Day streak', 'streak', 1]];
     h += `<table class="pf-cmp"><thead><tr><th scope="col"><span class="sr-only">Stat</span></th><th scope="col">${esc(name)}</th><th scope="col">You</th></tr></thead><tbody>${rows.map(([lab, k, hi]) => {
       const a = +p[k] || 0, b = +me[k] || 0, show = v => hi ? v.toLocaleString() : pfFmt(v);
       const aw = hi ? a > b : a > 0 && (!b || a < b), bw = hi ? b > a : b > 0 && (!a || b < a);
       return `<tr><th scope="row">${lab}</th><td class="${aw ? 'win' : ''}">${esc(show(a))}</td><td class="${bw ? 'win' : ''}">${esc(show(b))}</td></tr>`;
     }).join('')}</tbody></table>`;
-    h += `<button type="button" class="text-btn danger pf-rm" data-act="unfriend" data-uid="${esc(uid)}">Remove ${esc(name)} from friends</button>`;
+    if (pal) h += `<button type="button" class="text-btn danger pf-rm" data-act="unfriend" data-uid="${esc(uid)}">Remove ${esc(name)} from friends</button>`;
     B.innerHTML = h;
   }
   function duelStart(uid) {
@@ -12751,7 +12895,10 @@ body { font-weight: 700; }
     else if (act === 'unfriend') frRemove(b.dataset.uid);
     else if (act === 'accept') frAccept(b.dataset.uid);
     else if (act === 'decline') frDecline(b.dataset.uid);
-    else if (act === 'battle') btInvite(b.dataset.uid);
+    else if (act === 'battle') {
+      const u = b.dataset.uid, p = FR.prof[u]; if (frOnline(p)) { btInvite(u); return; }
+      const seen = frSeen(p); toast(`${frName(u)} isn't online${seen ? ` (${seen.charAt(0).toLowerCase() + seen.slice(1)})` : ''}. Battles are live, so you both need Sub-X open.`); frMeLoad(true);
+    }
     else if (act === 'sharecode') frShare();
     else if (act === 'prof') pfOpen(b.dataset.uid);
     else if (act === 'edit') { const me = profMine(); FR.edit = true; FR.pick = null; FR.bpick = (me.badges || []).slice(); FR.bgPick = me.bg || 0; FR.stPick = me.st.slice(); frMeDraw(); $('pfName') && $('pfName').focus(); }
@@ -12787,12 +12934,13 @@ body { font-weight: 700; }
     else if (['pfName', 'pfMotto', 'pfBest'].includes(e.target.id)) { e.preventDefault(); frEditSave(); }
   });
   $('frPanel').addEventListener('focusout', e => { if (e.target.id === 'frCode') FR.typed = e.target.value; if (FR.later) setTimeout(() => { if (!FR.edit) frMeDraw(); }, 0); });
-  $('pfClose').addEventListener('click', pfShut);
+  $('pfClose').addEventListener('click', pfBack);
   $('pfSheet').addEventListener('click', e => {
-    if (e.target === e.currentTarget) { pfShut(); return; }
+    if (e.target === e.currentTarget) { pfBack(); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act;
     if (act === 'dustart') duelStart(FR.view);
+    else if (act === 'pfadd') frAddUid(FR.view);
     else if (act === 'dugo') duGo();
     else if (act === 'ducancel') { if (state === 'inspecting') cancel(); duelArm = null; newScramble(); pfDraw(); }
     else if (act === 'dutell') duelTell(FR.view);
@@ -12801,7 +12949,7 @@ body { font-weight: 700; }
   });
   document.addEventListener('keydown', e => {
     if ($('pfSheet').hidden || DLG[DLG.length - 1]?.el !== $('pfSheet')) return;
-    if (e.key === 'Escape') { e.preventDefault(); pfShut(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); pfBack(); return; }
     // in the duel: Space starts, any key stops (as on the timer)
     if (!duelArm || e.repeat || typing(e.target)) return;
     if (state === 'running' || (e.code === 'Space' && !spaceForFocus())) { e.preventDefault(); duGo(); }
@@ -12817,6 +12965,7 @@ body { font-weight: 700; }
   // facelets, a turn count and the last turns) so the other sees it turn. Each device times its own solve; only
   // statuses and results travel. All of it is in server/firestore.rules.
   const FQ = { inbox: [], at: 0, busy: false, sent: {} };
+  for (const f of db.friends || []) nbClean(f);
   const frAll = () => db.friends || [];
   function frAt(uid) { const at = meStamp((db.friendGone || {})[uid]); if (db.friendGone) delete db.friendGone[uid]; return at; }   // added (again) now: later than when you removed them
   const frIsOk = f => f && f.st !== 'out';
@@ -12841,7 +12990,7 @@ body { font-weight: 700; }
       const { fs, D } = await fbLoad(), me = SY.user.uid;
       let ch = false, now = false;
       for (const f of frAll()) if (!f.st) { f.st = 'out'; ch = true; }   // one-way friends from before: they add you back now
-      const inbox = (await fs.getDocs(fs.collection(D, 'friendReqs', me, 'from'))).docs.map(d => ({ ...d.data(), uid: d.id })).filter(x => x.uid !== me);
+      const inbox = (await fs.getDocs(fs.collection(D, 'friendReqs', me, 'from'))).docs.map(d => nbClean({ ...d.data(), uid: d.id })).filter(x => x.uid !== me);
       const ids = new Set(inbox.map(x => x.uid));
       for (const f of frAll()) {
         if (f.st === 'out' && !FQ.sent[f.uid]) { FQ.sent[f.uid] = 1; await frSendReq(fs, D, f.uid); }   // made offline or on another device
@@ -13406,7 +13555,7 @@ body { font-weight: 700; }
     if (fr && !SY.user) h += `<div class="ds-board"><div class="ds-empty">Sign in to add friends and see how you do against them every day.<br><button type="button" class="pill-btn fr-in" data-act="signin">Sign in</button></div></div>`;
     else if (!F.length) h += `<div class="ds-board"><div class="ds-empty">${fr ? 'No friends yet.<br><button type="button" class="pill-btn fr-in" data-act="mefriends">Add friends</button>' : 'Nobody yet today. Be the first.'}</div></div>`;
     else {
-      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm">${fr && x.friend ? `<button type="button" class="ds-nmb" data-act="prof" data-uid="${esc(x.uid)}">${esc(frName(x.uid))}</button>` : `<span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>`}${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}</span></li>`;
+      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm">${syncHere && !x.me && !x.bot ? `<button type="button" class="ds-nmb" data-act="prof" data-uid="${esc(x.uid)}">${esc(fr && x.friend ? frName(x.uid) : String(x.name || 'Cuber'))}</button>` : `<span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>`}${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}</span></li>`;
       F.slice(0, show).forEach((x, i) => { rows.push(row(x, i)); if (!fr && i === 9 && F.length > 10) rows.push('<li class="ds-cut">Top 10 earn a badge when the day ends</li>'); });
       if (fMyIdx >= show) rows.push('<li class="ds-gap">⋯</li>', row(F[fMyIdx], fMyIdx));
       h += `<ol class="ds-board${fr ? ' fr' : ''}" aria-label="${fr ? "Today's times of you and your friends" : "Today's leaderboard"}">${rows.join('')}</ol>`;
@@ -13429,7 +13578,7 @@ body { font-weight: 700; }
       if ($('dsSheet').hidden || DS.day !== day) return;
       const D = DS.D || (DS.D = F.getFirestore(appM.getApp()));
       const q = F.query(F.collection(D, 'daily', day, 'results'), F.orderBy('ms'), F.limit(200));
-      DS.unsub = F.onSnapshot(q, s => { DS.real = s.docs.map(d => ({ uid: d.id, ...d.data() })); DS.live = true; DS.err = ''; dsDraw(); if (DS.tab === 'friends') frLoadTimes(); },
+      DS.unsub = F.onSnapshot(q, s => { DS.real = s.docs.map(d => nbClean({ uid: d.id, ...d.data() })); DS.live = true; DS.err = ''; dsDraw(); if (DS.tab === 'friends') frLoadTimes(); },
         () => { DS.unsub = null; DS.live = false; dsPoll(); });
     } catch (e) { dsPoll(); }
   }
@@ -13439,7 +13588,7 @@ body { font-weight: 700; }
       try {
         const { fs, D } = await fbLoad(), day = dsDay();
         const q = fs.query(fs.collection(D, 'daily', day, 'results'), fs.orderBy('ms'), fs.limit(200));
-        const real = (await fs.getDocs(q)).docs.map(d => ({ uid: d.id, ...d.data() }));
+        const real = (await fs.getDocs(q)).docs.map(d => nbClean({ uid: d.id, ...d.data() }));
         if (JSON.stringify(real) === JSON.stringify(DS.real) && DS.live) return;
         DS.real = real; DS.day = day; DS.live = true; DS.failed = false; DS.err = '';
       } catch (e) { if (DS.failed) return; DS.live = false; DS.failed = true; }
@@ -13568,12 +13717,17 @@ body { font-weight: 700; }
     else if (b.dataset.act === 'go') dsGo();
     else if (b.dataset.act === 'tab') { if (b.dataset.tab === 'friends') frTab(); else { DS.tab = 'all'; DS.seen = new Set(); dsDraw(); } }
     else if (b.dataset.act === 'mefriends') { dsShut(); frMeGo(); }
-    else if (b.dataset.act === 'prof') pfOpen(b.dataset.uid);
+    else if (b.dataset.act === 'prof') {   // anyone on the board; closing their profile brings you back here
+      const u = b.dataset.uid, x = DS.real.find(r => r.uid === u); if (x && x.name) FR.nm[u] = String(x.name);
+      if (!SY.user) { toast('Sign in to see profiles.'); return; }
+      if (dsArm && state !== 'idle') { toast('Finish your solve first.'); return; }
+      pfOpen(u); FR.back = !$('pfSheet').hidden;
+    }
     else if (b.dataset.act === 'cancel') { if (state === 'inspecting') cancel(); dsArm = null; newScramble(); dsDotDraw(); dsDraw(); }
     else if (b.dataset.act === 'connect') { dsShut(); hwConnect(); }
     else if (b.dataset.act === 'signin') { dsShut(); syncSignIn(); }
   });
-  $('dsSheet').addEventListener('change', e => { if (e.target.id === 'dsName') { const v = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20); db.foName = v || ''; db.nameE = meStamp(db.nameE); foName(); save(); } });
+  $('dsSheet').addEventListener('change', e => { if (e.target.id === 'dsName') foNameSet(e.target); });
   $('dsSheet').addEventListener('focusout', e => { if (e.target.id === 'dsName' && DS.later) setTimeout(dsDraw, 0); });
   document.addEventListener('keydown', e => {
     if ($('dsSheet').hidden || DLG[DLG.length - 1]?.el !== $('dsSheet')) return;
