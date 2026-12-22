@@ -1139,7 +1139,6 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 #statsBody tr.pb-now td { color: var(--accent); }   /* the current value is your best right now */
 .stat-link { background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--muted); }
 .stat-link[aria-expanded="true"] { color: var(--accent); }
-.stat-plain { display: block; margin-top: 1px; font: 400 11px/1.25 var(--font-body); letter-spacing: 0; text-transform: none; font-style: normal; color: var(--muted); }
 .stat-link { position: relative; }
 .stat-link::before { content: ""; position: absolute; inset: -6px -10px; }   /* a bigger target around the small word, within its own table row (rows are 31 px apart) */
 .avg-box { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 8px 10px; background: var(--sunk); border-radius: 8px; }
@@ -2746,16 +2745,8 @@ body { font-weight: 700; }
           <p class="sess-note" id="photoNote"></p>
         </div>
         <div class="bar-btns" id="setBtns">
-          <button type="button" class="pill-btn" id="sessMore" aria-controls="sessPanel" aria-expanded="false">Sessions…</button>
           <button type="button" class="pill-btn" id="tourAgain">Show the tour again</button>
           <button type="button" class="pill-btn" id="boxMore">Arrange boxes</button>
-        </div>
-        <div class="sess-panel" id="sessPanel" hidden>
-          <input id="sessName" class="field" type="text" maxlength="30" placeholder="Session name, e.g. Comp sim" aria-label="Session name">
-          <button type="button" class="pill-btn" id="sessRename">Rename</button>
-          <button type="button" class="pill-btn" id="sessCombine">Combine sessions</button>
-          <button type="button" class="pill-btn danger" id="sessDelete">Delete session</button>
-          <span class="sess-note" id="sessNote"></span>
         </div>
         </div>
         <div class="bar-done"><button type="button" class="btn ghost" id="barDone">Done</button></div>
@@ -3031,7 +3022,7 @@ body { font-weight: 700; }
     <form class="set-body sub-body" id="newForm">
       <label class="cmb-lead" for="newName" id="newLead"></label>
       <input id="newName" class="field" type="text" maxlength="30" autocomplete="off" enterkeyhint="done">
-      <button type="submit" class="btn">Create</button>
+      <button type="submit" class="btn" id="newGo">Create</button>
     </form>
   </div>
 </div>
@@ -3396,6 +3387,7 @@ body { font-weight: 700; }
       const hr = document.createElement('div'); hr.className = 'fs-rule'; hr.setAttribute('role', 'presentation'); m.append(hr);
       if (n > 1) act(n, 'Combine sessions…');
       act(n + 1, 'New session…');
+      if (db.sessions[db.event]) act(n + 2, 'Rename this session…');   // Main keeps its name
       if (n > 1) {
         const tip = document.createElement('p'); tip.className = 'fs-tip'; tip.textContent = 'Hold a session to delete it.'; m.append(tip);
         fsHold(m, sel);
@@ -3455,6 +3447,10 @@ body { font-weight: 700; }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (FS.i >= 0) fsPick(FS.i); }
     else if (e.key === 'Escape') { e.preventDefault(); fsClose(true); }
     else if (e.key === 'Tab') { e.preventDefault(); fsClose(true); }
+    else if (e.key === 'Delete' && FS.sel.id === 'session' && FS.sel.options[FS.i]) {
+      e.preventDefault(); const key = FS.sel.options[FS.i].value;
+      if (db.sessions[key]) { fsClose(true); sessRemove(key); } else toast("Main can't be deleted.");
+    }
     else if (e.key.length === 1) {   // type a letter to jump to the next option starting with it
       const k = e.key.toLowerCase(), sel = FS.sel, n = sel.options.length;
       for (let s = 1; s <= n; s++) { const j = (FS.i + s) % n; if (opts.includes(j) && sel.options[j].textContent.trim().toLowerCase().startsWith(k)) { fsMark(j); break; } }
@@ -3462,7 +3458,7 @@ body { font-weight: 700; }
   }
   function fsPick(i) {
     const sel = FS.sel, kb = FS.kb; fsClose(kb);
-    if (sel && sel.id === 'session' && i >= sel.options.length) { if (i === sel.options.length) cmbOpen(); else newOpen(); return; }
+    if (sel && sel.id === 'session' && i >= sel.options.length) { const a = i - sel.options.length; if (!a) cmbOpen(); else newOpen(a === 2); return; }
     if (!sel || sel.selectedIndex === i) return;
     sel.selectedIndex = i;
     sel.dispatchEvent(new Event('input', { bubbles: true }));
@@ -5119,7 +5115,7 @@ body { font-weight: 700; }
 
   // ---------- session panel ----------
   const STAT_HINT = { Single: 'One solve: the latest, and your best ever', mo3: 'Mean of 3: the plain average of three solves', ao5: 'Average of 5: drop the best and worst, average the middle 3', ao12: 'Average of 12: drop the best and worst, average the other 10', ao50: 'Average of 50: drop the best 3 and worst 3, average the rest', ao100: 'Average of 100: drop the best 5 and worst 5, average the rest' };
-  const STAT_PLAIN = { Single: 'one solve', mo3: 'average of 3', ao5: 'average of 5, best and worst dropped', ao12: 'average of 12, best and worst dropped', ao50: 'average of 50', ao100: 'average of 100' };
+
   // ---------- under the timer: the numbers you chose (db.under, in your order) and the boxes you pinned (db.pinned) ----------
   const PIN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>';
   const PEN_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
@@ -5206,9 +5202,7 @@ body { font-weight: 700; }
       for (let e = n; e <= L; e++) { const v = fn(list, e); if (e === L) before = best; if (v !== null && (best === null || v < best)) best = v; }
       const cur = fn(list, L), now = L > n && !showingExamples() && cur !== null && cur !== Infinity && (before === null || cur < before);   // the current value beats every earlier one
       const head = n === 5 || n === 12 ? `<button type="button" class="stat-link" data-avg="${n}" aria-expanded="${avgOpen === n}">${name}</button>` : name;
-      // new cubers get the plain meaning under the name (the hover title never shows on a phone); it goes after 50 solves
-      const plain = (L < 50 || showingExamples()) && STAT_PLAIN[name] ? `<small class="stat-plain">${STAT_PLAIN[name]}</small>` : '';
-      html += `<tr${now ? ' class="pb-now"' : ''}><th scope="row" title="${esc(STAT_HINT[name] || '')}">${head}${plain}</th><td>${fmt(cur)}</td><td>${fmt(best)}</td></tr>`;
+      html += `<tr${now ? ' class="pb-now"' : ''}><th scope="row" title="${esc(STAT_HINT[name] || '')}">${head}</th><td>${fmt(cur)}</td><td>${fmt(best)}</td></tr>`;
       if ((n === 5 || n === 12) && cur !== null && !underKeys().includes(name) && !underCovered(L).includes(name)) strip.push(`${name} <b>${fmt(cur)}</b>${now ? ' <i>PB</i>' : ''}`);
     }
     $('statsBody').innerHTML = html;
@@ -6411,7 +6405,6 @@ body { font-weight: 700; }
     const ev = EV(), keys = [ev].concat(Object.keys(db.sessions).filter(k => db.sessions[k].event === ev));
     $('session').innerHTML = keys.map(k => `<option value="${esc(k)}">${esc(db.sessions[k] ? db.sessions[k].name : 'Main')} (${(db.solves[k] || []).length})</option>`).join('');
     $('session').value = db.event;
-    $('sessRename').disabled = $('sessDelete').disabled = !db.sessions[db.event];
   }
   // the solve count in each session's name, kept up to date after every solve, delete and penalty
   function sessCounts() {
@@ -6424,24 +6417,23 @@ body { font-weight: 700; }
     if (state === 'idle') setState('idle');   // the hint: blindfolded has no inspection
     if (view === 'learn') renderLearn();
   }
-  let delArmed = false;
-  const disarmDelete = () => { delArmed = false; $('sessDelete').textContent = 'Delete session'; };
   $('session').addEventListener('change', e => { switchSession(e.target.value); unfocus(e.target); });
   $('compBtn').addEventListener('click', () => {
     const p = $('compPanel'); p.hidden = !p.hidden; panelAria();
     $('compCut').value = db.compCut || ''; $('compLim').value = db.compLim || '';
   });
   $('compStart').addEventListener('click', e => { unfocus(e.target); compStart(); });
-  $('sessMore').addEventListener('click', () => {
-    const p = $('sessPanel'); p.hidden = !p.hidden; panelAria();
-    $('sessName').value = db.sessions[db.event] ? db.sessions[db.event].name : ''; $('sessNote').textContent = ''; disarmDelete();
-  });
-  // a new session, from the last line of the session menu: type a name (or leave it for "Session 2") and you're in it
+  // New session… and Rename this session… in the session menu share one sheet. New: type a name (or leave it for
+  // "Session 2") and you're in it. Rename: the name is filled in, ready to type over.
+  let renKey = '';
   const newAuto = () => 'Session ' + (Object.keys(db.sessions).length + 2);
-  function newOpen() {
+  function newOpen(ren) {
     if (state !== 'idle') return;
-    $('newLead').textContent = `Name your ${EVENTS[EV()].name} session`; $('newName').value = ''; $('newName').placeholder = newAuto();
-    $('newSheet').hidden = false; dlgOpen($('newSheet'), $('newName'));
+    renKey = ren && db.sessions[db.event] ? db.event : '';
+    const old = renKey ? db.sessions[renKey].name : '';
+    $('newTitle').textContent = renKey ? 'Rename session' : 'New session'; $('newGo').textContent = renKey ? 'Save' : 'Create';
+    $('newLead').textContent = renKey ? `New name for “${old}”` : `Name your ${EVENTS[EV()].name} session`; $('newName').value = old; $('newName').placeholder = old || newAuto();
+    $('newSheet').hidden = false; dlgOpen($('newSheet'), $('newName')); $('newName').select();
   }
   function newShut() { if ($('newSheet').hidden) return; $('newSheet').hidden = true; dlgClose($('newSheet')); }
   $('newClose').addEventListener('click', newShut);
@@ -6449,28 +6441,23 @@ body { font-weight: 700; }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('newSheet').hidden && DLG[DLG.length - 1]?.el === $('newSheet')) { e.preventDefault(); newShut(); } });
   $('newForm').addEventListener('submit', e => {
     e.preventDefault(); if ($('newSheet').hidden) return;
-    const name = $('newName').value.trim() || newAuto(), key = 's' + Date.now().toString(36);
+    const typed = $('newName').value.trim(), was = db.sessions[renKey];
     newShut(); document.activeElement?.blur();   // so Space starts the timer, not the menu
+    if (renKey) {   // left empty or the same: nothing changes
+      if (was && typed && typed !== was.name) { was.name = typed; was.e = Date.now(); save(); fillSessions(); renderStats(); toast(`Renamed to "${typed}"`); }
+      return;
+    }
+    const name = typed || newAuto(), key = 's' + Date.now().toString(36);
     db.sessions[key] = { name, event: EV() }; db.solves[key] = [];
     switchSession(key); toast(`Created session "${name}"`);
   });
-  $('sessRename').addEventListener('click', () => {
-    const s = db.sessions[db.event]; if (!s) return;
-    const name = $('sessName').value.trim(); if (!name) { $('sessNote').textContent = 'Type a name first.'; return; }
-    s.name = name; s.e = Date.now(); save(); fillSessions(); renderStats(); $('sessNote').textContent = 'Renamed.';
-  });
-  $('sessDelete').addEventListener('click', () => {
-    const key = db.event, s = db.sessions[key]; if (!s) return;
-    if (!delArmed) { delArmed = true; $('sessDelete').textContent = `${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'} again to delete "${s.name}" (${db.solves[key].length} solve${db.solves[key].length === 1 ? '' : 's'})`; return; }
-    disarmDelete(); $('sessNote').textContent = ''; sessRemove(key);
-  });
-  // deletes a session (the button above, or holding it in the session menu), with Undo; you stay where you are if it's another one
+  // deletes a session (held in the session menu, or the Delete key there), with Undo; you stay where you are if it's another one
   function sessRemove(key) {
     const s = db.sessions[key], was = db.event === key; if (!s) return;
     const solves = db.solves[key] || []; delete db.sessions[key]; delete db.solves[key]; (db.goneSess = db.goneSess || {})[key] = Date.now(); bury(solves, true);
     if (db.lastSess[s.event] === key) db.lastSess[s.event] = s.event;
     const show = to => { if (was) switchSession(to); else { save(); fillSessions(); renderStats(); } };
-    disarmDelete(); show(s.event);
+    show(s.event);
     toast(`Deleted session "${s.name}"`, () => { db.sessions[key] = s; db.solves[key] = solves; delete db.goneSess[key]; s.e = Date.now(); bury(solves, false); show(key); });
   }
   // ---------- combine sessions: tick the ones to put together, pick the name to keep, one tap (with Undo) ----------
@@ -6522,7 +6509,6 @@ body { font-weight: 700; }
     });
     return out.length - n0;
   }
-  $('sessCombine').addEventListener('click', cmbOpen);
   $('cmbClose').addEventListener('click', cmbShut);
   $('cmbSheet').addEventListener('click', e => {
     if (e.target === e.currentTarget) { cmbShut(); return; }
@@ -11142,9 +11128,9 @@ body { font-weight: 700; }
   $('coachMode').value = db.coach;
   function setDrawer(open) {
     $('barRest').classList.toggle('open', open); $('barMore').setAttribute('aria-expanded', open);
-    if (!open) { $('compPanel').hidden = $('sessPanel').hidden = true; panelAria(); }
+    if (!open) { $('compPanel').hidden = true; panelAria(); }
   }
-  function panelAria() { $('compBtn').setAttribute('aria-expanded', !$('compPanel').hidden); $('sessMore').setAttribute('aria-expanded', !$('sessPanel').hidden); }
+  function panelAria() { $('compBtn').setAttribute('aria-expanded', !$('compPanel').hidden); }
   // after starting a round or picking a scramble mode: back to the timer (on phones, scrolled into view)
   function drawerDone() {
     if (!$('barRest').classList.contains('open') || tourI >= 0) return;
@@ -11535,7 +11521,7 @@ body { font-weight: 700; }
   function setOpen() { if (!$('setSheet').hidden) return; fsClose(); $('setSheet').hidden = false; skinGridDraw(); dlgOpen($('setSheet'), $('setClose')); }
   function setShut() {
     if ($('setSheet').hidden) return;
-    fsClose(); $('setSheet').hidden = true; $('sessPanel').hidden = true; panelAria(); dlgClose($('setSheet'));
+    fsClose(); $('setSheet').hidden = true; panelAria(); dlgClose($('setSheet'));
   }
   $('setBtn').addEventListener('click', e => { unfocus(e.currentTarget); setOpen(); });
   $('setClose').addEventListener('click', setShut);
