@@ -623,6 +623,9 @@ body.running .set-btn { visibility: hidden; }
   .set-overlay { align-items: flex-end; padding: 0; }
   .set-sheet { width: 100%; max-height: 88vh; border-radius: 24px 24px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
   .set-sheet::before { content: ''; display: block; width: 40px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--line); }
+  #newSheet { align-items: flex-start; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 12px; }   /* at the top: the phone's keyboard would cover a sheet at the bottom */
+  #newSheet .set-sheet { border-radius: 24px; padding-bottom: 0; }
+  #newSheet .set-sheet::before { content: none; }
   .set-head { padding-top: 10px; }
 }
 /* Your subscription (Manage subscription), in the same sheet as Settings */
@@ -2423,23 +2426,6 @@ body.running .hw-pop { display: none; }
 @media (prefers-reduced-motion: reduce) { .scramble-label .mini-btn { transition: none; } }
 :root[data-skin="photo"] .timer-view .kpis:not(.in-sess) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-skin="photo"] .timer-view .kpis:not(.in-sess) .kpi { background-color: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-/* today's solves: five blocks fill up, and the streak they keep */
-.day-goal { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 18px; background: var(--surface); font-family: var(--font-fun); }
-.day-goal[hidden] { display: none; }
-.dg-dots { display: flex; gap: 4px; flex: none; }
-.dg-dots i { width: 14px; height: 24px; border-radius: 6px; background: var(--sunk); box-shadow: inset 0 -4px 0 rgb(0 0 0 / .14); }
-.dg-dots i.on { background: var(--ready); }
-.dg-text { min-width: 0; line-height: 1.25; }
-.dg-text b { display: block; font-size: 15px; font-weight: 900; }
-.dg-text span { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
-.day-goal.done { border-color: var(--ready); background: var(--ready-soft); }
-.dg-flame { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 2px; font-weight: 900; font-size: 15px; font-variant-numeric: tabular-nums; }
-body.timing .day-goal, body.running .day-goal { visibility: hidden; }
-/* computers in Simple: the goal sits at the top of the left column, above Recent solves */
-@media (min-width: 1100px) {
-  body.simple:not(.arranging) .stage-col > .day-goal { grid-column: 1; grid-row: 3; align-self: start; margin: 0 0 10px; flex-wrap: wrap; gap: 8px; }
-  body.simple:not(.arranging) .stage-col:has(> .day-goal:not([hidden])) > .simple-recent:not([hidden]) { grid-row: 4 / span 3; }
-}
 /* Stats: the progress card at the top: streak and its week, your three bests, the newest badges */
 .prog-hero { order: -200; display: flex; flex-direction: column; gap: 12px; font-family: var(--font-fun); }
 .box-moving .prog-hero { display: none; }
@@ -2766,7 +2752,6 @@ body { font-weight: 700; }
         </div>
         <div class="sess-panel" id="sessPanel" hidden>
           <input id="sessName" class="field" type="text" maxlength="30" placeholder="Session name, e.g. Comp sim" aria-label="Session name">
-          <button type="button" class="pill-btn" id="sessCreate">New session</button>
           <button type="button" class="pill-btn" id="sessRename">Rename</button>
           <button type="button" class="pill-btn" id="sessCombine">Combine sessions</button>
           <button type="button" class="pill-btn danger" id="sessDelete">Delete session</button>
@@ -2777,7 +2762,6 @@ body { font-weight: 700; }
         </div>
       </div>
 
-      <div class="day-goal" id="dayGoal" role="status" hidden></div>
       <section class="scramble-card" id="scrCard" aria-label="Scramble">
         <div style="min-width:0">
           <div class="scramble-label" id="scrLabel"></div>
@@ -3039,6 +3023,16 @@ body { font-weight: 700; }
   <div class="set-sheet">
     <div class="set-head"><h2 id="setTitle">Settings</h2><button type="button" class="set-x" id="setClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
     <div class="set-body" id="setBody"></div>
+  </div>
+</div>
+<div class="set-overlay" id="newSheet" hidden role="dialog" aria-modal="true" aria-labelledby="newTitle">
+  <div class="set-sheet">
+    <div class="set-head"><h2 id="newTitle">New session</h2><button type="button" class="set-x" id="newClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <form class="set-body sub-body" id="newForm">
+      <label class="cmb-lead" for="newName" id="newLead"></label>
+      <input id="newName" class="field" type="text" maxlength="30" autocomplete="off" enterkeyhint="done">
+      <button type="submit" class="btn">Create</button>
+    </form>
   </div>
 </div>
 <div class="set-overlay" id="cmbSheet" hidden role="dialog" aria-modal="true" aria-labelledby="cmbTitle">
@@ -3394,12 +3388,18 @@ body { font-weight: 700; }
       d.innerHTML = '<span></span>' + FS_TICK; d.firstChild.textContent = o.textContent;
       m.append(d);
     });
-    if (sel.id === 'session' && sel.options.length > 1) {   // the last line of the session menu
-      const d = document.createElement('div'); d.className = 'fs-opt fs-act'; d.setAttribute('role', 'option'); d.setAttribute('aria-selected', 'false');
-      d.id = 'fsOpt' + sel.options.length; d.dataset.i = sel.options.length; d.textContent = 'Combine sessions…';
-      const hr = document.createElement('div'); hr.className = 'fs-rule'; hr.setAttribute('role', 'presentation'); m.append(hr, d);
-      const tip = document.createElement('p'); tip.className = 'fs-tip'; tip.textContent = 'Hold a session to delete it.'; m.append(tip);
-      fsHold(m, sel);
+    if (sel.id === 'session') {   // the last lines of the session menu (see fsPick): Combine and hold-to-delete once there are two
+      const n = sel.options.length, act = (i, text) => {
+        const d = document.createElement('div'); d.className = 'fs-opt fs-act'; d.setAttribute('role', 'option'); d.setAttribute('aria-selected', 'false');
+        d.id = 'fsOpt' + i; d.dataset.i = i; d.textContent = text; m.append(d);
+      };
+      const hr = document.createElement('div'); hr.className = 'fs-rule'; hr.setAttribute('role', 'presentation'); m.append(hr);
+      if (n > 1) act(n, 'Combine sessions…');
+      act(n + 1, 'New session…');
+      if (n > 1) {
+        const tip = document.createElement('p'); tip.className = 'fs-tip'; tip.textContent = 'Hold a session to delete it.'; m.append(tip);
+        fsHold(m, sel);
+      }
     }
     (b.closest('[role="dialog"]') || document.body).append(m);
     Object.assign(FS, { menu: m, sel, btn: b, kb, i: sel.selectedIndex });
@@ -3462,7 +3462,7 @@ body { font-weight: 700; }
   }
   function fsPick(i) {
     const sel = FS.sel, kb = FS.kb; fsClose(kb);
-    if (sel && sel.id === 'session' && i === sel.options.length) { cmbOpen(); return; }
+    if (sel && sel.id === 'session' && i >= sel.options.length) { if (i === sel.options.length) cmbOpen(); else newOpen(); return; }
     if (!sel || sel.selectedIndex === i) return;
     sel.selectedIndex = i;
     sel.dispatchEvent(new Event('input', { bubbles: true }));
@@ -6436,13 +6436,23 @@ body { font-weight: 700; }
     const p = $('sessPanel'); p.hidden = !p.hidden; panelAria();
     $('sessName').value = db.sessions[db.event] ? db.sessions[db.event].name : ''; $('sessNote').textContent = ''; disarmDelete();
   });
-  $('sessCreate').addEventListener('click', () => {
-    // the field shows this session's name (for Rename): left as it is, the new session gets a name of its own
-    const typed = $('sessName').value.trim(), cur = db.sessions[db.event];
-    const name = typed && !(cur && typed === cur.name) ? typed : 'Session ' + (Object.keys(db.sessions).length + 2);
-    const key = 's' + Date.now().toString(36);
+  // a new session, from the last line of the session menu: type a name (or leave it for "Session 2") and you're in it
+  const newAuto = () => 'Session ' + (Object.keys(db.sessions).length + 2);
+  function newOpen() {
+    if (state !== 'idle') return;
+    $('newLead').textContent = `Name your ${EVENTS[EV()].name} session`; $('newName').value = ''; $('newName').placeholder = newAuto();
+    $('newSheet').hidden = false; dlgOpen($('newSheet'), $('newName'));
+  }
+  function newShut() { if ($('newSheet').hidden) return; $('newSheet').hidden = true; dlgClose($('newSheet')); }
+  $('newClose').addEventListener('click', newShut);
+  $('newSheet').addEventListener('click', e => { if (e.target === e.currentTarget) newShut(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('newSheet').hidden && DLG[DLG.length - 1]?.el === $('newSheet')) { e.preventDefault(); newShut(); } });
+  $('newForm').addEventListener('submit', e => {
+    e.preventDefault(); if ($('newSheet').hidden) return;
+    const name = $('newName').value.trim() || newAuto(), key = 's' + Date.now().toString(36);
+    newShut(); document.activeElement?.blur();   // so Space starts the timer, not the menu
     db.sessions[key] = { name, event: EV() }; db.solves[key] = [];
-    switchSession(key); $('sessNote').textContent = `Created "${name}" for ${EVENTS[EV()].name}.`;
+    switchSession(key); toast(`Created session "${name}"`);
   });
   $('sessRename').addEventListener('click', () => {
     const s = db.sessions[db.event]; if (!s) return;
@@ -14456,10 +14466,9 @@ body { font-weight: 700; }
     if (!$('streakPop').hidden) streakPopFill(S.streak, K, S.today);
     achDay = dayKey(Date.now());
     $('achGrid').innerHTML = ACH.slice().sort((a, b) => !!db.ach[b[0]] - !!db.ach[a[0]]).map(([id, name, how]) => `<div class="ach ${db.ach[id] ? 'got' : 'locked'}"><b>${esc(name)}</b>${esc(how)}${db.ach[id] ? `<br>${shortDate(db.ach[id], false)}` : ''}</div>`).join('');
-    try { dayGoalUI(S); progHeroUI(S); } catch (e) { console.error(e); }
+    try { progHeroUI(S); } catch (e) { console.error(e); }
   }
-  // ---------- the playful screens: today's five solves on the timer, and the progress card at the top of Stats ----------
-  const DAY_GOAL = 5;
+  // ---------- the progress card at the top of Stats ----------
   const solveDaySet = () => new Set(Object.values(db.solves).flat().filter(x => !x.ex && !x.f2l).map(x => dayKey(x.t)));
   function bestRun(days) {   // the longest run of days in a row, ever
     let best = 0, run = 0, prev = null;
@@ -14467,18 +14476,6 @@ body { font-weight: 700; }
       const d = new Date(k + 'T12:00'); run = prev && Math.round((d - prev) / 864e5) === 1 ? run + 1 : 1; prev = d; best = Math.max(best, run);
     }
     return best;
-  }
-  function dayGoalUI(S) {
-    const el = $('dayGoal'); if (!el) return;
-    el.hidden = !S.n || showingExamples();
-    if (el.hidden) return;
-    const t0 = dayStart(), c = Object.values(db.solves).flat().filter(x => !x.ex && !x.f2l && x.t >= t0).length, k = S.streak;
-    const title = c >= DAY_GOAL ? 'Daily goal done!' : `${c} of ${DAY_GOAL} solves today`;
-    const note = c >= DAY_GOAL ? (k > 1 ? `${k}-day streak. Cubey is proud of you.` : 'Day one of your streak. See you tomorrow!')
-      : c ? `Streak safe${k > 1 ? ` (${k} days)` : ''}. ${plural(DAY_GOAL - c, 'more solve')} for today's goal.`
-      : k ? `One solve keeps your ${k}-day streak going` : 'One solve starts a streak';
-    el.classList.toggle('done', c >= DAY_GOAL);
-    el.innerHTML = `<span class="dg-dots" aria-hidden="true">${Array.from({ length: DAY_GOAL }, (_, i) => `<i${i < c ? ' class="on"' : ''}></i>`).join('')}</span><span class="dg-text"><b>${esc(title)}</b><span>${esc(note)}</span></span>`;
   }
   const BADGE_ICO = { star: 'M12 2l3 7 7 .6-5.3 4.7 1.6 7L12 17.6 5.7 21.3l1.6-7L2 9.6 9 9z', tick: 'M5 12.5l4.5 4.5L19 7', flame: 'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z', grid: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z' };
   const badgeKind = id => /^streak/.test(id) ? ['flame', '#FF9A3C'] : /^(sub|ao|ds)/.test(id) ? ['star', '#FFC531'] : /^(learned|oll|pll|f2l|coll|bgn)/.test(id) ? ['grid', '#4D8DFF'] : ['tick', '#3DD68C'];
