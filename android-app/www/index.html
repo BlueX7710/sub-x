@@ -392,7 +392,7 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .pf-st[aria-pressed="true"] i { background: var(--accent); color: var(--accent-ink); }
 .ds-nmb { min-width: 0; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline dotted; text-underline-offset: 3px; }
 /* the Smart cube box isn't in Progress any more (the Bluetooth button at the top connects); its "More" still opens it there */
-#statBody:not(.hw-more) > #smartPanel { display: none; }
+#statBody:not(.hw-more) > #smartPanel, .box-moving #statBody > #smartPanel { display: none; }
 .ds-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
 .ds-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .ds-live.on { color: var(--ready); }
@@ -5284,9 +5284,11 @@ body { font-weight: 700; }
     .map(([k, sel, name]) => { const e = document.querySelector('.side ' + sel); return { k, name, el: e && e.closest('.side > *') }; }).filter(b => b.el);
   for (const k of ['boxOrder', 'under', 'pinned', 'offSide']) if (db[k] !== undefined && !(Array.isArray(db[k]) && db[k].every(x => typeof x === 'string'))) delete db[k];
   // the order on screen now: your saved one (boxes it doesn't name keep their usual place after it), or the usual one from the CSS
+  // The Smart cube box isn't in it: it only opens from the Bluetooth button (hwPanel), always at the top.
   function boxKeys() {
-    if (db.boxOrder) { const known = db.boxOrder.filter(k => BOXES.some(b => b.k === k)); return known.concat(BOXES.map(b => b.k).filter(k => !known.includes(k))); }
-    return BOXES.map((b, i) => ({ k: b.k, o: +getComputedStyle(b.el).order || 0, i })).sort((a, b) => a.o - b.o || a.i - b.i).map(b => b.k);
+    const own = BOXES.filter(b => b.k !== 'smart');
+    if (db.boxOrder) { const known = db.boxOrder.filter(k => own.some(b => b.k === k)); return known.concat(own.map(b => b.k).filter(k => !known.includes(k))); }
+    return own.map((b, i) => ({ k: b.k, o: +getComputedStyle(b.el).order || 0, i })).sort((a, b) => a.o - b.o || a.i - b.i).map(b => b.k);
   }
   function boxApply() {
     const keys = db.boxOrder ? boxKeys() : null;
@@ -5298,7 +5300,7 @@ body { font-weight: 700; }
   const arrBox = k => BOXES.find(b => b.k === k);
   function arrHeads() {
     for (const b of BOXES) {
-      b.el.querySelector(':scope > .arr-head')?.remove();
+      b.el.querySelector(':scope > .arr-head')?.remove(); if (b.k === 'smart') continue;
       const h = document.createElement('div'); h.className = 'arr-head'; h.dataset.box = b.k;
       h.innerHTML = `<span class="arr-grip" aria-hidden="true">⠿</span><span>${esc(b.name)}${b.el.hidden ? ' <small>shows once you have data</small>' : ''}</span>`
         + `<button type="button" data-boxmv="-1" aria-label="Move ${esc(b.name)} up">▲</button>`
@@ -11170,7 +11172,7 @@ body { font-weight: 700; }
     const off = arr ? [] : offSideKeys();
     for (const b of BOXES) {
       // the Smart cube box never sits on the timer page: the Bluetooth button at the top connects, and its More opens this box
-      const pinned = b.k !== 'smart' && pins.includes(b.k), gone = !arr && !pinned && (b.k === 'session' || b.k === 'smart' || off.includes(b.k));
+      const pinned = b.k !== 'smart' && pins.includes(b.k), gone = b.k === 'smart' || (!arr && !pinned && (b.k === 'session' || off.includes(b.k)));
       const home = b.k === 'session' && sessHome ? sessHome
         : pinned ? (wide ? (simple ? $('sessHome') : leftBox(b) ? sideL : side) : $('underPanels'))
         : sheet || gone ? $('statBody') : three && leftBox(b) ? sideL : side;
