@@ -12407,7 +12407,7 @@ body { font-weight: 700; }
   // "Daily top 10" achievement, given once the day is over (dsJudge), when the board can't change any more.
   // DS_BOTS adds made-up times, spread over the day and over a range of speeds, so the board isn't empty while few
   // people play; they are the same for everyone (seeded by the date) and count in the ranking. Set it false to drop them.
-  const DS_SMART_END = '2026-12-27', DS_BOTS = true, DS_DNF = 999999999;
+  const DS_SMART_END = '2026-12-27', DS_BOTS = true, DS_PROF = false /* true: anyone's name on the Everyone board opens their profile */, DS_DNF = 999999999;
   var dsArm = null;   // the day whose Daily solve the timer is set up for (a var: newScramble reads it before this runs)
   const DS = { real: [], live: false, unsub: null, poll: 0, tick: 0, err: '', sending: false, day: '', seen: new Set() };
   const DS_TZ = 7 * 36e5;   // the day runs on Jakarta time (UTC+7): 00.00 WIB is 17.00 UTC the day before
@@ -13555,7 +13555,7 @@ body { font-weight: 700; }
     if (fr && !SY.user) h += `<div class="ds-board"><div class="ds-empty">Sign in to add friends and see how you do against them every day.<br><button type="button" class="pill-btn fr-in" data-act="signin">Sign in</button></div></div>`;
     else if (!F.length) h += `<div class="ds-board"><div class="ds-empty">${fr ? 'No friends yet.<br><button type="button" class="pill-btn fr-in" data-act="mefriends">Add friends</button>' : 'Nobody yet today. Be the first.'}</div></div>`;
     else {
-      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm">${syncHere && !x.me && !x.bot ? `<button type="button" class="ds-nmb" data-act="prof" data-uid="${esc(x.uid)}">${esc(fr && x.friend ? frName(x.uid) : String(x.name || 'Cuber'))}</button>` : `<span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>`}${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}</span></li>`;
+      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm">${(DS_PROF ? syncHere && !x.me && !x.bot : fr && x.friend) ? `<button type="button" class="ds-nmb" data-act="prof" data-uid="${esc(x.uid)}">${esc(fr && x.friend ? frName(x.uid) : String(x.name || 'Cuber'))}</button>` : `<span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>`}${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}</span></li>`;
       F.slice(0, show).forEach((x, i) => { rows.push(row(x, i)); if (!fr && i === 9 && F.length > 10) rows.push('<li class="ds-cut">Top 10 earn a badge when the day ends</li>'); });
       if (fMyIdx >= show) rows.push('<li class="ds-gap">⋯</li>', row(F[fMyIdx], fMyIdx));
       h += `<ol class="ds-board${fr ? ' fr' : ''}" aria-label="${fr ? "Today's times of you and your friends" : "Today's leaderboard"}">${rows.join('')}</ol>`;
