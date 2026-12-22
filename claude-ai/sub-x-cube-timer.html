@@ -705,6 +705,7 @@ body.timing .under-panels { visibility: hidden; }
 .box-moving #statBody > .panel { transition: box-shadow .15s; }
 .box-moving #statBody > .panel h2::after { content: none !important; }
 .box-moving #statBody summary { padding: 0; margin: 0; }
+#statBody > .backup-panel { order: 500; } .box-moving #statBody > .backup-panel { display: none; }   /* always last, and not one of the boxes you move */
 .box-moving #statBody > .mv-drag { position: relative; z-index: 2; box-shadow: 0 10px 28px rgb(0 0 0 / .35); cursor: grabbing; }
 .box-moving #statBody > .panel[hidden] { display: block !important; opacity: .6; }
 .mv { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 15px; }
