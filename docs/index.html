@@ -1243,6 +1243,11 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 .slow-list h4 { margin: 14px 0 0; font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; color: var(--muted); }
 .slow-list .phase-table { margin-top: 4px; font-size: 13px; }
 .slow-list .phase-table td, .slow-list .phase-table th { padding: 5px 4px; }
+@media (max-width: 520px) {   /* phones: the number of tries goes, so the times and the button fit the card */
+  .slow-list :is(th, td):nth-child(4) { display: none; }
+  .slow-list .phase-table th { font-size: 11px; letter-spacing: 0; padding-inline: 2px; }
+  .slow-list .phase-table td { padding-inline: 2px; }
+}
 .solves { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow-y: auto; font-variant-numeric: tabular-nums; }
 .solve-row { width: 100%; display: grid; grid-template-columns: 40px minmax(0, 1fr) 5.5em; gap: 8px; align-items: baseline; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 7px 4px; text-align: right; }
 .solve-row[aria-expanded="true"], .solve-row:active { background: var(--sunk); }
@@ -1299,8 +1304,8 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 #learnSub .chip[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: transparent; box-shadow: 0 1px 3px rgb(0 0 0 / .14); }
 @media (max-width: 600px) {
   /* the sections in a grid, all in view (no hunting sideways); a section's pages one sideways row that stays at the top */
-  .lsecs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
-  .lsecs.n3, .lsecs.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lsecs { display: grid; grid-template-columns: repeat(4, auto); gap: 2px; }   /* auto: a long name (Second block) takes room from the short ones */
+  .lsecs.n3, .lsecs.n6 { grid-template-columns: repeat(3, auto); }
   #learnChips .lsec { padding: 8px 2px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; font-size: 14px; letter-spacing: .01em; }
   #learnChips .lsec small { display: none; }
   .lsub { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: auto; border-radius: 16px; margin: 0 -4px 16px;
@@ -2481,12 +2486,12 @@ body.running .hw-pop { display: none; }
 .al-f i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .al-f.al-n i { background: var(--line-edge); } .al-f.al-l i { background: var(--flame); } .al-f.al-k i { background: var(--ready); }
 .al-f[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-.al-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; }
-.al-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 4px; border: 3px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 4px 0 var(--line); font-family: inherit; cursor: pointer; transition: transform .08s, box-shadow .08s; }
+.al-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.al-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 1px 4px; border: 3px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 4px 0 var(--line); font-family: inherit; cursor: pointer; transition: transform .08s, box-shadow .08s; }
 .al-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
 .al-tile > svg { width: 56px; height: 56px; display: block; }
 .al-lock svg { width: 12px; height: 12px; }
-.al-tile b { font-size: 13px; font-weight: 900; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.al-tile b { font-size: 12px; font-weight: 900; letter-spacing: -.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .al-tile.st-n { opacity: .78; }
 .al-tile.st-l { border-color: var(--flame); box-shadow: 0 4px 0 color-mix(in srgb, var(--flame) 70%, #000); }
 .al-tile.st-k { border-color: var(--ready); box-shadow: 0 4px 0 var(--ready-edge); }
@@ -5024,7 +5029,7 @@ body { font-weight: 700; }
       if (back.ev !== EV() || back.mode !== db.scrMode) back = null;
     }
     if (drill) {
-      scramble = (Cube.invert(Solver.faceTurns(drill.alg).join(' ')) + ' ' + ['', 'U', "U'", 'U2'][Math.floor(Math.random() * 4)]).trim();
+      scramble = Solver.simplify(Cube.tokens(Cube.invert(Solver.faceTurns(drill.alg).join(' ')) + ' ' + ['', 'U', "U'", 'U2'][Math.floor(Math.random() * 4)])).join(' ');
       $('scrLabel').innerHTML = `<strong>Drill: ${esc(drill.name)}</strong><span>Setup moves</span><button class="mini-btn" id="exitDrill" type="button">Back to scrambles</button>`;
       $('drillNote').hidden = false;
       $('drillNote').textContent = 'Hold a solved cube with yellow on top and green in front, do these setup moves, then solve the case. You may need to turn the top layer first so the case lines up. Drill times stay out of your session: each case keeps its own, shown on its card in Learn.';
@@ -8542,7 +8547,7 @@ body { font-weight: 700; }
     const auf = ['', 'U', "U'", 'U2'][Math.floor(Math.random() * 4)], opts = SLOT_PICKS[f2lt.slots].slots, slot = opts[Math.floor(Math.random() * opts.length)];
     const there = (slot && F2L_BACK.flatMap(g => g.items).find(x => x.id === 'f2lb:' + slot + c.id.slice(4))) || c;
     f2lt.c = c; f2lt.slot = there === c ? '' : slot; f2lt.alg = there.alg; f2lt.p3d = there.id;
-    f2lt.scr = there === c ? (Cube.invert(c.alg) + ' ' + auf).trim() : Solver.faceTurns(Cube.invert(there.alg) + ' ' + auf).join(' '); f2lt.shown = false;
+    f2lt.scr = there === c ? Solver.simplify(Cube.tokens(Cube.invert(c.alg) + ' ' + auf)).join(' ') : Solver.faceTurns(Cube.invert(there.alg) + ' ' + auf).join(' '); f2lt.shown = false;
     trStart(f2lt.scr, true);
   }
   function renderF2LT() {
@@ -9473,7 +9478,7 @@ body { font-weight: 700; }
   const is3x3 = s => ['333', 'oh'].includes(s.ev) && Cube.tokens(s.scr).length > 0 && Cube.tokens(s.scr).every(t => /^[URFDLB](2|')?$/.test(t));
   function renderSaved() {
     const body = $('learnBody');
-    if (!db.saved.length) { body.innerHTML = '<p class="empty">Nothing kept yet. In the Timer, finish a solve or open one in the list, and press <b>Keep</b>.</p>'; return; }
+    if (!db.saved.length) { body.innerHTML = '<p class="empty">Nothing saved yet. In the Timer, finish a solve or open one in the list, and press <b>Save</b> (the bookmark).</p>'; return; }
     const order = Object.keys(EVENTS);
     const list = db.saved.slice().sort((a, b) => order.indexOf(a.ev) - order.indexOf(b.ev) || eff(a) - eff(b));   // by puzzle, fastest first
     body.innerHTML = '<div class="cards">' + list.map(s => {
