@@ -663,6 +663,10 @@ body.timing .under-panels { visibility: hidden; }
 .qp-ord-h { flex: none; width: 54px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .qp-ord-h small { display: block; font-weight: 400; }
 .qp-ord { display: flex; flex-wrap: wrap; gap: 6px; }
+/* hold a session in its menu to delete it: red fills the line, and letting go early stops it */
+.fs-opt.fs-hold { background-image: linear-gradient(color-mix(in srgb, var(--hold) 38%, transparent), color-mix(in srgb, var(--hold) 38%, transparent)); background-repeat: no-repeat; background-size: 0 100%; -webkit-touch-callout: none; }
+.fs-opt.fs-hold.holding { background-size: 100% 100%; transition: background-size .65s linear .15s; }
+.fs-tip { margin: 0; padding: 6px 12px 8px; color: var(--muted); font: 13px/1.3 var(--font-body); letter-spacing: 0; text-transform: none; }
 .qc.ord { min-height: 34px; padding: 0 4px 0 8px; font-size: 13px; cursor: grab; touch-action: none; }
 .qc.ord.one { cursor: default; padding-left: 12px; }
 .qc.ord.drag { cursor: grabbing; opacity: .85; box-shadow: 0 6px 18px rgb(0 0 0 / .3); transform: scale(1.04); position: relative; z-index: 1; }
@@ -2523,6 +2527,8 @@ body { font-weight: 700; }
       const d = document.createElement('div'); d.className = 'fs-opt fs-act'; d.setAttribute('role', 'option'); d.setAttribute('aria-selected', 'false');
       d.id = 'fsOpt' + sel.options.length; d.dataset.i = sel.options.length; d.textContent = 'Combine sessions…';
       const hr = document.createElement('div'); hr.className = 'fs-rule'; hr.setAttribute('role', 'presentation'); m.append(hr, d);
+      const tip = document.createElement('p'); tip.className = 'fs-tip'; tip.textContent = 'Hold a session to delete it.'; m.append(tip);
+      fsHold(m, sel);
     }
     (b.closest('[role="dialog"]') || document.body).append(m);
     Object.assign(FS, { menu: m, sel, btn: b, kb, i: sel.selectedIndex });
@@ -2538,6 +2544,28 @@ body { font-weight: 700; }
     m.focus({ preventScroll: true });
     m.addEventListener('click', e => { const o = e.target.closest('.fs-opt'); if (o && o.getAttribute('aria-disabled') !== 'true') fsPick(+o.dataset.i); });
     m.addEventListener('keydown', fsKey);
+  }
+  // the session menu: hold a line for 0.8 s to delete that session (with Undo). Moving, scrolling or letting go stops it.
+  function fsHold(m, sel) {
+    let h = null, swallow = false;
+    const stop = () => { if (!h) return; clearTimeout(h.t); h.o.classList.remove('holding'); h = null; };
+    m.querySelectorAll('.fs-opt:not(.fs-act)').forEach(o => { if (sel.options[+o.dataset.i].value !== EV()) o.classList.add('fs-hold'); });
+    m.addEventListener('pointerdown', e => {
+      stop(); swallow = false;
+      const o = e.target.closest('.fs-opt:not(.fs-act)'); if (!o || e.button || !e.isPrimary) return;
+      const key = sel.options[+o.dataset.i].value;
+      h = { o, x: e.clientX, y: e.clientY, t: setTimeout(() => {
+        stop(); swallow = true; if (FS.menu !== m) return;
+        if (!db.sessions[key]) { toast("Main can't be deleted."); return; }
+        try { navigator.vibrate && navigator.vibrate(30); } catch (err) {}
+        fsClose(); sessRemove(key);
+      }, 800) };
+      o.classList.add('holding');
+    });
+    m.addEventListener('pointermove', e => { if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) stop(); });
+    for (const t of ['pointerup', 'pointercancel', 'pointerleave', 'scroll']) m.addEventListener(t, stop);
+    m.addEventListener('contextmenu', e => e.preventDefault());   // a long press on a phone
+    m.addEventListener('click', e => { if (swallow) { swallow = false; e.stopImmediatePropagation(); } }, true);   // the end of a hold isn't a pick
   }
   function fsMark(i, center) {
     const m = FS.menu; if (!m) return;
@@ -5234,11 +5262,17 @@ body { font-weight: 700; }
   $('sessDelete').addEventListener('click', () => {
     const key = db.event, s = db.sessions[key]; if (!s) return;
     if (!delArmed) { delArmed = true; $('sessDelete').textContent = `${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'} again to delete "${s.name}" (${db.solves[key].length} solve${db.solves[key].length === 1 ? '' : 's'})`; return; }
-    disarmDelete();
-    const solves = db.solves[key]; delete db.sessions[key]; delete db.solves[key];
-    switchSession(s.event); $('sessNote').textContent = '';
-    toast(`Deleted session "${s.name}"`, () => { db.sessions[key] = s; db.solves[key] = solves; switchSession(key); });
+    disarmDelete(); $('sessNote').textContent = ''; sessRemove(key);
   });
+  // deletes a session (the button above, or holding it in the session menu), with Undo; you stay where you are if it's another one
+  function sessRemove(key) {
+    const s = db.sessions[key], was = db.event === key; if (!s) return;
+    const solves = db.solves[key] || []; delete db.sessions[key]; delete db.solves[key];
+    if (db.lastSess[s.event] === key) db.lastSess[s.event] = s.event;
+    const show = to => { if (was) switchSession(to); else { save(); fillSessions(); renderStats(); } };
+    disarmDelete(); show(s.event);
+    toast(`Deleted session "${s.name}"`, () => { db.sessions[key] = s; db.solves[key] = solves; show(key); });
+  }
   // ---------- combine sessions: tick the ones to put together, pick the name to keep, one tap (with Undo) ----------
   const CMB = { on: new Set(), keep: '' };
   const cmbKeys = () => [EV()].concat(Object.keys(db.sessions).filter(k => db.sessions[k].event === EV()));
