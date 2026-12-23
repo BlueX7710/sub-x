@@ -88,5 +88,5 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
 - Never tested on real hardware: smart cubes (the owner has a GAN cube that needed charging), the
   phone camera, saving to Documents, and the app offline. The best first smart-cube test is
   Timer → Smart cube → Connect, then a Roux LSE case in Learn.
-- Optional: the old Netlify project `sub-x-cube-timer` is no longer used and could be deleted, with the
-  owner's OK.
+- The old Netlify project `sub-x-cube-timer` only sends people to subxcubing.com since 23 Dec 2026, with the times saved in their browser
+  (`#timer?sitemove=`); the old timer is at `/old.html`. Don't delete it: the redirect would stop.
