@@ -415,6 +415,8 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .ds-board li:nth-child(3) .ds-rk { background: linear-gradient(135deg, #F7C39A, #C9773D); color: #2A1404; }
 .ds-nm { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 700; }
 .ds-nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-real { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--ready); color: var(--surface); font-size: 12px; font-style: normal; font-weight: 900; }
+.ds-own { border: 0; background: none; padding: 6px 0; font: inherit; color: inherit; cursor: pointer; }
 .ds-nm svg { flex: none; color: var(--accent); opacity: .8; }
 .ds-tm { font-family: var(--font-mono); font-size: 15px; }
 .ds-board li.me { background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, var(--surface))); }
@@ -2693,7 +2695,7 @@ body { font-weight: 700; }
 <script>
   // Vercel Web Analytics: counts visits to subxcubing.com without cookies or anything that identifies a person
   // (docs/privacy.html). Only on the official site: Vercel answers /_vercel/insights there, nowhere else.
-  if (location.hostname === 'subxcubing.com') {
+  if (location.hostname === 'subxcubing.com' && !/^#own=/.test(location.hash)) {   // (nor the owner's private link)
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     var vs = document.createElement('script'); vs.defer = true; vs.src = '/_vercel/insights/script.js'; document.head.appendChild(vs);   // not named va: that would replace window.va
   }
@@ -4679,6 +4681,7 @@ body { font-weight: 700; }
   { const m = location.pathname.match(/^\/s\/([A-Za-z0-9]{7})\/?$/); if (m) try { history.replaceState(null, '', '/#s=' + m[1]); } catch (e) {} }
   function readHash() {
     let [v, q] = location.hash.slice(1).split('?');
+    if (/^own=/.test(v || '')) { try { history.replaceState(null, '', '#timer'); } catch (e) {} ownSet(v.slice(4)); v = 'timer'; }   // the owner's private link
     const lp = v === 'learn' && (/^set=(f2l|oll|pll)$/.exec(q || '') || [])[1];   // from the search pages (tools/seo-pages.js): straight to that Learn page
     if (lp) { try { history.replaceState(null, '', '#learn'); } catch (e) {} goLearn(lp, 'cfop'); return; }
     if (/^s=[A-Za-z0-9]{7}$/.test(v || '')) { openShortLink(v.slice(2)); try { history.replaceState(null, '', '#timer'); } catch (e) {} v = 'timer'; }
@@ -12505,6 +12508,22 @@ body { font-weight: 700; }
     }
     return all ? out : out.filter(b => b.at <= Date.now());
   }
+  // The owner's private link (#own=<key>, opened once; kept in db.own and synced with the account by mergeMe) shows which
+  // times on the board are from real people. Only the key's SHA-256 is here, so reading this file doesn't give the key
+  const OWN_HASH = 'f6c3c7b076cf7d3d37d48a26b491d4969f536cbadef624d300a8a7171d6b72a5';
+  let ownOn = false;
+  async function ownCheck() {
+    let ok = false;
+    try { if (/^[a-f0-9]{32}$/.test(db.own || '')) ok = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('subx-own:' + db.own)))].map(b => b.toString(16).padStart(2, '0')).join('') === OWN_HASH; } catch (e) {}
+    if (ok !== ownOn) { ownOn = ok; dsDraw(); }
+    return ok;
+  }
+  async function ownSet(k) {
+    const was = db.own; db.own = k; delete db.ownOff;
+    if (await ownCheck()) { save(); toast('Done. The Daily board now marks the real players, for you only.'); }
+    else { if (was) db.own = was; else delete db.own; await ownCheck(); }
+  }
+  setTimeout(ownCheck, 0);
   // the board: the people who posted (with your own time even before it's posted), and the made-up times, fastest first
   function dsBoard() {
     const day = dsDay(), me = SY.user && SY.user.uid, mine = dsMine(), seen = new Set(), L = [];
@@ -12643,7 +12662,7 @@ body { font-weight: 700; }
   // first account's copy), so one person's profile and friends never go into someone else's account
   function meOwner(uid) {
     if (db.meUid === uid) return;
-    if (db.meUid) { for (const k of ['foName', 'nameE', 'prof', 'profE', 'friends', 'friendGone', 'duels', 'profSig', 'cubes']) delete db[k]; FQ.sent = {}; FQ.inbox = []; FR.mineP = null; FR.edit = false; }
+    if (db.meUid) { for (const k of ['foName', 'nameE', 'prof', 'profE', 'friends', 'friendGone', 'duels', 'profSig', 'cubes', 'own', 'ownOff']) delete db[k]; FQ.sent = {}; FQ.inbox = []; FR.mineP = null; FR.edit = false; }
     db.meUid = uid; saveLocal();
   }
   // The newest edit of your name and of your profile wins (nameE, profE). With no edit time on either side (from before
@@ -12660,6 +12679,7 @@ body { font-weight: 700; }
       db.prof = { motto: String(q.motto || '').replace(/[<>]/g, '').slice(0, 40), color: q.color, best: q.best, badges: list(q.badges), bg: q.bg, st: list(q.st) };
       if (E(data.profE)) db.profE = data.profE;
     }
+    if (!db.own && /^[a-f0-9]{32}$/.test(data.own)) { db.own = data.own; ownCheck(); }
     // each device used to make its own friend code. Both keep working; every device shows the same one
     if (data.frCodeUid === uid && /^[A-Z0-9]{6}$/.test(data.frCode) && (db.frCodeUid !== uid || !db.frCode || data.frCode < db.frCode)) { db.frCode = data.frCode; db.frCodeUid = uid; }
     const okUid = u => typeof u === 'string' && /^[A-Za-z0-9]{10,64}$/.test(u) && u !== uid;
@@ -13639,12 +13659,13 @@ body { font-weight: 700; }
     }
     h += '</div>';
     if (SY.user && !(mine && mine.sent)) h += `<div class="ds-name"><label for="dsName">Your name on the board</label><input class="field" id="dsName" maxlength="20" value="${esc(foName())}"></div>`;
+    const own = ownOn && !db.ownOff;
     const fr = DS.tab === 'friends', F = fr ? frBoard(L) : L, fMyIdx = F.findIndex(x => x.me);
-    h += `<div class="ds-board-h"><div class="ds-seg" role="group" aria-label="Show"><button type="button" data-act="tab" data-tab="all" aria-pressed="${!fr}">Everyone</button><button type="button" data-act="tab" data-tab="friends" aria-pressed="${fr}">Friends${(db.friends || []).length ? ` <i>${db.friends.length}</i>` : ''}</button></div><span class="ds-live${DS.live ? ' on' : ''}"><i></i>${DS.live ? 'Live' : syncHere && !DS.failed ? 'Connecting…' : 'Offline'} · ${fr ? plural(F.filter(x => !x.notYet).length, 'solve') : plural(L.length, 'cuber')}</span></div>`;
+    h += `<div class="ds-board-h"><div class="ds-seg" role="group" aria-label="Show"><button type="button" data-act="tab" data-tab="all" aria-pressed="${!fr}">Everyone</button><button type="button" data-act="tab" data-tab="friends" aria-pressed="${fr}">Friends${(db.friends || []).length ? ` <i>${db.friends.length}</i>` : ''}</button></div><span class="ds-live${DS.live ? ' on' : ''}"><i></i>${DS.live ? 'Live' : syncHere && !DS.failed ? 'Connecting…' : 'Offline'} · ${fr ? plural(F.filter(x => !x.notYet).length, 'solve') : ownOn ? `<button type="button" class="ds-own" data-act="own" aria-pressed="${own}">${plural(L.length, 'cuber')}${own ? ` · ${L.filter(x => !x.bot).length} real` : ''}</button>` : plural(L.length, 'cuber')}</span></div>`;
     if (fr && !SY.user) h += `<div class="ds-board"><div class="ds-empty">Sign in to add friends and see how you do against them every day.<br><button type="button" class="pill-btn fr-in" data-act="signin">Sign in</button></div></div>`;
     else if (!F.length) h += `<div class="ds-board"><div class="ds-empty">${fr ? 'No friends yet.<br><button type="button" class="pill-btn fr-in" data-act="mefriends">Add friends</button>' : 'Nobody yet today. Be the first.'}</div></div>`;
     else {
-      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm">${(DS_PROF ? syncHere && !x.me && !x.bot : fr && x.friend) ? `<button type="button" class="ds-nmb" data-act="prof" data-uid="${esc(x.uid)}">${esc(fr && x.friend ? frName(x.uid) : String(x.name || 'Cuber'))}</button>` : `<span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>`}${x.smart ? DS_SMART_ICO : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}</span></li>`;
+      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm">${(DS_PROF ? syncHere && !x.me && !x.bot : fr && x.friend) ? `<button type="button" class="ds-nmb" data-act="prof" data-uid="${esc(x.uid)}">${esc(fr && x.friend ? frName(x.uid) : String(x.name || 'Cuber'))}</button>` : `<span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>`}${x.smart ? DS_SMART_ICO : ''}${own && !fr && !x.bot ? '<em class="ds-real">Real</em>' : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}</span></li>`;
       F.slice(0, show).forEach((x, i) => { rows.push(row(x, i)); if (!fr && i === 9 && F.length > 10) rows.push('<li class="ds-cut">Top 10 earn a badge when the day ends</li>'); });
       if (fMyIdx >= show) rows.push('<li class="ds-gap">⋯</li>', row(F[fMyIdx], fMyIdx));
       h += `<ol class="ds-board${fr ? ' fr' : ''}" aria-label="${fr ? "Today's times of you and your friends" : "Today's leaderboard"}">${rows.join('')}</ol>`;
@@ -13804,6 +13825,7 @@ body { font-weight: 700; }
     if (b.dataset.act === 'start') dsStart();
     else if (b.dataset.act === 'retry') dsSend();
     else if (b.dataset.act === 'go') dsGo();
+    else if (b.dataset.act === 'own') { if (db.ownOff) delete db.ownOff; else db.ownOff = 1; save(); dsDraw(); }   // the owner: hide the marks, for a screenshot
     else if (b.dataset.act === 'tab') { if (b.dataset.tab === 'friends') frTab(); else { DS.tab = 'all'; DS.seen = new Set(); dsDraw(); } }
     else if (b.dataset.act === 'mefriends') { dsShut(); frMeGo(); }
     else if (b.dataset.act === 'prof') {   // anyone on the board; closing their profile brings you back here
