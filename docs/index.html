@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sub-X: Free Speedcubing Timer and CFOP Trainer</title>
-<meta name="description" content="Free speedcubing timer and trainer: WCA scrambles and inspection, ao5/ao12 stats, CFOP and Roux lessons with every F2L, OLL and PLL case, trainers, and smart-cube splits. No ads, works offline.">
+<title>Sub-X: Cubing Trainer and Speedcubing Timer (CFOP, Roux)</title>
+<meta name="description" content="Sub-X is a free cubing trainer and speedcubing timer: WCA scrambles and inspection, ao5/ao12 stats, CFOP and Roux lessons with every F2L, OLL and PLL case, trainers, and smart-cube splits. No ads, works offline.">
 <link rel="canonical" href="https://subxcubing.com/">
+<!-- what Google shows as the site's name. The other search pages are made by tools/seo-pages.js -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://subxcubing.com/#site", "name": "Sub-X", "alternateName": ["SubX", "Sub-X Cubing", "SubX Cubing", "subxcubing.com"], "url": "https://subxcubing.com/"}, {"@type": "WebApplication", "name": "Sub-X", "alternateName": ["SubX", "Sub-X: CFOP & Roux Cube Timer"], "url": "https://subxcubing.com/", "image": "https://subxcubing.com/icon-512.png", "applicationCategory": "SportsApplication", "operatingSystem": "Web, Android", "browserRequirements": "Requires JavaScript", "description": "Cubing trainer and speedcubing timer with CFOP and Roux lessons, F2L, OLL and PLL practice, and smart cube splits.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "sameAs": ["https://play.google.com/store/apps/details?id=app.subx.cubetimer", "https://github.com/BlueX7710/sub-x"]}]}</script>
 <!-- the card a shared link shows (Reddit, Discord, iMessage, X, WhatsApp) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sub-X">
@@ -3031,6 +3033,7 @@ body { font-weight: 700; }
         </div>
       </section>
       <p class="acct-links"><button type="button" class="text-btn" id="fbOpen">Send feedback</button> · <button type="button" class="text-btn" id="newsAgain">What's new</button> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a></p>
+      <p class="acct-links">Guides: <a href="cubing-trainer">Trainer</a> · <a href="f2l-algorithms">F2L</a> · <a href="oll-algorithms">OLL</a> · <a href="pll-algorithms">PLL</a> · <a href="smart-cube-timer">Smart cubes</a> · <a href="what-does-sub-x-mean">What sub-X means</a></p>
     </div>
   </main>
 
@@ -4676,6 +4679,8 @@ body { font-weight: 700; }
   { const m = location.pathname.match(/^\/s\/([A-Za-z0-9]{7})\/?$/); if (m) try { history.replaceState(null, '', '/#s=' + m[1]); } catch (e) {} }
   function readHash() {
     let [v, q] = location.hash.slice(1).split('?');
+    const lp = v === 'learn' && (/^set=(f2l|oll|pll)$/.exec(q || '') || [])[1];   // from the search pages (tools/seo-pages.js): straight to that Learn page
+    if (lp) { try { history.replaceState(null, '', '#learn'); } catch (e) {} goLearn(lp, 'cfop'); return; }
     if (/^s=[A-Za-z0-9]{7}$/.test(v || '')) { openShortLink(v.slice(2)); try { history.replaceState(null, '', '#timer'); } catch (e) {} v = 'timer'; }
     if (/^c=/.test(v || '')) { const P = unpackLink(v.slice(2)); v = 'timer'; q = P ? P.toString() : ''; }   // a short share link
     if (q) {

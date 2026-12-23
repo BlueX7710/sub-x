@@ -15,6 +15,12 @@
       "permanent": false
     },
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "www.subxcubing.com" }],
+      "destination": "https://subxcubing.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "www.subxcubing.com" }],
       "destination": "https://subxcubing.com/:path*",

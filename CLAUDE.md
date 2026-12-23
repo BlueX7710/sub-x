@@ -68,6 +68,10 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   Terms tick, the beginner method's seven steps as cards (same ticks as Learn, `db.bgn`), then a first timed solve. `db.path` is 1 while they're on it.
   Everyone else gets the old agree card and never sees it. `?path=1` previews it for anyone and saves nothing. Shared with the claude.ai copy.
 
+- Search pages (website only): `docs/cubing-trainer.html`, `f2l-`, `oll-` and `pll-algorithms.html`, `smart-cube-timer.html`, `what-does-sub-x-mean.html` and `sitemap.xml`
+  are made by `node tools/seo-pages.js` from the algorithms and pictures in `docs/index.html`. Never edit them by hand; run it again after changing F2L, OLL or PLL (`--check` says
+  if they're out of date). Their buttons open `#learn?set=f2l|oll|pll` (`readHash`).
+
 ## Rules the code keeps
 
 - Every algorithm in Learn is checked in the cube model before it goes in (it must keep what it
