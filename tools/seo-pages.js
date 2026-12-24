@@ -66,7 +66,7 @@ function page(slug, title, desc, h1, body, faq) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${slug}">
-<meta property="og:image" content="${SITE}og.png">
+<meta property="og:image" content="${SITE}og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
