@@ -2393,7 +2393,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
             <input id="compLim" type="number" min="1" max="600" step="1" placeholder="none">
           </label>
           <button type="button" class="pill-btn" id="compStart">Start a round</button>
-          <span class="sess-note">A round like at a competition, with 15-second inspection: an average of 5, a mean of 3 for 6×6 and 7×7, or the best of 5 for blindfolded (no inspection). Cutoff: if neither of your first two solves beats it (the first one for 6×6 and 7×7), the round ends there. Time limit: a solve that reaches it, +2 included, is a DNF. Leave them empty for none.</span>
+          <span class="sess-note">A round like at a competition, with <span class="nb">15-second</span> inspection: an average of 5, a mean of 3 for 6×6 and 7×7, or the best of 5 for blindfolded (no inspection). Cutoff: if neither of your first two solves beats it (the first one for 6×6 and 7×7), the round ends there. Time limit: a solve that reaches it, +2 included, is a DNF. Leave them empty for none.</span>
         </div>
         </div>
         <div class="bar-group" role="group" aria-labelledby="grpSettings" id="grpSettingsBox">
@@ -2606,7 +2606,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
 <div class="p3d-overlay" id="agree" hidden role="dialog" aria-modal="true" aria-labelledby="agTitle" aria-describedby="agLead">
   <div class="p3d welcome agree">
     <h3 id="agTitle">Before you start</h3>
-    <p class="lead" id="agLead">Please read how Sub-X handles your data and the rules for using it. Your times stay in this page's storage on your device. If you're under 18, read them with a parent or guardian.</p>
+    <p class="lead" id="agLead">Please read how <span class="nb">Sub-X</span> handles your data and the rules for using it. Your times stay in this page's storage on your device. If you're under 18, read them with a parent or guardian.</p>
     <p class="agree-doc"><a class="pill-btn" href="https://subxcubing.com/privacy" target="_blank" rel="noopener">Privacy Policy</a><a class="pill-btn" href="https://subxcubing.com/terms" target="_blank" rel="noopener">Terms of Use</a></p>
     <label class="agree-check"><input type="checkbox" id="agBox"> <span>I have read and agree to the Terms of Use and the Privacy Policy.</span></label>
     <div class="row-btns"><button type="button" class="btn" id="agGo" disabled>Agree and continue</button></div>
@@ -3892,7 +3892,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (watch) opts.push(['watch', 'Link to watch my solve', 'Opens Sub-X and plays your solve in 3D, move by move.']);
     opts.push(['dare', 'Challenge a friend', `A link to this scramble: can they beat your ${fmtSolve(s)}?`]);
     $('shareTitle').textContent = 'Share';
-    $('shareBody').innerHTML = opts.map(([k, t, d]) => `<button type="button" class="share-opt" data-shareopt="${k}"><b>${t}</b><span>${esc(d)}</span></button>`).join('');
+    $('shareBody').innerHTML = opts.map(([k, t, d]) => `<button type="button" class="share-opt" data-shareopt="${k}"><b>${t}</b><span>${escNb(d)}</span></button>`).join('');
     $('shareSheet').hidden = false; dlgOpen($('shareSheet'));
   }
   function shareShut() { if (vidJob) { vidJob.cancel = true; vidJob = null; } if ($('shareSheet').hidden) return; $('shareSheet').hidden = true; dlgClose($('shareSheet')); }
@@ -4163,7 +4163,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       if (done > 4) done = dailyDone().length;
       dailyOn = d; dailyIdx = done; scramble = genScramble(EV(), seeded(`sub-x daily ${d} ${EV()} ${done}`));
       $('scrLabel').innerHTML = `<strong>Daily ${done + 1} of 5 · ${d}</strong><span class="sl-btns"><button class="mini-btn" id="shareScr" type="button">Share</button><button class="mini-btn" id="copyScr" type="button">Copy</button></span>`;
-      $('drillNote').hidden = false; $('drillNote').textContent = 'Everyone using Sub-X gets the same five scrambles today. Finish all five for your daily ao5, and compare it with friends.';
+      $('drillNote').hidden = false; $('drillNote').innerHTML = escNb('Everyone using Sub-X gets the same five scrambles today. Finish all five for your daily ao5, and compare it with friends.');
       $('scrCard').classList.add('drill');
       drawNetFor(scramble);
     } else {
@@ -6427,7 +6427,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     clock() {
       evScr.clock = evScr.clock || genClock(Math.random);
       const steps = Clock.solve(Clock.scramble(evScr.clock));
-      const li = o => `<li>${Clock.svg(o.was, o.pins)}<span><b>${o.a ? `${Math.abs(o.a)} ${o.a > 0 ? 'clockwise' : 'anticlockwise'}` : 'No turn'}</b>${o.a ? `Turn next to an up pin until ${o.say}.` : `Already there: ${o.say}.`}</span></li>`;
+      const li = o => `<li>${Clock.svg(o.was, o.pins)}<span><b>${o.a ? `${Math.abs(o.a)} ${o.a > 0 ? 'clockwise' : 'anticlockwise'}` : 'No turn'}</b>${o.a ? `Turn next to an up pin until ${escNb(o.say)}.` : `Already there: ${escNb(o.say)}.`}</span></li>`;
       return evTool('clock', 'Follow a whole solve', 'Scramble a solved clock with this and keep the side that faces you at the end. Yellow pins are up. Each picture is the clock before the turn.',
         `<h3>First side</h3><ol class="ev-steps clk">${steps.slice(0, 5).map(li).join('')}</ol><h3>Turn it over</h3><ol class="ev-steps clk" start="6">${steps.slice(5).map(li).join('')}</ol>`);
     },
@@ -6443,7 +6443,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
           out += `<rect x="${X}" y="${Y}" width="11" height="11" rx="1.5" fill="${PAL_WCA[s.f]}" stroke="#16181C" stroke-width=".6" opacity="${l ? 1 : 0.35}"/>${l ? `<text x="${X + 5.5}" y="${Y + 8.2}" text-anchor="middle" font-size="7.5" font-weight="700" fill="${dark ? '#fff' : '#16181C'}">${l}</text>` : ''}`; });
         return `<svg class="ev-net" viewBox="-1 -1 152 114" role="img" aria-label="The cube unfolded, a letter on each sticker">${out}</svg>`; };
       const table = (N, S) => `<table class="ev-table"><thead><tr><th scope="col">Letter</th><th scope="col">Sticker</th><th scope="col">Setup moves</th></tr></thead><tbody>${Object.keys(S).sort((a, b) => N[a] < N[b] ? -1 : 1).map(k => `<tr><td><b>${N[k]}</b></td><td>${k}</td><td class="alg">${esc(S[k] || 'none')}</td></tr>`).join('')}</tbody></table>`;
-      return `<p class="ev-read">White on top, green in front. A sticker's name is its side, then the other sides of its piece: FR is the front sticker of the front-right edge. Lw and Dw turn two layers.</p><div class="ev-two"><section class="panel"><h2>Edges</h2>${net(BLD_E)}<p>Buffer: B. Swap: the T perm.</p>${table(BLD_E, BLD_ES)}</section><section class="panel"><h2>Corners</h2>${net(BLD_C)}<p>Buffer: E. Swap: ${esc(Y_CORNERS)}</p>${table(BLD_C, BLD_CS)}</section></div>`;
+      return `<p class="ev-read">White on top, green in front. A sticker's name is its side, then the other sides of its piece: FR is the front sticker of the <span class="nb">front-right</span> edge. Lw and Dw turn two layers.</p><div class="ev-two"><section class="panel"><h2>Edges</h2>${net(BLD_E)}<p>Buffer: B. Swap: the T perm.</p>${table(BLD_E, BLD_ES)}</section><section class="panel"><h2>Corners</h2>${net(BLD_C)}<p>Buffer: E. Swap: ${esc(Y_CORNERS)}</p>${table(BLD_C, BLD_CS)}</section></div>`;
     },
   };
   document.addEventListener('click', e => {
@@ -6736,7 +6736,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
           <p class="lead">The same cross with white on top: ${esc(cross.sol.join(' ') || 'none')}</p>
           ${n ? '<button type="button" class="pill-btn" data-cross="3d">Watch in 3D</button>' : ''}
         </div>` : ''}
-        <p class="drill-stats">${H.length ? `Your times so far: ${H.length} cross${H.length === 1 ? '' : 'es'} · average planning ${(avgOfList(H, r => r.plan) / 1000).toFixed(1)} s · average cross ${fmt(avgOfList(H, r => r.solve))}${tpsLine(H)}` : 'Shortest crosses are found by Sub-X itself, offline.'}</p>
+        <p class="drill-stats">${H.length ? `Your times so far: ${H.length} cross${H.length === 1 ? '' : 'es'} · average planning ${(avgOfList(H, r => r.plan) / 1000).toFixed(1)} s · average cross ${fmt(avgOfList(H, r => r.solve))}${tpsLine(H)}` : 'Shortest crosses are found by <span class="nb">Sub-X</span> itself, offline.'}</p>
       </section></div>`;
     drawNet(cross.scr, 3, PAL_WCA, 'crossNet');
     const inp = $('crossTry'); inp.value = cross.try;
@@ -6802,7 +6802,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       <section class="panel">
         ${trClockHtml('X-cross')}
         <p class="lead">After scrambling, turn the cube over so white is on the bottom (z2: green stays in front). Plan the cross and one F2L pair together, as you would in inspection, then solve both. Pick the pair that is easiest to bring along with the cross.</p>
-        <label class="lead" for="xcTry" style="display:block;margin-bottom:6px">Your X-cross with white on the bottom (optional, to check it):</label>
+        <label class="lead" for="xcTry" style="display:block;margin-bottom:6px">Your <span class="nb">X-cross</span> with white on the bottom (optional, to check it):</label>
         <div class="cross-try"><input id="xcTry" class="own-scr" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. R' D F2 L U' L'"><button type="button" class="btn ghost" data-xc="check">Check</button></div>
         <p class="drill-note ${xc.checkClass}" id="xcCheck">${esc(xc.check)}</p>
         <div class="row-btns" style="margin-top:12px"><button type="button" class="btn ghost" data-xc="reveal">${xc.shown ? 'Hide shortest X-cross' : 'Show shortest X-cross'}</button></div>
@@ -6812,7 +6812,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
           <table class="phase-table sol-table"><thead><tr><th>Pair</th><th>Moves</th><th class="num">Turns</th></tr></thead><tbody>${list.map(s => `<tr><td>${XC_PAIRS[s.slot][0]}-${XC_PAIRS[s.slot][1]}<small>${XC_PAIRS[s.slot][2]} slot</small></td><td class="alg">${esc(s.moves ? CrossSolver.flip(s.moves).join(' ') || 'Already solved' : '–')}</td><td class="num">${s.moves ? s.n : '–'}</td></tr>`).join('')}</tbody></table>
           ${best ? `<button type="button" class="pill-btn" data-xc="3d">Watch the best in 3D</button>` : ''}
         </div>` : ''}
-        <p class="drill-stats">${H.length ? `Your times so far: ${H.length} X-cross${H.length === 1 ? '' : 'es'} · average planning ${(avgOfList(H, r => r.plan) / 1000).toFixed(1)} s · average X-cross ${fmt(avgOfList(H, r => r.solve))}${tpsLine(H)}` : 'The best X-cross is usually 6 to 8 moves, about one more than the cross alone.'}</p>
+        <p class="drill-stats">${H.length ? `Your times so far: ${H.length} X-cross${H.length === 1 ? '' : 'es'} · average planning ${(avgOfList(H, r => r.plan) / 1000).toFixed(1)} s · average X-cross ${fmt(avgOfList(H, r => r.solve))}${tpsLine(H)}` : 'The best <span class="nb">X-cross</span> is usually 6 to 8 moves, about one more than the cross alone.'}</p>
       </section></div>`;
     drawNet(xc.scr, 3, PAL_WCA, 'xcNet');
     const inp = $('xcTry'); inp.value = xc.try;
@@ -7042,7 +7042,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       </section>
       <section class="panel">
         ${trClockHtml('pair', true)}
-        <p class="lead">Find the white corner and its edge, recognize the case, then insert the pair into the ${SLOT_NAME[f2lt.slot]} slot.</p>
+        <p class="lead">Find the white corner and its edge, recognize the case, then insert the pair into the <span class="nb">${SLOT_NAME[f2lt.slot]}</span> slot.</p>
         <div class="row-btns tr-answer"><button type="button" class="btn ghost" data-f2lt="reveal"${trBusy() ? ' disabled' : ''}>${f2lt.shown ? 'Hide the answer' : 'Show the answer'}</button></div>
         ${f2lt.shown ? `<div class="cross-sol">
           <p><b>${esc(c.name)}</b> · ${esc((F2L.find(g => g.items.includes(c)) || {}).group || '')}</p>
@@ -7266,7 +7266,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
           <p class="alg">${esc([s.rot, ...s.moves].filter(Boolean).join(' ') || 'Already built')}</p>
           ${n ? '<button type="button" class="pill-btn" data-fbt="3d">Watch in 3D</button>' : ''}
         </div>` : ''}
-        <p class="drill-stats">${H.length ? `Your times so far: ${H.length} block${H.length === 1 ? '' : 's'} · average planning ${(avgOfList(H, r => r.plan) / 1000).toFixed(1)} s · average block ${fmt(avgOfList(H, r => r.solve))}${tpsLine(H)}` : 'Shortest blocks are found by Sub-X itself, offline, on all four sides.'}</p>
+        <p class="drill-stats">${H.length ? `Your times so far: ${H.length} block${H.length === 1 ? '' : 's'} · average planning ${(avgOfList(H, r => r.plan) / 1000).toFixed(1)} s · average block ${fmt(avgOfList(H, r => r.solve))}${tpsLine(H)}` : 'Shortest blocks are found by <span class="nb">Sub-X</span> itself, offline, on all four sides.'}</p>
       </section></div>`;
     drawNet(fbt.scr, 3, PAL_WCA, 'fbNet');
     const inp = $('fbTry'); inp.value = fbt.try;
@@ -7409,7 +7409,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
           <p class="alg">${esc(s.moves.join(' ') || 'Already done')}</p>
           ${n ? '<button type="button" class="pill-btn" data-rx="3d">Watch in 3D</button>' : ''}
         </div>` : ''}
-        <p class="drill-stats">${H.length ? `Your times so far: ${H.length} case${H.length === 1 ? '' : 's'} · average planning ${(avgOfList(H, r => r.plan) / 1000).toFixed(1)} s · average ${X.name} ${fmt(avgOfList(H, r => r.solve))}${tpsLine(H)}` : 'The shortest ways are found by Sub-X itself, offline.'}</p>
+        <p class="drill-stats">${H.length ? `Your times so far: ${H.length} case${H.length === 1 ? '' : 's'} · average planning ${(avgOfList(H, r => r.plan) / 1000).toFixed(1)} s · average ${X.name} ${fmt(avgOfList(H, r => r.solve))}${tpsLine(H)}` : 'The shortest ways are found by <span class="nb">Sub-X</span> itself, offline.'}</p>
         ${trOptsHtml('rx')}
       </section></div>`;
     const inp = $('rxTry'); inp.value = T.try;
@@ -8056,7 +8056,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
 
     const body = $('learnBody');
     if (learnSet === 'bgn') { renderBeginner(); return; }
-    if (learnSet === 'words') { body.innerHTML = `<div class="words">${WORDS.map(([h, p]) => `<div class="note-card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>`; return; }
+    if (learnSet === 'words') { body.innerHTML = `<div class="words">${WORDS.map(([h, p]) => `<div class="note-card"><h3>${esc(h)}</h3><p>${escNb(p)}</p></div>`).join('')}</div>`; return; }
     if (learnSet === 'notation') {
       body.innerHTML = `<div class="notation">${NOTATION.map(([h, p]) => `<div class="note-card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>`;
       return;
@@ -8311,7 +8311,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       </div></section>`).join('')}
       <section class="panel"><h3 class="bgn-ex-title">See a whole solve</h3><p class="bgn-goal">One scramble solved with these seven steps. Follow along on your own cube.</p>
         <button type="button" class="btn ghost" data-bgn="example" aria-expanded="${bgnEx.open}">${bgnEx.open ? 'Hide the example' : 'Show an example'}</button>${bgnExHtml()}</section>
-      <p class="callout plan-win"><b>What next</b>Time your solves in the Timer. Once you're under about a minute, CFOP's 2-look OLL and PLL make the last layer much quicker, and you already know some of it. <button type="button" class="pill-btn" data-lset="oll" data-in="cfop">2-look OLL</button> <button type="button" class="pill-btn" data-lset="pll2" data-in="cfop">2-look PLL</button></p></div>`;
+      <p class="callout plan-win"><b>What next</b>Time your solves in the Timer. Once you're under about a minute, CFOP's <span class="nb">2-look</span> OLL and PLL make the last layer much quicker, and you already know some of it. <button type="button" class="pill-btn" data-lset="oll" data-in="cfop">2-look OLL</button> <button type="button" class="pill-btn" data-lset="pll2" data-in="cfop">2-look PLL</button></p></div>`;
   }
   // the path: the seven steps as a winding trail of round buttons (done, next, still to do). Nothing is locked: a
   // button scrolls to its step. Under it, the next step and one big button.
@@ -8652,7 +8652,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
         <p class="coach-tip">Tip: ${esc(tip)}</p>
         <div class="row-btns"><button type="button" class="btn" data-coach="drill">${P.done ? `Keep drilling (${P.done} of ${P.need})` : 'Drill it now'}</button><button type="button" class="pill-btn" data-coach="watch">Watch in 3D</button><button type="button" class="pill-btn" data-coach="skip">${force ? 'Skip' : 'Later'}</button></div>`;
     } else if (coachMsg.ask) {
-      h = `<b>That one was slow</b><p>${fmt(coachMsg.ms)}, against your ao12 of ${fmt(coachMsg.avg)}. Where did you get stuck? ${statMethod() === 'beginner' ? 'Sub-X opens the lesson for it.' : 'Sub-X opens the trainer for it, starting with your slowest cases.'}</p>
+      h = `<b>That one was slow</b><p>${fmt(coachMsg.ms)}, against your ao12 of ${fmt(coachMsg.avg)}. Where did you get stuck? ${statMethod() === 'beginner' ? '<span class="nb">Sub-X</span> opens the lesson for it.' : '<span class="nb">Sub-X</span> opens the trainer for it, starting with your slowest cases.'}</p>
         <div class="row-btns">${stepSet().steps.map((n, i) => `<button type="button" class="pill-btn" data-coach="go:${i}">${n}</button>`).join('')}<button type="button" class="pill-btn" data-coach="skip">Not stuck</button></div>
         <p class="coach-tip">On the website or in the app, a smart cube lets Sub-X see each step and name the exact case.</p>`;
     } else {
@@ -9304,7 +9304,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     $('achStreak').innerHTML = `<span class="streak-big">${streakCube(K.on, 56)}</span>` + esc(streakLine(S.streak, K, S.today));
     if (!$('streakPop').hidden) streakPopFill(S.streak, K, S.today);
     achDay = dayKey(Date.now());
-    $('achGrid').innerHTML = ACH.slice().sort((a, b) => !!db.ach[b[0]] - !!db.ach[a[0]]).map(([id, name, how]) => `<div class="ach ${db.ach[id] ? 'got' : 'locked'}"><b>${esc(name)}</b>${esc(how)}${db.ach[id] ? `<br>${shortDate(db.ach[id], false)}` : ''}</div>`).join('');
+    $('achGrid').innerHTML = ACH.slice().sort((a, b) => !!db.ach[b[0]] - !!db.ach[a[0]]).map(([id, name, how]) => `<div class="ach ${db.ach[id] ? 'got' : 'locked'}"><b>${esc(name)}</b>${escNb(how)}${db.ach[id] ? `<br>${shortDate(db.ach[id], false)}` : ''}</div>`).join('');
     try { progHeroUI(S); } catch (e) { console.error(e); }
   }
   // ---------- the progress card at the top of Stats ----------
@@ -9459,7 +9459,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const el = $('pathSheet'), D = ptD(), n = PATH.filter((_, i) => D[i]).length, next = ptNext(), s = PT.scr;
     let h = '';
     if (s === 'hello') h = `<div class="pt">${ptBg('hello')}<div class="pt-top">${ptLogo}</div>
-      <div class="pt-hill"><div class="pt-say"><h1 tabindex="-1" id="ptTitle">Hi, I'm Cubey!</h1><p>I'll take you from a mixed-up cube to a solved one. Then we'll time it.</p><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><path d="M0 0h30L8 20z" fill="#fff"/></svg></div>${CUBEY_SVG(190, 'bob')}</div>
+      <div class="pt-hill"><div class="pt-say"><h1 tabindex="-1" id="ptTitle">Hi, I'm Cubey!</h1><p>I'll take you from a <span class="nb">mixed-up</span> cube to a solved one. Then we'll time it.</p><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><path d="M0 0h30L8 20z" fill="#fff"/></svg></div>${CUBEY_SVG(190, 'bob')}</div>
       <section class="pt-sheet"><label class="pt-agree${PT.ask ? ' ask' : ''}"><input type="checkbox" id="ptAgree"${PT.agreed ? ' checked' : ''}${PT.ask ? ' aria-describedby="ptAsk"' : ''}><span>I agree to the <a href="https://subxcubing.com/terms" target="_blank" rel="noopener">Terms</a> and <a href="https://subxcubing.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Under 18? Read them with a parent or guardian.${PT.ask ? ' <b id="ptAsk" role="alert">Tick this first.</b>' : ''}</span></label>
         <button type="button" class="pt-btn" data-pt="teach">Teach me from the start</button><button type="button" class="pt-btn soft" data-pt="time">I can solve one. Time me</button>
         <div class="pt-links"><button type="button" data-pt="old">I already use Sub-X</button>${PT.app ? '<a href="https://play.google.com/store/apps/details?id=app.subx.cubetimer&amp;referrer=utm_source%3Dsite%26utm_campaign%3Dwelcome" target="_blank" rel="noopener">Get the Android app</a>' : ''}</div></section></div>`;
@@ -9659,7 +9659,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     function newsClose() { db.seenNews = NEWS.v; save(); $('news').hidden = true; dlgClose($('news')); }
     function newsOpen() {
       try { $('nwDate').textContent = new Date(NEWS.v + 'T12:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
-      $('nwList').innerHTML = NEWS.items.map(t => `<li>${esc(t)}</li>`).join('');
+      $('nwList').innerHTML = NEWS.items.map(t => `<li>${escNb(t)}</li>`).join('');
       const m = native && navigator.userAgent.match(/SubX\/(\d+)\.(\d+)/), old = m && (+m[1] * 100 + +m[2] < LATEST_APP[0] * 100 + LATEST_APP[1]);
       $('nwApp').hidden = !old;
       if (old) $('nwApp').innerHTML = /SubXGitHub\//.test(navigator.userAgent)

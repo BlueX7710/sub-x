@@ -23,7 +23,10 @@ ul, ol { padding-left: 24px; }
 a { color: var(--accent); }
 .draft { background: var(--warnbg); color: var(--warnink); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin: 0 0 16px; }
 .owner { background: var(--warnbg); color: var(--warnink); border-radius: 4px; padding: 0 4px; font-weight: 600; }
-.pages { font-size: 14px; }
+.nb, .pages a { white-space: nowrap; }
+.pages { font-size: 14px; display: flex; flex-wrap: wrap; margin-left: -14px; clip-path: inset(-4px -4px -4px 11px); }   /* each link brings its own dot, cut off where a line starts */
+.pages span { position: relative; padding-left: 14px; }
+.pages span::before { content: "·"; position: absolute; left: 5px; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
 th, td { text-align: left; vertical-align: top; border-top: 1px solid var(--line); padding: 6px 8px 6px 0; }
 </style>
@@ -31,65 +34,65 @@ th, td { text-align: left; vertical-align: top; border-top: 1px solid var(--line
 <body>
 <main>
   <h1>Sub-<span>X</span> privacy policy</h1>
-  <p class="muted">For the Sub-X website (subxcubing.com, also at its earlier address bluex7710.github.io/sub-x), the Sub-X Android app (from Google Play or GitHub) and the Sub-X page on claude.ai. Last updated 21 December 2026.</p>
-  <p class="pages"><a href="terms.html">Terms of Service</a> · <a href="refunds.html">Refunds and cancelling</a></p>
+  <p class="muted">For the <span class="nb">Sub-X</span> website (subxcubing.com, also at its earlier address bluex7710.github.io/sub-x), the <span class="nb">Sub-X</span> Android app (from Google Play or GitHub) and the <span class="nb">Sub-X</span> page on claude.ai. Last updated <span class="nb">21 December 2026</span>.</p>
+  <p class="pages"><span><a href="terms.html">Terms of Service</a></span> <span><a href="refunds.html">Refunds and cancelling</a></span></p>
 
   <h2>The short version</h2>
   <ul>
-    <li>Sub-X has <b>no ads and no tracking</b>. It doesn't sell your data or share it for advertising. The website and the Android app count visits with Vercel Web Analytics, which uses no cookies and doesn't identify you (<a href="#visit-counts">more</a>).</li>
+    <li><span class="nb">Sub-X</span> has <b>no ads and no tracking</b>. It doesn't sell your data or share it for advertising. The website and the Android app count visits with Vercel Web Analytics, which uses no cookies and doesn't identify you (<a href="#visit-counts">more</a>).</li>
     <li>You can use the timer and trainers <b>without an account</b>. Then your times stay on your device, and all we get is an anonymous visit count.</li>
-    <li>If you <b>sign in with Google</b> to sync, Sub-X keeps a copy of your times in Google Firebase that only your account can read.</li>
-    <li>If you buy <b>Sub-X Pro</b>, Google Play or Paddle takes the payment and RevenueCat keeps a record of your subscription.</li>
+    <li>If you <b>sign in with Google</b> to sync, <span class="nb">Sub-X</span> keeps a copy of your times in Google Firebase that only your account can read.</li>
+    <li>If you buy <b><span class="nb">Sub-X</span> Pro</b>, Google Play or Paddle takes the payment and RevenueCat keeps a record of your subscription.</li>
     <li>You can <b>delete your account and synced data</b> any time: <a href="#delete-account">see how</a>.</li>
   </ul>
 
   <h2>Who is responsible for your data</h2>
-  <p>Sub-X is run by Blue_X, the developer of Sub-X, in Indonesia ("we"). We decide how your data is used (in data-protection terms, we're the "controller"). Contact: <a href="mailto:subbxcubing@gmail.com">subbxcubing@gmail.com</a>. The same address is our contact for privacy questions, grievances and data-protection requests in every country.</p>
+  <p><span class="nb">Sub-X</span> is run by Blue_X, the developer of <span class="nb">Sub-X</span>, in Indonesia ("we"). We decide how your data is used (in <span class="nb">data-protection</span> terms, we're the "controller"). Contact: <a href="mailto:subbxcubing@gmail.com">subbxcubing@gmail.com</a>. The same address is our contact for privacy questions, grievances and <span class="nb">data-protection</span> requests in every country.</p>
 
-  <h2>Using Sub-X without signing in</h2>
+  <h2>Using <span class="nb">Sub-X</span> without signing in</h2>
   <ul>
     <li><b>Your solves, sessions, settings, learned cases, trainer times, achievements, saved solves and races</b> are saved in your browser's or the app's storage on your device. Clearing the site's data or uninstalling the app deletes them.</li>
     <li><b>A photo you pick for the Custom look</b> stays on your device. It isn't synced or put in backups.</li>
     <li><b>Backups</b> are files you choose to save, and they stay wherever you put them.</li>
-    <li>This storage is needed for features you ask for, so Sub-X doesn't show a cookie banner. Sub-X sets no advertising or analytics cookies.</li>
+    <li>This storage is needed for features you ask for, so <span class="nb">Sub-X</span> doesn't show a cookie banner. <span class="nb">Sub-X</span> sets no advertising or analytics cookies.</li>
   </ul>
 
   <h2 id="visit-counts">Counting visits to the website and app</h2>
   <ul>
-    <li>On subxcubing.com, which the Android app also loads, <b>Vercel Web Analytics</b> counts visits so we can see how many people use Sub-X. When Sub-X opens it records the website that sent you there, your country, and your browser, operating system and kind of device.</li>
+    <li>On subxcubing.com, which the Android app also loads, <b>Vercel Web Analytics</b> counts visits so we can see how many people use <span class="nb">Sub-X</span>. When <span class="nb">Sub-X</span> opens it records the website that sent you there, your country, and your browser, operating system and kind of device.</li>
     <li>It also records whether you opened the website or the app, and <b>which of five groups you're in</b>, so we can see how many people practice regularly: no earlier solves, solves on 1 day, on 2 to 6 days, on 7 or more days (of the last 28), or back after a break. Your device works out the group from the solves saved on it and sends only the group, never your times or dates.</li>
-    <li>On the Sub-X Pro screen it counts the same way <b>which step you reached</b>: opening the screen, tapping the monthly or yearly plan, starting checkout, or keeping Pro free for now. That shows us whether the Pro screen is clear. It sends only the step and whether it was the website or the app, never who you are or what you paid.</li>
+    <li>On the <span class="nb">Sub-X</span> Pro screen it counts the same way <b>which step you reached</b>: opening the screen, tapping the monthly or yearly plan, starting checkout, or keeping Pro free for now. That shows us whether the Pro screen is clear. It sends only the step and whether it was the website or the app, never who you are or what you paid.</li>
     <li>It uses <b>no cookies</b> and stores nothing on your device. It doesn't record your name, email or times, and it doesn't follow you to other websites. To tell visits apart it uses a code made from your request that is thrown away after 24 hours, so you can't be recognised from one day to the next.</li>
     <li>We only see totals. Vercel processes this as our service provider. The claude.ai page, the old github.io address and the app's offline copy don't count visits.</li>
   </ul>
 
   <h2>Signing in with Google (optional, website and Android app)</h2>
   <ul>
-    <li>Sign-in uses Google Firebase Authentication. Sub-X receives your Google account's <b>ID, name, email address and profile picture</b>. It shows the picture and email on the Account page and uses the ID to find your synced data. Firebase also handles your IP address and device details to keep sign-in secure.</li>
-    <li>While you're signed in, <b>everything a backup holds</b> is copied to Google Cloud Firestore under your account and kept in step with your other devices: solves (times, scrambles, dates, penalties and, from a smart cube, your moves and step times), your smart cube's name and Bluetooth address (so it connects on your other devices), sessions, learned cases, trainer times, achievements, saved solves and settings. Firebase's security rules let only your signed-in account read or change it.</li>
+    <li><span class="nb">Sign-in</span> uses Google Firebase Authentication. <span class="nb">Sub-X</span> receives your Google account's <b>ID, name, email address and profile picture</b>. It shows the picture and email on the Account page and uses the ID to find your synced data. Firebase also handles your IP address and device details to keep <span class="nb">sign-in</span> secure.</li>
+    <li>While you're signed in, <b>everything a backup holds</b> is copied to Google Cloud Firestore under your account and kept in step with your other devices: solves (times, scrambles, dates, penalties and, from a smart cube, your moves and step times), your smart cube's name and Bluetooth address (so it connects on your other devices), sessions, learned cases, trainer times, achievements, saved solves and settings. Firebase's security rules let only your <span class="nb">signed-in</span> account read or change it.</li>
     <li>Signing out stops syncing. The times on each device stay there.</li>
-    <li><b>Friends, profiles, duels and battles</b> (only if you use them): your friend code, your profile (the name you pick, colour, motto, your 3×3 bests, the best time, badges and stats you choose to show, your duel record and when Sub-X was last open, shown as "Online now"), your friend requests, your daily duel times and, during a live battle, your status, time and your smart cube's position and last turns are stored in Firestore. Other signed-in people can look up your code and profile; only you and the friend involved see a request, duel or battle. Your Daily solve time and name are on a public board for that day.</li>
+    <li><b>Friends, profiles, duels and battles</b> (only if you use them): your friend code, your profile (the name you pick, colour, motto, your 3×3 bests, the best time, badges and stats you choose to show, your duel record and when <span class="nb">Sub-X</span> was last open, shown as "Online now"), your friend requests, your daily duel times and, during a live battle, your status, time and your smart cube's position and last turns are stored in Firestore. Other <span class="nb">signed-in</span> people can look up your code and profile; only you and the friend involved see a request, duel or battle. Your Daily solve time and name are on a public board for that day.</li>
   </ul>
 
-  <h2>Sub-X Pro subscriptions</h2>
+  <h2><span class="nb">Sub-X</span> Pro subscriptions</h2>
   <ul>
-    <li>Sub-X Pro needs you to sign in with Google, so your subscription works on every device you use.</li>
+    <li><span class="nb">Sub-X</span> Pro needs you to sign in with Google, so your subscription works on every device you use.</li>
     <li><b>In the Google Play app</b>, Google Play takes the payment under Google's own terms and privacy policy.</li>
     <li><b>On the website</b> (when website payments open), <b>Paddle</b> takes the payment (card, PayPal or Apple Pay) as the seller of record. The checkout is filled in with your Google account's email. Paddle also collects your name, billing country or postcode and payment details, and uses your IP address for tax and fraud checks. Paddle decides how it uses this data itself. The GitHub version of the app sends you to the website to subscribe.</li>
-    <li>Sub-X never sees or stores your card or PayPal details.</li>
-    <li><b>RevenueCat</b> keeps the subscription record: your account ID (your Google sign-in's Firebase ID), which plan you have, which store it came from, when it started, renews or ends, whether it's a free trial, your country and currency, your email address if you bought on the website (the checkout passes it on), and technical details its software sends (such as the platform and app version). Sub-X uses it only to know whether Pro is on.</li>
+    <li><span class="nb">Sub-X</span> never sees or stores your card or PayPal details.</li>
+    <li><b>RevenueCat</b> keeps the subscription record: your account ID (your Google <span class="nb">sign-in</span>'s Firebase ID), which plan you have, which store it came from, when it started, renews or ends, whether it's a free trial, your country and currency, your email address if you bought on the website (the checkout passes it on), and technical details its software sends (such as the platform and app version). <span class="nb">Sub-X</span> uses it only to know whether Pro is on.</li>
     <li>See <a href="https://www.revenuecat.com/privacy">RevenueCat's</a>, <a href="https://www.paddle.com/legal/privacy">Paddle's</a> and <a href="https://policies.google.com/privacy">Google's</a> privacy policies.</li>
   </ul>
 
   <h2>Sending feedback</h2>
   <ul>
-    <li><b>Signed in:</b> your message is saved under your account in Firebase, with the kind (bug, idea or praise), the Sub-X version, your device's operating system and version, the window size and the look you use, so we can reproduce problems. Only we read it.</li>
-    <li><b>Not signed in:</b> Sub-X opens GitHub's "new issue" page with your text filled in. If you post it, it's <b>public</b> on GitHub, under GitHub's terms and privacy policy. Don't put personal details in it.</li>
+    <li><b>Signed in:</b> your message is saved under your account in Firebase, with the kind (bug, idea or praise), the <span class="nb">Sub-X</span> version, your device's operating system and version, the window size and the look you use, so we can reproduce problems. Only we read it.</li>
+    <li><b>Not signed in:</b> <span class="nb">Sub-X</span> opens GitHub's "new issue" page with your text filled in. If you post it, it's <b>public</b> on GitHub, under GitHub's terms and privacy policy. Don't put personal details in it.</li>
     <li>If you email us, we keep the emails to answer you.</li>
   </ul>
 
-  <h2>Daily face-off (when it's switched on)</h2>
-  <p>The face-off isn't switched on yet. When it is: if you finish the Daily 5 while signed in, Sub-X posts to that day's board: your <b>display name</b> (a random "Cuber 1234" unless you change it), your five times, your average and the time you posted. <b>Anyone signed in to Sub-X can see the board.</b> The entry is stored under your account ID, and a challenge link you send contains that ID. Don't use your real full name as your display name. Before it's switched on, we'll add here how long board entries are kept and how they're deleted.</p>
+  <h2>Daily <span class="nb">face-off</span> (when it's switched on)</h2>
+  <p>The <span class="nb">face-off</span> isn't switched on yet. When it is: if you finish the Daily 5 while signed in, <span class="nb">Sub-X</span> posts to that day's board: your <b>display name</b> (a random "Cuber 1234" unless you change it), your five times, your average and the time you posted. <b>Anyone signed in to <span class="nb">Sub-X</span> can see the board.</b> The entry is stored under your account ID, and a challenge link you send contains that ID. Don't use your real full name as your display name. Before it's switched on, we'll add here how long board entries are kept and how they're deleted.</p>
 
   <h2>Things you share yourself</h2>
   <ul>
@@ -99,23 +102,23 @@ th, td { text-align: left; vertical-align: top; border-top: 1px solid var(--line
 
   <h2>Permissions the app asks for</h2>
   <ul>
-    <li><b>Microphone:</b> only when you connect a Stackmat timer. Sub-X reads the timer's data signal from the microphone input on your device. Nothing is recorded, saved or sent.</li>
-    <li><b>Bluetooth (and, on Android 11 and older, location):</b> only to find and connect a smart cube. Android needs the location permission for Bluetooth scanning on those versions. Sub-X doesn't use your location. Your cube's moves are processed on your device.</li>
+    <li><b>Microphone:</b> only when you connect a Stackmat timer. <span class="nb">Sub-X</span> reads the timer's data signal from the microphone input on your device. Nothing is recorded, saved or sent.</li>
+    <li><b>Bluetooth (and, on Android 11 and older, location):</b> only to find and connect a smart cube. Android needs the location permission for Bluetooth scanning on those versions. <span class="nb">Sub-X</span> doesn't use your location. Your cube's moves are processed on your device.</li>
     <li><b>Files:</b> only when you save or restore a backup, or pick a photo for the Custom look.</li>
   </ul>
 
   <h2>Beta testers</h2>
-  <p>If you join the Sub-X testers Google Group or a Google Play test, we see the email address of the Google account you join with, and use it only to give you test versions. Leave the group any time to be removed.</p>
+  <p>If you join the <span class="nb">Sub-X</span> testers Google Group or a Google Play test, we see the email address of the Google account you join with, and use it only to give you test versions. Leave the group any time to be removed.</p>
 
   <h2>Why we use your data (legal bases)</h2>
   <table>
     <tr><th>What</th><th>Why</th><th>Legal basis</th></tr>
-    <tr><td>Sign-in and sync</td><td>To give you the sync you asked for</td><td>Our contract with you (the Terms)</td></tr>
-    <tr><td>Sub-X Pro records</td><td>To know whether you have Pro, handle cancelling and refunds</td><td>Contract; keeping tax and purchase records where the law requires it</td></tr>
-    <tr><td>Feedback and emails</td><td>To answer you and fix problems</td><td>Our legitimate interest in improving Sub-X, which you can object to</td></tr>
-    <tr><td>Face-off board</td><td>To show your Daily 5 result to other cubers, which you choose to do</td><td>Contract</td></tr>
-    <tr><td>Visit counts</td><td>To see how many people use Sub-X and how many practice regularly</td><td>Our legitimate interest in improving Sub-X, which you can object to</td></tr>
-    <tr><td>Security details (IP address, device)</td><td>To keep sign-in and payments safe</td><td>Legitimate interest; legal obligations</td></tr>
+    <tr><td><span class="nb">Sign-in</span> and sync</td><td>To give you the sync you asked for</td><td>Our contract with you (the Terms)</td></tr>
+    <tr><td><span class="nb">Sub-X</span> Pro records</td><td>To know whether you have Pro, handle cancelling and refunds</td><td>Contract; keeping tax and purchase records where the law requires it</td></tr>
+    <tr><td>Feedback and emails</td><td>To answer you and fix problems</td><td>Our legitimate interest in improving <span class="nb">Sub-X</span>, which you can object to</td></tr>
+    <tr><td><span class="nb">Face-off</span> board</td><td>To show your Daily 5 result to other cubers, which you choose to do</td><td>Contract</td></tr>
+    <tr><td>Visit counts</td><td>To see how many people use <span class="nb">Sub-X</span> and how many practice regularly</td><td>Our legitimate interest in improving <span class="nb">Sub-X</span>, which you can object to</td></tr>
+    <tr><td>Security details (IP address, device)</td><td>To keep <span class="nb">sign-in</span> and payments safe</td><td>Legitimate interest; legal obligations</td></tr>
   </table>
 
   <h2>Who else handles your data</h2>
@@ -123,21 +126,21 @@ th, td { text-align: left; vertical-align: top; border-top: 1px solid var(--line
     <li><b>Google</b> (Firebase Authentication and Cloud Firestore, as our service provider; Google Play and Google Groups under Google's own terms). <a href="https://firebase.google.com/support/privacy">Firebase privacy</a>.</li>
     <li><b>RevenueCat</b> (subscription records, as our service provider).</li>
     <li><b>Paddle</b> (website payments, as the seller of record and its own controller).</li>
-    <li><b>Vercel</b> hosts the website on subxcubing.com and counts visits (see <a href="#visit-counts">Counting visits</a>). <b>GitHub</b> hosts the earlier address and the Android app's web content. The fonts come from Sub-X's own website. <b>Google (gstatic.com)</b> serves the sign-in code when you sign in. <b>jsDelivr</b> serves the payment code when you open the website checkout. Like any website, these services see your IP address when your device downloads files from them.</li>
-    <li><b>Anthropic</b> hosts the Sub-X page on claude.ai, under Anthropic's own terms and privacy policy. That page has no sign-in, sync or payments: its times stay in your browser's storage.</li>
-    <li><b>Cloudflare</b> (when it's switched on: runs the small server that cancels a Google Play subscription or deletes your RevenueCat record when you ask in Sub-X. It checks your sign-in and stores nothing).</li>
-    <li>Anyone the law requires us to give data to, such as a court order. If Sub-X is ever taken over by someone else, your data would go with it under this policy, and we'd tell you first.</li>
+    <li><b>Vercel</b> hosts the website on subxcubing.com and counts visits (see <a href="#visit-counts">Counting visits</a>). <b>GitHub</b> hosts the earlier address and the Android app's web content. The fonts come from <span class="nb">Sub-X</span>'s own website. <b>Google (gstatic.com)</b> serves the <span class="nb">sign-in</span> code when you sign in. <b>jsDelivr</b> serves the payment code when you open the website checkout. Like any website, these services see your IP address when your device downloads files from them.</li>
+    <li><b>Anthropic</b> hosts the <span class="nb">Sub-X</span> page on claude.ai, under Anthropic's own terms and privacy policy. That page has no <span class="nb">sign-in</span>, sync or payments: its times stay in your browser's storage.</li>
+    <li><b>Cloudflare</b> (when it's switched on: runs the small server that cancels a Google Play subscription or deletes your RevenueCat record when you ask in <span class="nb">Sub-X</span>. It checks your <span class="nb">sign-in</span> and stores nothing).</li>
+    <li>Anyone the law requires us to give data to, such as a court order. If <span class="nb">Sub-X</span> is ever taken over by someone else, your data would go with it under this policy, and we'd tell you first.</li>
   </ul>
-  <p>We don't sell your personal data or "share" it for cross-context advertising, as California law defines those words.</p>
+  <p>We don't sell your personal data or "share" it for <span class="nb">cross-context</span> advertising, as California law defines those words.</p>
 
   <h2>Where your data is stored</h2>
-  <p>Sub-X is run from Indonesia. Google, RevenueCat, Paddle and Cloudflare process data in the United States and other countries. Your synced copy is stored in Google Cloud data centres. These providers protect transfers out of your country with legal safeguards such as the European Commission's standard contractual clauses or the EU-US Data Privacy Framework.</p>
+  <p><span class="nb">Sub-X</span> is run from Indonesia. Google, RevenueCat, Paddle and Cloudflare process data in the United States and other countries. Your synced copy is stored in Google Cloud data centres. These providers protect transfers out of your country with legal safeguards such as the European Commission's standard contractual clauses or the <span class="nb">EU-US</span> Data Privacy Framework.</p>
 
   <h2>How long we keep it</h2>
   <ul>
     <li><b>On your device:</b> until you delete it.</li>
-    <li><b>Synced copy, sign-in record and feedback:</b> until you delete your account.</li>
-    <li><b>Subscription records (RevenueCat):</b> while your account exists. Delete account in Sub-X doesn't remove this record yet, so email us and we delete it within 30 days. Google Play and Paddle keep their own purchase records as tax law requires.</li>
+    <li><b>Synced copy, <span class="nb">sign-in</span> record and feedback:</b> until you delete your account.</li>
+    <li><b>Subscription records (RevenueCat):</b> while your account exists. Delete account in <span class="nb">Sub-X</span> doesn't remove this record yet, so email us and we delete it within 30 days. Google Play and Paddle keep their own purchase records as tax law requires.</li>
     <li><b>Emails to us:</b> up to 2 years after the last message.</li>
   </ul>
 
@@ -147,29 +150,29 @@ th, td { text-align: left; vertical-align: top; border-top: 1px solid var(--line
     <li><b>see</b> the data we hold about you and get a copy (Account → Backup → Save gives you all your times in a file at any time);</li>
     <li><b>correct</b> it, or <b>delete</b> it (<a href="#delete-account">Delete account</a>);</li>
     <li><b>object to</b> or <b>restrict</b> how we use it, and withdraw any consent you gave;</li>
-    <li><b>complain</b> to your data-protection authority.</li>
+    <li><b>complain</b> to your <span class="nb">data-protection</span> authority.</li>
   </ul>
-  <p>Email <a href="mailto:subbxcubing@gmail.com">subbxcubing@gmail.com</a>. We answer within 30 days, or sooner if the law where you live requires it. We may ask you to email from the Google account you use with Sub-X, to check it's you. Using your rights costs nothing.</p>
+  <p>Email <a href="mailto:subbxcubing@gmail.com">subbxcubing@gmail.com</a>. We answer within 30 days, or sooner if the law where you live requires it. We may ask you to email from the Google account you use with <span class="nb">Sub-X</span>, to check it's you. Using your rights costs nothing.</p>
 
   <h2>Children</h2>
-  <p>Anyone can use Sub-X without an account, and then all we get is an anonymous visit count. Signing in, sending feedback while signed in, the face-off and Sub-X Pro are for people aged 13 and over. If you're under 18, ask a parent or guardian before you sign in or subscribe. Sub-X doesn't knowingly collect personal data from children under 13. If we learn that a child under 13 has signed in, we delete their account and synced data. Parents can ask us to do this at <a href="mailto:subbxcubing@gmail.com">subbxcubing@gmail.com</a>.</p>
+  <p>Anyone can use <span class="nb">Sub-X</span> without an account, and then all we get is an anonymous visit count. Signing in, sending feedback while signed in, the <span class="nb">face-off</span> and <span class="nb">Sub-X</span> Pro are for people aged 13 and over. If you're under 18, ask a parent or guardian before you sign in or subscribe. <span class="nb">Sub-X</span> doesn't knowingly collect personal data from children under 13. If we learn that a child under 13 has signed in, we delete their account and synced data. Parents can ask us to do this at <a href="mailto:subbxcubing@gmail.com">subbxcubing@gmail.com</a>.</p>
 
   <h2>Security</h2>
-  <p>Everything Sub-X sends travels encrypted (HTTPS). Firebase's rules let each account reach only its own data. Sub-X never handles your Google password or payment details. If a data breach affected you, we would tell you and the authorities as the law requires.</p>
+  <p>Everything <span class="nb">Sub-X</span> sends travels encrypted (HTTPS). Firebase's rules let each account reach only its own data. <span class="nb">Sub-X</span> never handles your Google password or payment details. If a data breach affected you, we would tell you and the authorities as the law requires.</p>
 
   <h2>Changes to this policy</h2>
-  <p>When we change this policy we update the date at the top. If a change matters, for example new data or a new use, we'll say so in Sub-X before it takes effect.</p>
+  <p>When we change this policy we update the date at the top. If a change matters, for example new data or a new use, we'll say so in <span class="nb">Sub-X</span> before it takes effect.</p>
 
-  <h2 id="delete-account">Deleting your Sub-X account and data</h2>
-  <p>Your Sub-X account is your Google sign-in, used for sync and Sub-X Pro.</p>
-  <p><b>In Sub-X:</b> open Account (the round button at the top right), sign in if needed, and tap <b>Delete account</b>. This deletes your synced copy, your feedback and your sign-in record at once. If you ever had Sub-X Pro, also email us (below) to delete your subscription record at RevenueCat. If your Pro subscription is still renewing, Sub-X cancels it first, or asks you to cancel it under Manage subscription. Deleting your account ends Pro at once; see <a href="refunds.html">Refunds</a> for paid time you haven't used.</p>
+  <h2 id="delete-account">Deleting your <span class="nb">Sub-X</span> account and data</h2>
+  <p>Your <span class="nb">Sub-X</span> account is your Google <span class="nb">sign-in</span>, used for sync and <span class="nb">Sub-X</span> Pro.</p>
+  <p><b>In <span class="nb">Sub-X</span>:</b> open Account (the round button at the top right), sign in if needed, and tap <b>Delete account</b>. This deletes your synced copy, your feedback and your <span class="nb">sign-in</span> record at once. If you ever had <span class="nb">Sub-X</span> Pro, also email us (below) to delete your subscription record at RevenueCat. If your Pro subscription is still renewing, <span class="nb">Sub-X</span> cancels it first, or asks you to cancel it under Manage subscription. Deleting your account ends Pro at once; see <a href="refunds.html">Refunds</a> for paid time you haven't used.</p>
   <p><b>Without the app</b>, or if you can't sign in anymore:</p>
   <ol>
-    <li>If you have Sub-X Pro, cancel it first: in Google Play (Play Store → Payments and subscriptions → Subscriptions), or from Sub-X Pro → Manage subscription on the website.</li>
-    <li>In Sub-X, open Account and sign out on each device.</li>
-    <li>Ask for deletion by emailing <a href="mailto:subbxcubing@gmail.com?subject=Delete%20my%20Sub-X%20account">subbxcubing@gmail.com</a> with the subject "Delete my Sub-X account", from the Google account you used (or say which one it was).</li>
+    <li>If you have <span class="nb">Sub-X</span> Pro, cancel it first: in Google Play (Play Store → Payments and subscriptions → Subscriptions), or from <span class="nb">Sub-X</span> Pro → Manage subscription on the website.</li>
+    <li>In <span class="nb">Sub-X</span>, open Account and sign out on each device.</li>
+    <li>Ask for deletion by emailing <a href="mailto:subbxcubing@gmail.com?subject=Delete%20my%20Sub-X%20account">subbxcubing@gmail.com</a> with the subject "Delete my <span class="nb">Sub-X</span> account", from the Google account you used (or say which one it was).</li>
   </ol>
-  <p>Within 30 days we delete your synced copy in Google Firebase (solves, sessions, learned cases, trainer times, achievements, settings and feedback) and your Firebase sign-in record, and ask RevenueCat to delete your subscription record. Google Play and Paddle keep their own purchase records as tax law requires. Times saved on your devices stay there until you clear the app's data or uninstall it.</p>
+  <p>Within 30 days we delete your synced copy in Google Firebase (solves, sessions, learned cases, trainer times, achievements, settings and feedback) and your Firebase <span class="nb">sign-in</span> record, and ask RevenueCat to delete your subscription record. Google Play and Paddle keep their own purchase records as tax law requires. Times saved on your devices stay there until you clear the app's data or uninstall it.</p>
 
   <h2>Contact</h2>
   <p>Questions, problems or requests: email <a href="mailto:subbxcubing@gmail.com">subbxcubing@gmail.com</a>.</p>
