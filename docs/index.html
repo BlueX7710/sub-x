@@ -463,7 +463,7 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .stage:not([data-s="idle"]):not([data-s="smartReady"]) > .lay-seg, body.timing .stage > .lay-seg { visibility: hidden; }
 .stage > .lay-seg button { padding: 0 12px; height: 28px; font-size: 12px; border-radius: 999px; }
 /* Simple shows fewer boxes, not bigger words: the clock, scramble and numbers keep the same size as in Full */
-body.simple:not(.arranging) .timer-view { grid-template-columns: minmax(0, 1fr); max-width: 920px; margin: 0 auto; }
+body.simple:not(.arranging) .timer-view { grid-template-columns: minmax(0, 1fr); }   /* as wide as the header, like every other page */
 body.simple:not(.arranging) .side { display: none; }
 body.simple:not(.arranging) .stage-col { position: static; }
 body.simple .stage { min-height: clamp(260px, calc(100vh - 420px), 600px); }
