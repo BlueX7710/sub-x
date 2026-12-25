@@ -78,6 +78,9 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   should keep, and cases must be distinct). Don't add one that hasn't been checked.
 - A smart cube reports moves with white on top and counts M as two face turns (R and L'): scramble
   tracking and turn counts allow for that.
+- Text that can wrap stays tidy: facts split by " · " go through `dotted(html)` (no line starts or ends with a
+  dot), words with a hyphen through `escNb` or a `.nb` span (sub-20 stays whole), and a label and its number are
+  joined with `\u00a0`.
 
 ## Where things stand (October 2026)
 
