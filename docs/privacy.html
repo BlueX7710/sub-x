@@ -12,12 +12,13 @@
 <style>
 :root { --bg: #EDF0F4; --surface: #FFFFFF; --ink: #141A24; --muted: #5A6476; --line: #D3D9E2; --accent: #2346D8; --warnbg: #FFF4CC; --warnink: #5C4300; color-scheme: light; }
 @media (prefers-color-scheme: dark) { :root { --bg: #0D1117; --surface: #161C26; --ink: #E6EAF1; --muted: #8B96A8; --line: #2A3342; --accent: #7B93FF; --warnbg: #3A3010; --warnink: #F2DC8C; color-scheme: dark; } }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 24px 16px 48px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 24px 16px 48px; text-wrap: pretty; }
 main { max-width: 680px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; }
-h1 { margin: 0 0 4px; font-size: 28px; }
+h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.25; text-wrap: balance; }
 h1 span { color: var(--accent); }
 h2 { font-size: 18px; margin: 24px 0 4px; }
 p, li { color: var(--ink); }
+ul, ol { padding-left: 24px; }
 .muted { color: var(--muted); font-size: 14px; }
 a { color: var(--accent); }
 .draft { background: var(--warnbg); color: var(--warnink); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin: 0 0 16px; }

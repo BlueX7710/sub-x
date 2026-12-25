@@ -26,16 +26,20 @@
 @media (prefers-color-scheme: dark) { :root { --bg: #0D1117; --surface: #161C26; --ink: #E6EAF1; --muted: #9AA5B6; --line: #2A3342; --accent: #7B93FF; --accent-ink: #0D1117; --plastic: #050608; --ll-off: #3C4555; color-scheme: dark; } }
 @font-face { font-family: Nunito; font-weight: 200 1000; font-display: swap; src: url(fonts/nunito-var-latin.woff2) format('woff2'); }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Nunito, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Nunito, system-ui, sans-serif; text-wrap: pretty; }
 header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 16px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; padding-bottom: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 900; color: var(--ink); text-decoration: none; }
 .brand img { border-radius: 9px; } .brand i { font-style: normal; color: var(--accent); }
 a { color: var(--accent); }
 h1 { font-size: clamp(28px, 6vw, 42px); line-height: 1.15; font-weight: 900; margin: 16px 0 12px; text-wrap: balance; }
-h2 { font-size: 24px; line-height: 1.25; font-weight: 900; margin: 36px 0 10px; }
+h2 { font-size: 24px; line-height: 1.25; font-weight: 900; margin: 36px 0 10px; text-wrap: balance; }
 h3 { font-size: 17px; font-weight: 900; margin: 0; }
+main > h3 { margin-top: 22px; }
+main > h3 + p { margin-top: 2px; }   /* a question stands with its own answer */
+.nb, main a:not(.btn) { white-space: nowrap; }
 p, main > ul:not(.cases), main > ol { max-width: 68ch; }
+main > ul:not(.cases), main > ol { padding-left: 24px; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 800; text-decoration: none; white-space: nowrap; }
 @media (max-width: 350px) { header .btn { padding: 8px 14px; font-size: 15px; } }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 18px 0; }
@@ -43,18 +47,21 @@ p, main > ul:not(.cases), main > ol { max-width: 68ch; }
 .cases li { display: flex; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
 .cases svg { flex: none; width: 88px; height: 88px; }
 .cases div { min-width: 0; }
-.cases code { display: block; font: 700 16px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: break-word; }
+.cases code { display: block; font: 700 16px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: break-word; text-wrap: balance; }
 .cases small { color: var(--muted); font-size: 14px; }
 nav ul { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; margin: 0; list-style: none; }
-nav a, footer p a { display: inline-block; padding: 8px 0; }
-footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px; padding-bottom: 40px; color: var(--muted); font-size: 15px; }
+nav a { display: inline-block; padding: 8px 0; }
+footer p a { padding: 8px 0; }
+footer { margin-top: 48px; padding-bottom: 40px; color: var(--muted); font-size: 15px; }
+footer nav { border-top: 1px solid var(--line); padding-top: 16px; }
+footer p { margin: 12px 0 0; }
 </style>
 </head>
 <body>
 <header><a class="brand" href="./"><img src="icon-192.png" width="36" height="36" alt="">Sub-<i style="margin-left:-10px">X</i></a><a class="btn" href="./">Open the timer</a></header>
 <main>
-<h1>Smart cube timer with step-by-step splits</h1>
-<p>Connect a Bluetooth smart cube to Sub-X and it runs the timer for you. It follows the scramble as you turn, starts on your first move, and stops when the cube is solved.</p>
+<h1>Smart cube timer with <span class="nb">step-by-step</span> splits</h1>
+<p>Connect a Bluetooth smart cube to <span class="nb">Sub-X</span> and it runs the timer for you. It follows the scramble as you turn, starts on your first move, and stops when the cube is solved.</p>
 <p class="cta"><a class="btn" href="./">Open the timer</a><a href="https://play.google.com/store/apps/details?id=app.subx.cubetimer">Get the Android app</a></p>
 <h2>What you see after a solve</h2>
 <ul>
@@ -65,16 +72,16 @@ footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px;
 </ul>
 <h2>Cubes that work</h2>
 <ul>
-<li><b>GAN:</b> 356 i2, i3, i Carry, Mini ui, 12 ui, 14 ui, 16 ui and Monster Go 3Ai</li>
+<li><b>GAN:</b> 356&nbsp;i2, i3, i&nbsp;Carry, Mini&nbsp;ui, 12&nbsp;ui, 14&nbsp;ui, 16&nbsp;ui and Monster&nbsp;Go&nbsp;3Ai</li>
 <li><b>MoYu:</b> AI 2023 and WeiLong V10 AI</li>
-<li><b>QiYi:</b> smart cubes (QY-SC), and the XMD Tornado V4 AI</li>
+<li><b>QiYi:</b> smart cubes (<span class="nb">QY-SC</span>), and the XMD Tornado V4 AI</li>
 <li><b>GiiKER</b> and Mi Smart cubes</li>
 <li><b>GoCube</b> and Rubik's Connected</li>
 </ul>
-<p>Only 3×3 smart cubes are supported. The timer is free with a smart cube. The step and case panels are part of Sub-X Pro, which has a free week.</p>
+<p>Only 3×3 smart cubes are supported. The timer is free with a smart cube. The step and case panels are part of <span class="nb">Sub-X</span> Pro, which has a free week.</p>
 <h2>How to connect</h2>
 <ol>
-<li>Open Sub-X in the Android app, or in Chrome or Edge on a computer.</li>
+<li>Open <span class="nb">Sub-X</span> in the Android app, or in Chrome or Edge on a computer.</li>
 <li>Turn the cube once to wake it up.</li>
 <li>Press the Bluetooth button at the top and pick your cube.</li>
 </ol>
@@ -84,7 +91,7 @@ footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px;
 <h3>Can I race a friend?</h3>
 <p>Yes. In a live battle you both get the same scramble and see each other’s cube turn. You each need a connected smart cube.</p>
 <h3>What if I have a normal cube?</h3>
-<p>Sub-X works as a normal timer too, and so does the <a href="cubing-trainer">cubing trainer</a>.</p>
+<p><span class="nb">Sub-X</span> works as a normal timer too, and so does the <a href="cubing-trainer">cubing trainer</a>.</p>
 </main>
 <footer>
 <nav aria-label="Guides"><ul><li><a href="cubing-trainer">Cubing trainer</a></li><li><a href="f2l-algorithms">F2L algorithms</a></li><li><a href="oll-algorithms">OLL algorithms</a></li><li><a href="pll-algorithms">PLL algorithms</a></li><li><a href="what-does-sub-x-mean">What sub-X means</a></li></ul></nav>

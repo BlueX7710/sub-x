@@ -21,16 +21,20 @@ const CSS = `:root { --bg: #EDF0F4; --surface: #fff; --ink: #141A24; --muted: #5
 @media (prefers-color-scheme: dark) { :root { --bg: #0D1117; --surface: #161C26; --ink: #E6EAF1; --muted: #9AA5B6; --line: #2A3342; --accent: #7B93FF; --accent-ink: #0D1117; --plastic: #050608; --ll-off: #3C4555; color-scheme: dark; } }
 @font-face { font-family: Nunito; font-weight: 200 1000; font-display: swap; src: url(fonts/nunito-var-latin.woff2) format('woff2'); }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Nunito, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Nunito, system-ui, sans-serif; text-wrap: pretty; }
 header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 16px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; padding-bottom: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 900; color: var(--ink); text-decoration: none; }
 .brand img { border-radius: 9px; } .brand i { font-style: normal; color: var(--accent); }
 a { color: var(--accent); }
 h1 { font-size: clamp(28px, 6vw, 42px); line-height: 1.15; font-weight: 900; margin: 16px 0 12px; text-wrap: balance; }
-h2 { font-size: 24px; line-height: 1.25; font-weight: 900; margin: 36px 0 10px; }
+h2 { font-size: 24px; line-height: 1.25; font-weight: 900; margin: 36px 0 10px; text-wrap: balance; }
 h3 { font-size: 17px; font-weight: 900; margin: 0; }
+main > h3 { margin-top: 22px; }
+main > h3 + p { margin-top: 2px; }   /* a question stands with its own answer */
+.nb, main a:not(.btn) { white-space: nowrap; }
 p, main > ul:not(.cases), main > ol { max-width: 68ch; }
+main > ul:not(.cases), main > ol { padding-left: 24px; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 800; text-decoration: none; white-space: nowrap; }
 @media (max-width: 350px) { header .btn { padding: 8px 14px; font-size: 15px; } }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 18px 0; }
@@ -38,13 +42,18 @@ p, main > ul:not(.cases), main > ol { max-width: 68ch; }
 .cases li { display: flex; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
 .cases svg { flex: none; width: 88px; height: 88px; }
 .cases div { min-width: 0; }
-.cases code { display: block; font: 700 16px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: break-word; }
+.cases code { display: block; font: 700 16px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: break-word; text-wrap: balance; }
 .cases small { color: var(--muted); font-size: 14px; }
 nav ul { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; margin: 0; list-style: none; }
-nav a, footer p a { display: inline-block; padding: 8px 0; }
-footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px; padding-bottom: 40px; color: var(--muted); font-size: 15px; }
+nav a { display: inline-block; padding: 8px 0; }
+footer p a { padding: 8px 0; }
+footer { margin-top: 48px; padding-bottom: 40px; color: var(--muted); font-size: 15px; }
+footer nav { border-top: 1px solid var(--line); padding-top: 16px; }
+footer p { margin: 12px 0 0; }
 `;
 const cta = (label, set) => `<p class="cta"><a class="btn" href="./#learn${set ? '?set=' + set : ''}">${label}</a><a href="${PLAY}">Get the Android app</a></p>`;
+// a word with a hyphen (sub-20, 2-look, step-by-step) never splits over two lines
+const nb = h => h.replace(/(<svg[\s\S]*?<\/svg>|<code>[\s\S]*?<\/code>|<[^>]+>)|(\w+(?:-\w+)+)/g, (m, tag, w) => tag || `<span class="nb">${w}</span>`);
 function page(slug, title, desc, h1, body, faq) {
   const ld = [{ '@type': 'WebPage', name: title, description: desc, url: SITE + slug, isPartOf: { '@type': 'WebSite', name: 'Sub-X', url: SITE } },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Sub-X', item: SITE }, { '@type': 'ListItem', position: 2, name: PAGES.find(p => p[0] === slug)[1], item: SITE + slug }] }];
@@ -77,9 +86,9 @@ ${CSS}</style>
 <body>
 <header><a class="brand" href="./"><img src="icon-192.png" width="36" height="36" alt="">Sub-<i style="margin-left:-10px">X</i></a><a class="btn" href="./">Open the timer</a></header>
 <main>
-<h1>${h1}</h1>
-${body}
-${faq ? '<h2>Common questions</h2>\n' + faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n') : ''}
+<h1>${nb(h1)}</h1>
+${nb(body)}
+${faq ? '<h2>Common questions</h2>\n' + nb(faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')) : ''}
 </main>
 <footer>
 <nav aria-label="Guides"><ul>${PAGES.filter(p => p[0] !== slug).map(([s, n]) => `<li><a href="${s}">${n}</a></li>`).join('')}</ul></nav>
@@ -193,7 +202,7 @@ ${list(PLL, c => c.name + ' perm')}`,
 </ul>
 <h2>Cubes that work</h2>
 <ul>
-<li><b>GAN:</b> 356 i2, i3, i Carry, Mini ui, 12 ui, 14 ui, 16 ui and Monster Go 3Ai</li>
+<li><b>GAN:</b> 356&nbsp;i2, i3, i&nbsp;Carry, Mini&nbsp;ui, 12&nbsp;ui, 14&nbsp;ui, 16&nbsp;ui and Monster&nbsp;Go&nbsp;3Ai</li>
 <li><b>MoYu:</b> AI 2023 and WeiLong V10 AI</li>
 <li><b>QiYi:</b> smart cubes (QY-SC), and the XMD Tornado V4 AI</li>
 <li><b>GiiKER</b> and Mi Smart cubes</li>
@@ -211,7 +220,7 @@ ${list(PLL, c => c.name + ' perm')}`,
         ['What if I have a normal cube?', `Sub-X works as a normal timer too, and so does the ${A('cubing-trainer', 'cubing trainer')}.`]]),
     'what-does-sub-x-mean': page('what-does-sub-x-mean', 'What Does Sub-X Mean in Cubing? Sub-20, Sub-10 Explained',
       'In speedcubing, sub-X means you average under X seconds. See what sub-20 and sub-10 mean, which average counts, and how to reach your next one.',
-      'What does <span style="white-space:nowrap">“sub-X”</span> mean in cubing?', `<p><b>Sub-X means you solve the cube in under X seconds on average.</b> Someone who is sub-20 averages below 20 seconds. The X stands for whatever number you're aiming at.</p>
+      'What does <span class="nb">“sub-X”</span> mean in cubing?', `<p><b>Sub-X means you solve the cube in under X seconds on average.</b> Someone who is sub-20 averages below 20 seconds. The X stands for whatever number you're aiming at.</p>
 <h2>Which average counts?</h2>
 <p>One lucky solve under 20 seconds doesn't make you sub-20. Cubers usually go by an average:</p>
 <ul>

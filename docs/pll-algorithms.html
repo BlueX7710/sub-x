@@ -26,16 +26,20 @@
 @media (prefers-color-scheme: dark) { :root { --bg: #0D1117; --surface: #161C26; --ink: #E6EAF1; --muted: #9AA5B6; --line: #2A3342; --accent: #7B93FF; --accent-ink: #0D1117; --plastic: #050608; --ll-off: #3C4555; color-scheme: dark; } }
 @font-face { font-family: Nunito; font-weight: 200 1000; font-display: swap; src: url(fonts/nunito-var-latin.woff2) format('woff2'); }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Nunito, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Nunito, system-ui, sans-serif; text-wrap: pretty; }
 header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 16px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; padding-bottom: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 900; color: var(--ink); text-decoration: none; }
 .brand img { border-radius: 9px; } .brand i { font-style: normal; color: var(--accent); }
 a { color: var(--accent); }
 h1 { font-size: clamp(28px, 6vw, 42px); line-height: 1.15; font-weight: 900; margin: 16px 0 12px; text-wrap: balance; }
-h2 { font-size: 24px; line-height: 1.25; font-weight: 900; margin: 36px 0 10px; }
+h2 { font-size: 24px; line-height: 1.25; font-weight: 900; margin: 36px 0 10px; text-wrap: balance; }
 h3 { font-size: 17px; font-weight: 900; margin: 0; }
+main > h3 { margin-top: 22px; }
+main > h3 + p { margin-top: 2px; }   /* a question stands with its own answer */
+.nb, main a:not(.btn) { white-space: nowrap; }
 p, main > ul:not(.cases), main > ol { max-width: 68ch; }
+main > ul:not(.cases), main > ol { padding-left: 24px; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 800; text-decoration: none; white-space: nowrap; }
 @media (max-width: 350px) { header .btn { padding: 8px 14px; font-size: 15px; } }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 18px 0; }
@@ -43,11 +47,14 @@ p, main > ul:not(.cases), main > ol { max-width: 68ch; }
 .cases li { display: flex; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
 .cases svg { flex: none; width: 88px; height: 88px; }
 .cases div { min-width: 0; }
-.cases code { display: block; font: 700 16px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: break-word; }
+.cases code { display: block; font: 700 16px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: break-word; text-wrap: balance; }
 .cases small { color: var(--muted); font-size: 14px; }
 nav ul { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; margin: 0; list-style: none; }
-nav a, footer p a { display: inline-block; padding: 8px 0; }
-footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px; padding-bottom: 40px; color: var(--muted); font-size: 15px; }
+nav a { display: inline-block; padding: 8px 0; }
+footer p a { padding: 8px 0; }
+footer { margin-top: 48px; padding-bottom: 40px; color: var(--muted); font-size: 15px; }
+footer nav { border-top: 1px solid var(--line); padding-top: 16px; }
+footer p { margin: 12px 0 0; }
 </style>
 </head>
 <body>
@@ -57,7 +64,7 @@ footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px;
 <p>PLL (permuting the last layer) is the last step of CFOP. The top is already yellow, and one algorithm moves the pieces to where they belong. There are 21 cases, each named after a letter.</p>
 <p>In each picture you're looking down at the top, with the front of the cube at the bottom. The colours around the edge are the side stickers you use to recognise the case.</p>
 <p class="cta"><a class="btn" href="./#learn?set=pll">Practise PLL</a><a href="https://play.google.com/store/apps/details?id=app.subx.cubetimer">Get the Android app</a></p>
-<h2>Start here: 2-look PLL</h2>
+<h2>Start here: <span class="nb">2-look</span> PLL</h2>
 <p>Learn six first: <a href="#pll-t">T</a>, <a href="#pll-y">Y</a>, <a href="#pll-ua">Ua</a>, <a href="#pll-ub">Ub</a>, <a href="#pll-h">H</a>, <a href="#pll-z">Z</a>. T or Y fixes the corners, then one of the other four fixes the edges.</p>
 <h2>Edges only</h2>
 <ul class="cases">

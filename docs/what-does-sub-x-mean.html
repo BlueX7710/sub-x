@@ -26,16 +26,20 @@
 @media (prefers-color-scheme: dark) { :root { --bg: #0D1117; --surface: #161C26; --ink: #E6EAF1; --muted: #9AA5B6; --line: #2A3342; --accent: #7B93FF; --accent-ink: #0D1117; --plastic: #050608; --ll-off: #3C4555; color-scheme: dark; } }
 @font-face { font-family: Nunito; font-weight: 200 1000; font-display: swap; src: url(fonts/nunito-var-latin.woff2) format('woff2'); }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Nunito, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Nunito, system-ui, sans-serif; text-wrap: pretty; }
 header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 16px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; padding-bottom: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 900; color: var(--ink); text-decoration: none; }
 .brand img { border-radius: 9px; } .brand i { font-style: normal; color: var(--accent); }
 a { color: var(--accent); }
 h1 { font-size: clamp(28px, 6vw, 42px); line-height: 1.15; font-weight: 900; margin: 16px 0 12px; text-wrap: balance; }
-h2 { font-size: 24px; line-height: 1.25; font-weight: 900; margin: 36px 0 10px; }
+h2 { font-size: 24px; line-height: 1.25; font-weight: 900; margin: 36px 0 10px; text-wrap: balance; }
 h3 { font-size: 17px; font-weight: 900; margin: 0; }
+main > h3 { margin-top: 22px; }
+main > h3 + p { margin-top: 2px; }   /* a question stands with its own answer */
+.nb, main a:not(.btn) { white-space: nowrap; }
 p, main > ul:not(.cases), main > ol { max-width: 68ch; }
+main > ul:not(.cases), main > ol { padding-left: 24px; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 800; text-decoration: none; white-space: nowrap; }
 @media (max-width: 350px) { header .btn { padding: 8px 14px; font-size: 15px; } }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 18px 0; }
@@ -43,37 +47,40 @@ p, main > ul:not(.cases), main > ol { max-width: 68ch; }
 .cases li { display: flex; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
 .cases svg { flex: none; width: 88px; height: 88px; }
 .cases div { min-width: 0; }
-.cases code { display: block; font: 700 16px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: break-word; }
+.cases code { display: block; font: 700 16px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: break-word; text-wrap: balance; }
 .cases small { color: var(--muted); font-size: 14px; }
 nav ul { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; margin: 0; list-style: none; }
-nav a, footer p a { display: inline-block; padding: 8px 0; }
-footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px; padding-bottom: 40px; color: var(--muted); font-size: 15px; }
+nav a { display: inline-block; padding: 8px 0; }
+footer p a { padding: 8px 0; }
+footer { margin-top: 48px; padding-bottom: 40px; color: var(--muted); font-size: 15px; }
+footer nav { border-top: 1px solid var(--line); padding-top: 16px; }
+footer p { margin: 12px 0 0; }
 </style>
 </head>
 <body>
 <header><a class="brand" href="./"><img src="icon-192.png" width="36" height="36" alt="">Sub-<i style="margin-left:-10px">X</i></a><a class="btn" href="./">Open the timer</a></header>
 <main>
-<h1>What does <span style="white-space:nowrap">“sub-X”</span> mean in cubing?</h1>
-<p><b>Sub-X means you solve the cube in under X seconds on average.</b> Someone who is sub-20 averages below 20 seconds. The X stands for whatever number you're aiming at.</p>
+<h1>What does <span class="nb">“<span class="nb">sub-X</span>”</span> mean in cubing?</h1>
+<p><b><span class="nb">Sub-X</span> means you solve the cube in under X seconds on average.</b> Someone who is <span class="nb">sub-20</span> averages below 20 seconds. The X stands for whatever number you're aiming at.</p>
 <h2>Which average counts?</h2>
-<p>One lucky solve under 20 seconds doesn't make you sub-20. Cubers usually go by an average:</p>
+<p>One lucky solve under 20 seconds doesn't make you <span class="nb">sub-20</span>. Cubers usually go by an average:</p>
 <ul>
 <li><b>ao5:</b> drop the best and worst of 5 solves, then average the other 3. This is what competitions use.</li>
 <li><b>ao12:</b> drop the best and worst of 12, then average the other 10.</li>
 <li><b>ao100:</b> the fairest test, because luck evens out.</li>
 </ul>
-<p>If your ao100 is under 20, you can call yourself sub-20.</p>
+<p>If your ao100 is under 20, you can call yourself <span class="nb">sub-20</span>.</p>
 <h2>How to reach the next one</h2>
 <ul>
-<li><b>Sub-60:</b> know the beginner method without stopping to think.</li>
-<li><b>Sub-30:</b> switch to CFOP, with intuitive F2L and 2-look OLL and PLL.</li>
-<li><b>Sub-20:</b> plan the whole cross in inspection, learn <a href="pll-algorithms">full PLL</a>, and pause less between <a href="f2l-algorithms">F2L pairs</a>.</li>
-<li><b>Sub-15:</b> look ahead during F2L, and learn <a href="oll-algorithms">full OLL</a>.</li>
-<li><b>Sub-10:</b> plan into your first pair, and turn faster with almost no pauses.</li>
+<li><b><span class="nb">Sub-60</span>:</b> know the beginner method without stopping to think.</li>
+<li><b><span class="nb">Sub-30</span>:</b> switch to CFOP, with intuitive F2L and <span class="nb">2-look</span> OLL and PLL.</li>
+<li><b><span class="nb">Sub-20</span>:</b> plan the whole cross in inspection, learn <a href="pll-algorithms">full PLL</a>, and pause less between <a href="f2l-algorithms">F2L pairs</a>.</li>
+<li><b><span class="nb">Sub-15</span>:</b> look ahead during F2L, and learn <a href="oll-algorithms">full OLL</a>.</li>
+<li><b><span class="nb">Sub-10</span>:</b> plan into your first pair, and turn faster with almost no pauses.</li>
 </ul>
 <p>These are common guides, not rules.</p>
-<h2>And Sub-X, the app?</h2>
-<p>It's named after that goal. Sub-X is a timer and <a href="cubing-trainer">cubing trainer</a>: you set the time you want to beat, and it shows roughly how long each step should take.</p>
+<h2>And <span class="nb">Sub-X</span>, the app?</h2>
+<p>It's named after that goal. <span class="nb">Sub-X</span> is a timer and <a href="cubing-trainer">cubing trainer</a>: you set the time you want to beat, and it shows roughly how long each step should take.</p>
 <p class="cta"><a class="btn" href="./">Find your average</a><a href="https://play.google.com/store/apps/details?id=app.subx.cubetimer">Get the Android app</a></p>
 
 </main>
