@@ -469,7 +469,6 @@ body.simple:not(.arranging) .stage-col { position: static; }
 body.simple .stage { min-height: clamp(260px, calc(100vh - 420px), 600px); }
 body.simple .scramble-card { text-align: center; }
 body.simple .scramble-card .scramble-label { justify-content: center; }
-@media (min-width: 861px) { body.simple .scramble-card:has(> .net:not([hidden])) { grid-template-columns: 150px minmax(0, 1fr) 150px; } body.simple .scramble-card:has(> .net:not([hidden])) > div { grid-column: 2; } }   /* an empty column as wide as the picture keeps the scramble over the clock */
 body.simple .kpis { grid-template-columns: repeat(var(--kn4, 4), minmax(0, 1fr)); max-width: 640px; width: 100%; margin: 0 auto; }
 body.simple .kpis .kpi { border: 0; text-align: center; align-items: center; }
 body.simple .kpis .delta { display: none; }
@@ -569,7 +568,7 @@ body.simple:not(.arranging) .kpis.in-sess .kpi b, .kpis.in-sess .kpi b { font-si
 body.simple:not(.arranging) .kpis.in-sess .kpi small, .kpis.in-sess .kpi small { font-size: 11px; }
 body.simple .kpis.in-sess .delta { display: block; font-size: 11px; }
 .kpis.in-sess .kpi-edit { grid-column: 1 / -1; margin: 0; }
-@media (max-width: 520px) { body.simple .kpis .kpi { padding: 8px 4px; } body.simple .stage { min-height: clamp(220px, 34vh, 400px); padding-block: 34px 12px; } .stage > .lay-seg button { padding: 0 9px; font-size: 11px; letter-spacing: .02em; } body.simple .scramble-card { padding-block: 10px 8px; } body.simple .scramble-card .net { width: 110px; } }
+@media (max-width: 520px) { body.simple .kpis .kpi { padding: 8px 4px; } body.simple .stage { min-height: clamp(220px, 34vh, 400px); padding-block: 12px; } .stage > .lay-seg button { padding: 0 9px; font-size: 11px; letter-spacing: .02em; } body.simple .scramble-card { padding-block: 4px; } body.simple .scramble-card .net { width: 110px; } }
 .bar-toggle::after { content: "▾"; display: inline-block; margin-left: 6px; transition: transform .15s; }
 .bar .bar-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); border-color: transparent; }
 .bar-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
@@ -809,17 +808,15 @@ body.running .set-btn { visibility: hidden; }
 .scramble-label .sl-btns { display: inline-flex; flex-wrap: wrap; justify-content: inherit; gap: 6px 10px; }   /* the buttons stay together: they go to a line of their own as one group */
 .scramble { font-family: var(--font-mono); font-size: clamp(16px, 2.2vw, 21px); line-height: 1.5; word-spacing: .25em; overflow-wrap: anywhere; margin: 0; }
 .scramble { white-space: pre-line; }
-.scramble:not(.long, .minx), #smartNote { text-wrap: balance; }
+.scramble { text-wrap: wrap; }   /* full lines, like on paper: not evened out */
+#smartNote { text-wrap: balance; }
 .scramble.long { font-size: clamp(14px, 1.7vw, 17px); }
 @media (min-width: 1100px) { .scramble { font-size: clamp(21px, 1.75vw, 26px); } .scramble.long { font-size: clamp(17px, 1.35vw, 21px); } }
-@media (max-width: 520px) {   /* phones: everything in the card is centred, like the picture under it, and the buttons fit beside the word */
-  .scramble-card { padding: 10px 12px; text-align: center; }
-  .scramble-label { justify-content: center; column-gap: 8px; }
-  .scramble-label .sl-btns { gap: 6px; }
-}
+@media (max-width: 520px) { .scramble-card { padding: 10px 12px; } }
+@media (max-width: 374px) { .scramble-label { column-gap: 8px; } .scramble-label .sl-btns { gap: 6px; } }   /* small phones: the buttons fit beside the word */
 @media (max-width: 359px) { .scramble-label { column-gap: 5px; letter-spacing: .03em; } .scramble-label .sl-btns { gap: 5px; } :root .scramble-label .mini-btn { padding-inline: 6px; letter-spacing: .01em; } }
 @media (min-width: 861px) { body:not(.simple) .scramble-label, body:not(.simple) .sl-btns { column-gap: 6px; } body:not(.simple) .scramble-label .mini-btn { padding-inline: 7px; } }   /* Full: the middle column is narrower */
-.scramble-card:has(> .net[hidden]) .scramble { margin-bottom: -6px; }   /* the room under the last line, so the card is even at the top and bottom */
+@media (min-width: 521px) { .scramble-card:has(> .net[hidden]) .scramble { margin-bottom: -6px; } }   /* the room under the last line, so the card is even at the top and bottom */
 .scramble-card:has(> .net[hidden]) { grid-template-columns: minmax(0, 1fr); }   /* no picture (Pyraminx, Clock…): no empty column that pushes the scramble off centre */
 @media (max-width: 860px) { .scramble { font-size: clamp(19px, 5.6vw, 25px); word-spacing: .18em; } .scramble.long { font-size: clamp(15px, 4vw, 18px); } }   /* phones: big enough to read at arm's length while you scramble */
 .scramble .scr-mv { white-space: nowrap; }
