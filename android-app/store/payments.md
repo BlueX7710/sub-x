@@ -2,7 +2,7 @@
 
 **Prices now (12 Dec 2026): US $4.99 / $49.99, euro €4.99 / €49.99. A year costs about ten months ("save 16%") in every country; the yearly figures further down this file are the old ones, `REGION_PRICES` has the current table. Monthly: UK £3.99, Canada C$6.99, Australia A$7.49, New Zealand NZ$8.49, Singapore S$6.48; the countries in `REGION_PRICES` are all about $4.99 or less. Everything cheaper is unchanged from "Regional prices (5 Dec 2026)" below (Indonesia Rp50,000). **Play Console: done 12 Dec 2026** for those countries, monthly and yearly (edit each row: the bulk "Set price" box adds VAT on top). Still above $4.99 in Play, waiting for the owner to pick prices: Switzerland, Liechtenstein, Denmark, Norway, Sweden, Israel, Qatar, UAE, Saudi Arabia, Macao, Gibraltar, and the US-dollar ones at $5.99 (Bahrain, Bermuda, British Virgin Islands, Cayman Islands, Kuwait, Oman, Turks & Caicos). **Paddle live and sandbox: done 12 Dec 2026** (base $4.99 / $49.99 and 33 countries; where Paddle lacks the currency the yearly price is in US dollars: Malaysia $54.99 (still $5.49 a month), Philippines $39.99, Indonesia and Argentina $29.99, Pakistan $16.99, Egypt $13.99, Nigeria $12.99). RevenueCat still reads the sandbox. The $7.49 figures below are the old prices. The $2.99 figures in the older notes here are out of date.** 26 Nov 2026 notes: $2.99 a month or $31.99 a year, plus discount codes. Yearly is 10% off twelve months ($35.88 → $32.29,
 rounded down to $31.99), and the paywall has a "Have a code?" box for the monthly plan. Nothing about this turns payments on: the website still has no key, and every Pro feature stays
-free until `PRO_OPEN_UNTIL` (1 Jan 2027; a card trial follows once Paddle live and Play 1.9 are up).
+free through `PRO_OPEN_UNTIL` (Play app: 31 Dec 2026, your own time, paid from 1 Jan 2027. Website and GitHub app: no end date until Paddle takes real payments).
 
 - **The codes** are in `PROMO` in `docs/index.html`: `{ CODE: { off: percent, months: how many, offer: Play offer id } }`.
   Now: `CUBE20` = 20% off the first 3 months ($2.39, then $2.99). Typing a code shows the lower price on the paywall.
@@ -43,7 +43,7 @@ Owner steps, in order:
    unlocks, cancel, Restore purchases.
 5. **Play:** upload the version code 12 bundle to the closed test; once 12 testers have been opted in for 14 days,
    release to production. Change the Data safety account-deletion link to https://subxcubing.com/privacy#delete-account.
-6. **Pick the end of the free period:** `PRO_OPEN_UNTIL` is 1 Jan 2027 (every Pro feature free for everyone until then).
+6. **Pick the end of the free period:** `PRO_OPEN_UNTIL` is the end of 31 Dec 2026 in the Play app, in each device's own time. The website and the GitHub app stay free with no end date (`Infinity`) while RevenueCat is on Paddle's sandbox (seen 26 Dec 2026): set a date for them once Paddle is live.
 
 ## What's free and what's Pro
 

@@ -3843,9 +3843,11 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // A thank-you for people who used Sub-X before Pro: until this moment every Pro feature stays open for everyone,
   // even with payments live. Set it when the website key goes in, e.g. Date.parse('2027-01-14T00:00:00Z') for two weeks
   // after a launch on 31 December. 0 = no free period. It's a fixed date in the code, not saved data, so it can't be faked.
-  // Now: free for everyone until 1 Jan 2027 (the launch); a card trial follows once Paddle live and Play 1.9 are up. Before the public launch,
-  // set it back to 0 or to the launch thank-you date.
-  const PRO_OPEN_UNTIL = Date.parse('2027-01-01T12:00:00Z');   // midday UTC, so it reads "Jan 1" in nearly every time zone
+  // Now: the Play app is free through 31 Dec 2026 and paid from 1 Jan 2027. Anything that pays through Paddle (the website, the
+  // GitHub app, apps from before payments) stays free with no end date (Infinity) until Paddle takes real payments: then give it a date here.
+  const PLAY_COPY = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases) && !/SubXGitHub\//.test(navigator.userAgent);
+  const PRO_OPEN_UNTIL = PLAY_COPY ? new Date(2027, 0, 1).getTime() - 1 : Infinity;   // the last moment of 31 December where you are, so it reads "Dec 31" in every time zone
+  const proOpenText = () => PRO_OPEN_UNTIL === Infinity ? 'free here for now' : `free for everyone until ${proDate(PRO_OPEN_UNTIL)}`;
   const proOpenNow = () => PRO_OPEN_UNTIL > Date.now();
   const isPro = () => PRO_LIVE ? proStoreActive() : !!db.pro;
   const proLocked = () => (PRO_LIVE || !!db.proTest) && !isPro() && !(PRO_LIVE && proOpenNow());
@@ -3900,7 +3902,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     // free for everyone right now: say so first, plainly
     const freeNow = !pro && (PRO_LIVE ? proOpenNow() : !db.proTest);
     $('pwOpen').hidden = !freeNow;
-    $('pwOpen').innerHTML = !freeNow ? '' : PRO_LIVE ? `<b>Pro is free for everyone until ${esc(proDate(PRO_OPEN_UNTIL))}</b>Every Pro feature is already open, as a <span class="nb">thank-you</span> for trying <span class="nb">Sub-X</span> early. You don't need to pay anything now. Subscribing early is up to you.`
+    $('pwOpen').innerHTML = !freeNow ? '' : PRO_LIVE ? `<b>Pro is ${esc(proOpenText())}</b>Every Pro feature is already open, as a <span class="nb">thank-you</span> for trying <span class="nb">Sub-X</span> early. You don't need to pay anything now. Subscribing early is up to you.`
       : '<b>Pro is coming soon</b>Until then every feature is free. Nothing to pay.';
     document.querySelector('#paywall .pw').classList.toggle('free-now', freeNow);
     $('pwProList').innerHTML = PRO_FEATS.map(([t, d, ic, c]) => `<li><span class="pw-ico" style="background:${c}">${pwIcon(ic)}</span><span><b>${escNb(t)}</b><small>${escNb(d)}</small></span></li>`).join('');
@@ -3925,9 +3927,9 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     $('pwTimeH').hidden = $('pwTime').hidden = !showTime;
     $('pwTimeH').textContent = days === 7 ? 'How your free week works' : `How your ${days} free days work`;
     if (showTime) {
-      const end = Date.now() + days * 864e5, remind = days >= 4 ? days - 2 : 0, early = freeNow && end < PRO_OPEN_UNTIL;
+      const end = Date.now() + days * 864e5, remind = days >= 4 ? days - 2 : 0, early = freeNow && PRO_OPEN_UNTIL !== Infinity && end < PRO_OPEN_UNTIL;
       $('pwTime').innerHTML = [
-        ['Today', freeNow ? `Your free ${days === 7 ? 'week' : 'days'} start. You pay nothing today. (Every Pro feature is free for everyone until ${proDate(PRO_OPEN_UNTIL)} anyway.)` : 'Every Pro feature opens. You pay nothing today.', 'open', 'var(--accent)', 'var(--accent-ink)'],
+        ['Today', freeNow ? `Your free ${days === 7 ? 'week' : 'days'} start. You pay nothing today. (Every Pro feature is ${proOpenText()} anyway.)` : 'Every Pro feature opens. You pay nothing today.', 'open', 'var(--accent)', 'var(--accent-ink)'],
         remind && [`Day ${remind}`, `Sub-X reminds you, when you open it, that your free ${days === 7 ? 'week ends' : 'days end'} in 2 days.`, 'bell', '#FF9600', '#fff'],
         [`Day ${days} · ${proDate(end)}`, `You're charged ${price} for the ${per}, then again every ${per} until you cancel. Cancel before ${proDate(end)} and you pay nothing.${early ? ` That's before Pro stops being free for everyone on ${proDate(PRO_OPEN_UNTIL)}.` : ''}`, 'star', 'var(--pro)', 'var(--pro-ink)'],
       ].filter(Boolean).map(([h, t, ic, bg, fg]) => `<li><span class="pw-dot" style="background:${bg};color:${fg}">${pwIcon(PW_ICON[ic], 20)}</span><span><b>${esc(h)}</b><span class="pw-tx">${esc(t)}</span></span></li>`).join('');
@@ -4004,7 +4006,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const pro = isPro();
     $('planBadge').textContent = pro ? 'Pro' : 'Free'; $('planBadge').classList.toggle('pro', pro);
     $('planText').innerHTML = escNb(pro ? (PRO_LIVE ? 'Thanks for supporting Sub-X. Every trainer is yours.' + proPlanLine() : 'Testing: pretend Pro is on. Every Pro feature is open.')
-      : PRO_LIVE && proOpenNow() ? `Every Pro feature is free for everyone until ${proDate(PRO_OPEN_UNTIL)}, as a thank-you for trying Sub-X early. After that, Pro keeps the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and your smart-cube splits.`
+      : PRO_LIVE && proOpenNow() ? `Every Pro feature is ${proOpenText()}, as a thank-you for trying Sub-X early. ${PRO_OPEN_UNTIL === Infinity ? 'Later' : 'After that'}, Pro keeps the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and your smart-cube splits.`
       : PRO_LIVE || db.proTest ? 'Pro adds the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and your smart-cube splits.'
       : 'Pro is coming soon, with the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and smart-cube splits. Until then every feature is free.');
     $('goProBtn').textContent = pro ? (PRO_LIVE ? 'Manage subscription' : 'See plans') : 'See Pro plans';
@@ -11410,6 +11412,9 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   db.coach = db.coach || 'suggest';
   const coachOn = () => db.coach !== 'off';
   const STEP_I = { Cross: 0, OLL: 2, PLL: 3 };
+  // The coach is free, so it never sends anyone to a Pro page: without Pro, the OLL and PLL trainers become their free lessons.
+  const COACH_FREE = { ollt: 'oll', pllt: 'pll2' };
+  const coachPage = i => { const p = stepSet().pages[i]; return pageLocked(p) ? COACH_FREE[p] || p : p; };
   function stepTimes(s) {   // ms per step for a smart solve (worked out once, kept in memory), with the OLL and PLL cases
     if (statMethod() !== 'cfop') { const x = smartRun(s, statMethod()); return x && { t: x.t, ids: {} }; }
     if (stepMemo.has(s)) return stepMemo.get(s);
@@ -11471,12 +11476,12 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
         <p class="coach-tip">Tip: ${esc(tip)}</p>
         <div class="row-btns"><button type="button" class="btn" data-coach="drill">${P.done ? `Keep drilling (${P.done} of ${P.need})` : 'Drill it now'}</button><button type="button" class="pill-btn" data-coach="watch">Watch in 3D</button><button type="button" class="pill-btn" data-coach="skip">${force ? 'Skip' : 'Later'}</button></div>`;
     } else if (coachMsg.ask) {
-      h = `<b>That one was slow</b><p>${fmt(coachMsg.ms)}, against your ao12 of ${fmt(coachMsg.avg)}. Where did you get stuck? ${statMethod() === 'beginner' ? '<span class="nb">Sub-X</span> opens the lesson for it.' : '<span class="nb">Sub-X</span> opens the trainer for it, starting with your slowest cases.'}</p>
+      h = `<b>That one was slow</b><p>${fmt(coachMsg.ms)}, against your ao12 of ${fmt(coachMsg.avg)}. Where did you get stuck? ${statMethod() === 'beginner' ? '<span class="nb">Sub-X</span> opens the lesson for it.' : stepSet().pages.some(pageLocked) ? '<span class="nb">Sub-X</span> opens the free practice for it.' : '<span class="nb">Sub-X</span> opens the trainer for it, starting with your slowest cases.'}</p>
         <div class="row-btns">${stepSet().steps.map((n, i) => `<button type="button" class="pill-btn" data-coach="go:${i}">${n}</button>`).join('')}<button type="button" class="pill-btn" data-coach="skip">Not stuck</button></div>
         <p class="coach-tip">With a smart cube, <span class="nb">Sub-X</span> sees each step${statMethod() === 'cfop' ? ' and names the exact case' : ''}.</p>`;
     } else {
-      const M = stepSet(), n = M.steps[coachMsg.step], page = M.pages[coachMsg.step];
-      h = `<b>Slow ${n}</b><p>It took ${fmt(coachMsg.ms)}${coachMsg.avg ? ` (usually ${fmt(coachMsg.avg)})` : ''}. ${page === 'bgn' ? 'Look at its cases again in Learn → Beginner.' : `A few rounds in the ${esc(page === 'cross' ? 'Cross trainer' : PAGE_NAME[page] || n)} help most.`}</p>
+      const M = stepSet(), n = M.steps[coachMsg.step], page = coachPage(coachMsg.step);
+      h = `<b>Slow ${n}</b><p>It took ${fmt(coachMsg.ms)}${coachMsg.avg ? ` (usually ${fmt(coachMsg.avg)})` : ''}. ${page === 'bgn' ? 'Look at its cases again in Learn → Beginner.' : page === 'oll' || page === 'pll2' ? `Drill its cases in ${escNb(SETS[page].title)}.` : `A few rounds in the ${esc(page === 'cross' ? 'Cross trainer' : PAGE_NAME[page] || n)} help most.`}</p>
         <div class="row-btns"><button type="button" class="btn" data-coach="go:${coachMsg.step}">Practice ${n}</button><button type="button" class="pill-btn" data-coach="skip">Later</button></div>`;
     }
     el.innerHTML = h; el.hidden = false;
@@ -11488,7 +11493,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (a === 'drill' && P) { const c = caseById(P.id); if (!c) return; startDrill(c); drill.coach = true; newScramble(); coachShow(); return; }
     if (a.startsWith('go:')) {
       const i = +a.slice(3); coachMsg = null; db.coachCase = null; save(); coachShow();
-      goLearn(stepSet().pages[i], statMethod());
+      goLearn(coachPage(i), statMethod());
     }
   }
   function coachDrillDone() {
@@ -12404,7 +12409,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   if (PRO_LIVE && proOpenNow() && db.welcomed) {   // not on top of someone's very first solve
     let seen = false; try { seen = localStorage.getItem(PRO_KEY + '-open') === String(PRO_OPEN_UNTIL); } catch (e) {}
     if (!seen) {
-      const tell = () => state === 'idle' ? toast(`Sub-X Pro is here. Every Pro feature is free for everyone until ${proDate(PRO_OPEN_UNTIL)}.`) : setTimeout(tell, 3000);
+      const tell = () => state === 'idle' ? toast(`Sub-X Pro is here. Every Pro feature is ${proOpenText()}.`) : setTimeout(tell, 3000);
       setTimeout(tell, 1500);
       try { localStorage.setItem(PRO_KEY + '-open', String(PRO_OPEN_UNTIL)); } catch (e) {}
     }
@@ -14189,7 +14194,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const p = P && (st.plan ? P[yearly ? 'annual' : 'monthly'] : null), per = yearly ? 'year' : 'month';
     $('subPlan').textContent = !sub ? 'No subscription' : st.plan ? (yearly ? 'Yearly' : 'Monthly') : 'Pro';
     $('subPrice').textContent = sub && p ? `${p.price} a ${per}` : '';
-    $('subStatus').textContent = !sub ? (proOpenNow() ? `Every Pro feature is free for everyone until ${proDate(PRO_OPEN_UNTIL)}, so you don't need one yet.` : 'Pro is off on this account.')
+    $('subStatus').textContent = !sub ? (proOpenNow() ? `Every Pro feature is ${proOpenText()}, so you don't need one yet.` : 'Pro is off on this account.')
       : st.trial && st.renew ? `Your free week runs until ${proDate(st.until)}. After that it's ${p ? p.price + ' a ' + per : 'the plan price'} until you cancel. Cancel before then and you pay nothing.`
       : !st.renew ? `Cancelled. Pro stays on until ${proDate(st.until)}, then it ends. You can turn it back on before then.`
       : st.until ? `Renews on ${proDate(st.until)}.` : 'Pro is on.';

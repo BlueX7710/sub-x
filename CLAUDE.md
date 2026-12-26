@@ -33,6 +33,11 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   status list is at the top of `payments.md`. `PRO_OPEN_UNTIL` (a date) keeps every Pro feature free for everyone
   until then: set it when the website key goes in. The claude.ai copy has no paywall or payments:
   drop the "Pro payments" block when syncing (it needs sign-in).
+- **Always free:** the timer, every event, times and history, averages and the trend chart, sync, streaks,
+  and the whole coach, "Must practice" included. The paywall and `docs/terms.html` promise that everything
+  not listed as Pro stays free, so never move a free feature into Pro without asking me.
+- **Pro:** what is in `PRO_FEATS`: smart-cube step and case breakdowns, the OLL, PLL, COLL and ZBLL trainers,
+  Full OLL, COLL and ZBLL cases past the 10 free picks, memorizing, and the X-cross trainer.
 - Daily face-off (website and app only, like the camera: `tools/sync.sh` rejects its hunks for the claude.ai copy, so leave them out): off until the Play Store launch. Turn it on with `FACEOFF_LIVE = true` in the page, after publishing `server/firestore.rules` (it adds `faceoff/{day}/results/{uid}`) in the Firebase console. `?fotest=1` turns it on for one device to test.
 - Daily solve (website and app only, like the face-off; leave its hunks out of the claude.ai copy): the trophy button in the middle of the
   phone's bottom bar (a Daily tab on computers). One 3×3 scramble a day (it changes at 00.00 Jakarta time, UTC+7, for everyone), one try, a live board (`daily/{day}/results/{uid}`,
