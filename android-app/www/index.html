@@ -1255,7 +1255,18 @@ button.dash-tag.slow:hover, button.dash-tag.slow:focus-visible { background: col
 :is(.side, .box-home) > .hw.live { order: -99 !important; }   /* above your own arrangement too (Settings → Arrange boxes) */
 /* the session stats, then your splits, then the goal splits */
 :is(.side, .box-home) > .session-panel { order: -3; }
-:is(.side, .box-home) > #splitsPanel { order: -2; }
+:is(.side, .box-home) > :is(#reviewPanel, #splitsPanel) { order: -2; }
+.rv-say { margin: 0; font-size: 15px; }
+.rv-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.rv-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.rv-list li:last-child { border-bottom: 0; }
+.rv-list li > span { flex: 1; min-width: 0; }
+.rv-list b { display: block; font-size: 15px; }
+.rv-list small { display: block; font-size: 13px; color: var(--muted); }
+.rv-list li > .rv-lost { flex: none; font-family: var(--font-mono); font-size: 15px; color: var(--hold); white-space: nowrap; }
+.rv-list input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.rv-list .pill-btn { flex: none; }
+.rv-list li.done b { color: var(--muted); text-decoration: line-through; }
 body.running #lastSplitPanel { opacity: .12; transition: opacity .2s; }   /* the last solve sits right under the timer */
 :is(.side, .box-home) > #goalPanel { order: -1; }
 .session-panel:has(#exampleNote:not([hidden])) .kpis.in-sess::before { display: none; }   /* the box says it already */
@@ -1780,6 +1791,21 @@ body.running .streak-pop { display: none; }
 .coach .row-btns { margin-top: 2px; }
 @media (max-width: 520px) { .coach .row-btns > * { flex: 1 1 auto; } }   /* phones: each row of buttons fills the card, so none is left alone at one side */
 .coach .coach-tip { color: var(--muted); font-size: 14px; }
+/* the coach's own place, at the top of Learn */
+.ch { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; margin-bottom: 18px; }
+.ch summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.ch summary::-webkit-details-marker { display: none; }
+.ch summary > span { flex: 1; min-width: 0; }
+.ch summary b { display: block; font-family: var(--font-display); font-size: 17px; }
+.ch summary small { display: block; font-size: 14px; color: var(--muted); }
+.ch summary::after { content: '▸'; color: var(--muted); }
+.ch[open] summary::after { content: '▾'; }
+.ch p { margin: 10px 0 0; line-height: 1.45; }
+.ch .row-btns { margin-top: 10px; }
+.ch-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ch-row > span { font-size: 14px; color: var(--muted); }
+.ch .seg button { font-size: 13px; padding: 6px 12px; }
+@media (max-width: 520px) { .ch .row-btns > * { flex: 1 1 auto; } .ch-row > .seg { width: 100%; } .ch-row > .seg button { flex: 1 1 auto; padding-inline: 6px; } }
 .saving { margin: 0; }
 .save-list { list-style: none; margin: 4px 0 8px; padding: 0; font-size: 14px; line-height: 1.45; }
 .save-list li + li { margin-top: 4px; }
@@ -3218,6 +3244,10 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
         <svg class="trend" id="spread" viewBox="0 0 320 140" role="img" aria-label="How many solves fell in each time band"></svg>
         <div class="legend"><span><i class="sq" style="background:var(--accent)"></i>solves</span><span><i style="background:var(--ink)"></i>mean</span><span class="goal-key"><i style="background:var(--ready)"></i>goal</span></div>
       </section>
+      <section class="panel" id="reviewPanel" hidden>
+        <h2>Solve review</h2>
+        <div id="reviewBody"></div>
+      </section>
       <section class="panel" id="splitsPanel" hidden>
         <h2>CFOP steps <b id="splitsCount"></b></h2>
         <div class="steps-bar" id="stepsBar" role="img" aria-label="Share of the solve each step takes"></div>
@@ -3298,6 +3328,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
 
   <!-- ================= LEARN ================= -->
   <main id="view-learn" hidden>
+    <section id="coachHome" aria-label="Coach" hidden></section>
     <div class="method-bar" id="methodBar"></div>
     <nav class="chips learn-nav" id="learnChips" aria-label="Learn sections"></nav>
     <nav class="chips lsub" id="learnSub" hidden></nav>
@@ -3519,6 +3550,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     <h2 id="psTitle">This is part of Pro</h2>
     <p class="lead" style="margin:0">It comes with everything else in Pro:</p>
     <ul class="pw-list">
+      <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"></path></svg>Solve review and daily plan</li>
       <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"></path></svg>Full OLL, PLL, COLL and ZBLL trainers</li>
       <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"></path></svg>Memorizing and the <span class="nb">X-cross</span> trainer</li>
       <li><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"></path></svg>Smart-cube splits and stats</li>
@@ -3849,10 +3881,13 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   const PRO_OPEN_UNTIL = PLAY_COPY ? new Date(2027, 0, 1).getTime() - 1 : Infinity;   // the last moment of 31 December where you are, so it reads "Dec 31" in every time zone
   const proOpenText = () => PRO_OPEN_UNTIL === Infinity ? 'free here for now' : `free for everyone until ${proDate(PRO_OPEN_UNTIL)}`;
   const proOpenNow = () => PRO_OPEN_UNTIL > Date.now();
+  // No end date = nothing on sale here: every way to subscribe is hidden. Giving the website a date above brings them back.
+  const PRO_SELLING = PRO_OPEN_UNTIL !== Infinity;
   const isPro = () => PRO_LIVE ? proStoreActive() : !!db.pro;
   const proLocked = () => (PRO_LIVE || !!db.proTest) && !isPro() && !(PRO_LIVE && proOpenNow());
   // what Pro adds; everything else stays free: [name, what it does, icon, colour]
   const PRO_FEATS = [
+    ['Solve review and daily plan', 'See which step cost you time in your last solve, and get a short practice plan each day from your slowest spots.', '<path d="M4 5h10M4 12h7M4 19h7M14 17l3 3 5-7"/>', '#7A5CE0'],
     ['Every case, and every trainer', 'All 57 OLL, 40 COLL and 472 ZBLL cases, and the OLL, PLL, COLL and ZBLL trainers. Without Pro you pick any 10 cases to learn free.', '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>', '#FF9600'],
     ['Memorizing and the X-cross trainer', 'Pick the cases you want to memorize, and plan the cross and a pair together in inspection.', '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>', '#2BA84A'],
     ['Smart-cube splits and stats', 'See how long your cross, F2L, OLL and PLL take in every solve on a smart cube.', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', '#1C9BE0'],
@@ -3902,12 +3937,12 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     // free for everyone right now: say so first, plainly
     const freeNow = !pro && (PRO_LIVE ? proOpenNow() : !db.proTest);
     $('pwOpen').hidden = !freeNow;
-    $('pwOpen').innerHTML = !freeNow ? '' : PRO_LIVE ? `<b>Pro is ${esc(proOpenText())}</b>Every Pro feature is already open, as a <span class="nb">thank-you</span> for trying <span class="nb">Sub-X</span> early. You don't need to pay anything now. Subscribing early is up to you.`
+    $('pwOpen').innerHTML = !freeNow ? '' : PRO_LIVE ? `<b>Pro is ${esc(proOpenText())}</b>Every Pro feature is already open, as a <span class="nb">thank-you</span> for trying <span class="nb">Sub-X</span> early. ${PRO_SELLING ? "You don't need to pay anything now. Subscribing early is up to you." : 'There is nothing to pay.'}`
       : '<b>Pro is coming soon</b>Until then every feature is free. Nothing to pay.';
     document.querySelector('#paywall .pw').classList.toggle('free-now', freeNow);
     $('pwProList').innerHTML = PRO_FEATS.map(([t, d, ic, c]) => `<li><span class="pw-ico" style="background:${c}">${pwIcon(ic)}</span><span><b>${escNb(t)}</b><small>${escNb(d)}</small></span></li>`).join('');
     $('pwKeep').hidden = pro; $('pwFeatsH').textContent = pro ? 'Yours with Pro' : 'What Pro adds';
-    $('pwBuy').hidden = pro;
+    $('pwBuy').hidden = pro || (PRO_LIVE && !PRO_SELLING);
     // the two plans, side by side: the full price of each, and what the year comes to per month
     const mCur = M ? M.cur : LOCAL_PRICE.cur, yCur = Y ? Y.cur : LOCAL_PRICE.cur;
     const mVal = M && M.micros ? M.micros / 1e6 : LOCAL_PRICE.m, yVal = Y && Y.micros ? Y.micros / 1e6 : LOCAL_PRICE.y;
@@ -3945,8 +3980,9 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       $('pwSmall').classList.remove('err');
       return;
     }
+    $('pwGo').hidden = $('pwSmall').hidden = !pro && !PRO_SELLING;
     // buying Pro: 18 or older, or a parent's OK (terms.html, "Who can use Sub-X"); asked once per account
-    $('pwAgeRow').hidden = pro || !!db.ageOk || !proUser() || !PRO.canBuy || proGH || (freeNow && !/^Tick the box/.test(PRO.err) && !$('pwAge').checked);   // while Pro is free for everyone, only once you choose to subscribe
+    $('pwAgeRow').hidden = pro || !PRO_SELLING || !!db.ageOk || !proUser() || !PRO.canBuy || proGH || (freeNow && !/^Tick the box/.test(PRO.err) && !$('pwAge').checked);   // while Pro is free for everyone, only once you choose to subscribe
     const [label, small, dis] = proGoText(sp);
     $('pwGo').textContent = label; $('pwGo').disabled = !!dis;
     $('pwSmall').textContent = small;
@@ -3968,7 +4004,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   const pwCountry = r => { try { return new Intl.DisplayNames(undefined, { type: 'region' }).of(r) || r; } catch (e) { return r; } };
   const pwMoney = (v, cur) => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur || 'USD', ...(Number.isInteger(v) ? { minimumFractionDigits: 0 } : {}) }).format(v); } catch (e) { return '$' + v.toFixed(2); } };
   function pwCodeDraw() {
-    const on = !isPro();
+    const on = !isPro() && !(PRO_LIVE && !PRO_SELLING);
     $('pwCodeBox').hidden = !on;
     if (!on || pwPromo) { $('pwCodeForm').hidden = true; $('pwCodeOpen').hidden = !!pwPromo; }
   }
@@ -3991,7 +4027,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     pwDraw(); $('paywall').hidden = false; proCount(isPro() ? 'opened-has-pro' : 'opened'); $('paywall').querySelector('.pw-scroll').scrollTop = 0;
     const free = $('paywall').querySelector('.pw.free-now');
     dlgOpen($('paywall'), free ? $('pwFreeBtn') : $('pwGo').disabled || $('pwGo').hidden ? $('pwClose') : $('pwGo'));
-    if (PRO_LIVE) { proLoadPlans(); if (proUser()) proRefresh(!isPro()); }   // not Pro: ask again, it may have been bought on another device
+    if (PRO_LIVE) { if (PRO_SELLING) proLoadPlans(); if (proUser()) proRefresh(!isPro()); }   // not Pro: ask again, it may have been bought on another device
   }
   function closePaywall() { if ($('paywall').hidden) return; $('paywall').hidden = true; dlgClose($('paywall')); }
   function proSheet(title) {
@@ -4006,10 +4042,11 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const pro = isPro();
     $('planBadge').textContent = pro ? 'Pro' : 'Free'; $('planBadge').classList.toggle('pro', pro);
     $('planText').innerHTML = escNb(pro ? (PRO_LIVE ? 'Thanks for supporting Sub-X. Every trainer is yours.' + proPlanLine() : 'Testing: pretend Pro is on. Every Pro feature is open.')
-      : PRO_LIVE && proOpenNow() ? `Every Pro feature is ${proOpenText()}, as a thank-you for trying Sub-X early. ${PRO_OPEN_UNTIL === Infinity ? 'Later' : 'After that'}, Pro keeps the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and your smart-cube splits.`
-      : PRO_LIVE || db.proTest ? 'Pro adds the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and your smart-cube splits.'
-      : 'Pro is coming soon, with the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and smart-cube splits. Until then every feature is free.');
+      : PRO_LIVE && proOpenNow() ? `Every Pro feature is ${proOpenText()}, as a thank-you for trying Sub-X early. ${PRO_OPEN_UNTIL === Infinity ? 'Later' : 'After that'}, Pro keeps the solve review and daily plan, the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and your smart-cube splits.`
+      : PRO_LIVE || db.proTest ? 'Pro adds the solve review and daily plan, the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and your smart-cube splits.'
+      : 'Pro is coming soon, with the solve review and daily plan, the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and smart-cube splits. Until then every feature is free.');
     $('goProBtn').textContent = pro ? (PRO_LIVE ? 'Manage subscription' : 'See plans') : 'See Pro plans';
+    $('goProBtn').hidden = PRO_LIVE && !PRO_SELLING && !pro;
     $('restoreBtn').hidden = PRO_LIVE && (pro || !proUser());
     $('proFreeBtn').hidden = !(pro && !PRO_LIVE);
     $('proTestRow').hidden = !db.proTestOk; $('proTest').checked = !!db.proTest;
@@ -5596,7 +5633,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // device panels are folded until you open them (or the device connects); the rest are open until you fold them
   function foldShut(b) { const v = db.fold && db.fold[b.dataset.fold]; return b.hasAttribute('data-fold-open') ? v === true : v !== false; }
   {
-    const FOLDS = { session: '.session-panel', goal: '#goalPanel', trend: '#trend', spread: '#spreadPanel', last: '#lastSplitPanel', steps: '#splitsPanel', cases: '#casesPanel', solves: '#solves', cal: '#calPanel', backup: '.backup-panel' };
+    const FOLDS = { session: '.session-panel', goal: '#goalPanel', trend: '#trend', spread: '#spreadPanel', last: '#lastSplitPanel', review: '#reviewPanel', steps: '#splitsPanel', cases: '#casesPanel', solves: '#solves', cal: '#calPanel', backup: '.backup-panel' };
     for (const [k, sel] of Object.entries(FOLDS)) {
       const el = document.querySelector(sel), panel = el && el.closest('.panel'), h = panel && panel.querySelector(':scope > h2');
       if (!h || h.querySelector('[data-fold]')) continue;
@@ -5614,7 +5651,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
 
   // ---------- arranging the boxes: Settings → Arrange boxes puts the side boxes in your own order (db.boxOrder, top first) ----------
   const BOXES = [['smart', '#smartPanel', 'Smart cube'], ['stack', '#stackPanel', 'Stackmat'], ['session', '.session-panel', 'Session'],
-    ['goal', '#goalPanel', 'Goal splits'], ['trend', '#trend', 'Trend'], ['spread', '#spreadPanel', 'Time spread'], ['steps', '#splitsPanel', 'Solve steps'],
+    ['goal', '#goalPanel', 'Goal splits'], ['trend', '#trend', 'Trend'], ['spread', '#spreadPanel', 'Time spread'], ['review', '#reviewPanel', 'Solve review'], ['steps', '#splitsPanel', 'Solve steps'],
     ['cases', '#casesPanel', 'Last layer cases'], ['solves', '#solves', 'Solves'], ['cal', '#calPanel', 'Practice calendar'], ['ach', '#achPanel', 'Achievements']]
     .map(([k, sel, name]) => { const e = document.querySelector('.side ' + sel); return { k, name, el: e && e.closest('.side > *') }; }).filter(b => b.el);
   for (const k of ['boxOrder', 'under', 'pinned', 'offSide']) if (db[k] !== undefined && !(Array.isArray(db[k]) && db[k].every(x => typeof x === 'string'))) delete db[k];
@@ -9895,7 +9932,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     $('learnSub').hidden = cur.items.length < 2;
     $('learnSub').innerHTML = cur.items.length > 1 ? cur.items.map(chip).join('') : '';
     $('learnSub').setAttribute('aria-label', `${cur.name} pages`);
-    learnRail();
+    learnRail(); coachHome();
     $('learnLesson').innerHTML = lessonHtml(learnSet);
 
     const body = $('learnBody');
@@ -11506,8 +11543,35 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       db.coachDone = (db.coachDone || 0) + 1; save(); achCheck();
     } else coachShow();
   }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-coach]'); if (b) { coachAction(b.dataset.coach); unfocus(b); } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-coach]'); if (b) { coachAction(b.dataset.coach); if (view === 'learn') keepFocus(coachHome); unfocus(b); } });
   $('coachMode').value = db.coach;
+  // The coach's own place, at the top of Learn (not on a trainer's page, where it would push the clock down): what it
+  // says to practice now, a button for each step, and how much it steps in. All of it is free, like the rest of the coach.
+  function coachHome() {
+    const el = $('coachHome'), M = STEP_SETS[learnMethod], on = !!M && !SETS[learnSet].event && !TRAINERS.includes(learnSet);
+    el.hidden = !on; if (!on) { el.innerHTML = ''; return; }
+    const P = coachOn() && db.coachCase, c = P && caseById(P.id), step = coachOn() && !c && coachMsg && !coachMsg.ask ? coachMsg.step : -1;
+    const name = c && c.name + (c.id.startsWith('pll:') ? ' perm' : ''), bgn = learnMethod === 'beginner';
+    const says = c ? `Slow ${P.step}: ${name}` : step >= 0 ? `Slow ${stepSet().steps[step]}` : !coachOn() ? 'Off' : bgn ? 'Go over the steps below, then time a solve' : 'Pick what to work on';
+    let h = '';
+    if (c) h = `<p>${escNb(`It took ${fmt(P.ms)}${P.avg ? `, and your ${P.step} usually takes ${fmt(P.avg)}` : ''}. Drill it a few times so it's quicker to spot.`)}</p>
+      <div class="row-btns"><button type="button" class="btn" data-coach="drill">${P.done ? `Keep drilling (${P.done} of ${P.need})` : 'Drill it now'}</button><button type="button" class="pill-btn" data-coach="watch">Watch in 3D</button><button type="button" class="pill-btn" data-coach="skip">${db.coach === 'force' ? 'Skip' : 'Later'}</button></div>`;
+    else if (step >= 0) h = `<p>It took ${fmt(coachMsg.ms)}${coachMsg.avg ? `, and it usually takes ${fmt(coachMsg.avg)}` : ''}.</p>
+      <div class="row-btns"><button type="button" class="btn" data-coach="go:${step}">Practice ${stepSet().steps[step]}</button><button type="button" class="pill-btn" data-coach="skip">Later</button></div>`;
+    if (!bgn) h += `${c || step >= 0 ? '<p>Or practice a step:</p>' : ''}<div class="row-btns">${M.steps.map((n, i) => `<button type="button" class="pill-btn" data-ch="go:${i}">${n}</button>`).join('')}</div>`;
+    h += `<div class="ch-row"><span>After a slow solve</span><div class="seg" role="group" aria-label="After a slow solve">${[['suggest', 'Suggest'], ['force', 'Must practice'], ['off', 'Off']].map(([k, l]) => `<button type="button" data-ch="mode:${k}" aria-pressed="${db.coach === k}">${l}</button>`).join('')}</div></div>`;
+    if (!$('reviewPanel').hidden) h += `<div class="ch-row"><span>Solve review and daily plan${proLocked() ? ' <small class="pro-tag">PRO</small>' : ''}</span><button type="button" class="pill-btn" data-ch="review">Open</button></div>`;
+    el.innerHTML = `<details class="ch"${db.coachFold ? '' : ' open'}><summary>${CUBEY_SVG(40)}<span><b>Coach</b><small>${escNb(says)}</small></span></summary>${h}</details>`;
+    const d = el.firstChild; d.addEventListener('toggle', () => { if (!!db.coachFold === d.open) { db.coachFold = !d.open; save(); } });   // stays as you left it
+  }
+  $('coachHome').addEventListener('click', e => {
+    const b = e.target.closest('[data-ch]'); if (!b) return;
+    const a = b.dataset.ch; unfocus(b);
+    if (a.startsWith('go:')) { const p = STEP_SETS[learnMethod].pages[+a.slice(3)]; goLearn(pageLocked(p) ? COACH_FREE[p] || p : p, learnMethod); return; }   // what the coach asked for stays
+    if (a.startsWith('mode:')) { db.coach = $('coachMode').value = a.slice(5); save(); coachShow(); keepFocus(coachHome); return; }
+    location.hash = 'timer'; showView('timer'); unfold('review'); statOpen();
+    setTimeout(() => $('reviewPanel').scrollIntoView({ block: 'start' }), 60);
+  });
   function setDrawer(open) {
     $('barRest').classList.toggle('open', open); $('barMore').setAttribute('aria-expanded', open);
     if (!open) { $('compPanel').hidden = true; panelAria(); }
@@ -14238,6 +14302,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   async function proGo() {
     const u = proUser();
     if (isPro()) { proManage(); return; }
+    if (!PRO_SELLING) return;
     if (!u) { if (proTest) { proTest.signIn(); proAuth(proTest.user); } else syncSignIn(); return; }   // signing in checks the subscription, then the paywall redraws
     if (!PRO.canBuy) { proLink(PAY.play); return; }
     if (proGH) { proLink(PAY.site); return; }
@@ -14512,7 +14577,8 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     $('lastSplitNote').innerHTML = `<span class="dots">${facts.map(f => `<span>${esc(f)}</span>`).concat(said.map(t => `<span class="nd">${esc(t)}</span>`)).join(' ')}</span>`;
     $('lastSplitLegend').innerHTML = M.steps.map((n, i) => `<span><i class="sq" style="background:${M.col[i]}"></i>${m === 'cfop' ? (i === 1 ? 'F2L<span class="lg-note"> (notches: pairs)</span>' : i ? n : 'cross') : M.abbr[i] === n || m === 'beginner' ? n : `${n} (${M.abbr[i]})`}</span>`).join('');
     $('lastSplitLegend').hidden = !!x.manual && m === 'cfop';
-    $('lastSplitMore').innerHTML = x.manual ? '' : solveDetailHtml(s, m);
+    const rv = m === want && reviewOf(list, s), top = rv && rv.rows && rv.rows[0];
+    $('lastSplitMore').innerHTML = (top ? `<p class="drill-note" style="margin-top:8px">${escNb(`You lost the most in ${top.name}: ${rvSec(top.d)} more than your usual${top.why ? ', mostly ' + top.why : ''}.`)}</p>` : '') + (x.manual ? '' : solveDetailHtml(s, m));
     const fold = $('lastSplitMore').querySelector('details');
     if (fold) fold.addEventListener('toggle', () => { db.detailFold = !fold.open; save(); });   // stays as you left it
   }
@@ -14598,6 +14664,127 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const xn = xs.filter(s => s.splits.pairs[0] <= s.splits.cross).length;
     $('xcrossRate').innerHTML = xs.length ? `X-cross: <b>${xn}</b> of your last ${xs.length} <span class="nb">smart-cube</span> solve${xs.length === 1 ? '' : 's'} (${Math.round(xn / xs.length * 100)}%) had a pair in with the cross. <button type="button" class="mini-btn xc-go" data-lset="xcross">Practice X-crosses</button>` : '';
   }
+  // ---------- solve review (Pro): where your last solve lost time against your usual, and a practice plan for each day ----------
+  // It only says what was measured: with a smart cube, each step's time, the stop before it and the case; with taps, each
+  // step's time; with just a time, how it compares with your usual. The free coach and Must practice don't use any of this.
+  const RV_KEY = 'subx-review', RV_BASE = 12, RV_MIN = 5;   // your usual = your last 12 solves, once there are 5
+  const rvSec = ms => (ms / 1000).toFixed(1) + '\u00a0s';
+  const rvOk = s => !s.ex && !s.f2l && !s.comp && eff(s) !== Infinity;
+  const rvMid = l => l.slice().sort((a, b) => a - b)[Math.floor(l.length / 2)];
+  const rvCase = c => c.name + (c.id.startsWith('pll:') ? ' perm' : '');
+  function rvSteps(s) {   // one solve's steps in the method you track: { t, look (smart cube only), ids }, or null
+    const m = statMethod();
+    if (!s.mv || !s.mt) { const x = solveSteps(s, m); return x && { t: x.t, look: null, ids: {} }; }
+    if (m !== 'cfop') { const x = smartRun(s, m); return x && { t: x.t, look: x.look, ids: {} }; }
+    const r = smartRun(s, 'roux') ? null : stepRun(s), k = r && stepTimes(s);
+    return r && { t: r.t, look: r.look, ids: k ? k.ids : {} };
+  }
+  // the newest solves with steps before place 'end', newest first
+  function rvRuns(list, end, n) {
+    const out = [];
+    for (let i = end - 1; i >= 0 && i >= end - 60 && out.length < n; i--) { const x = rvOk(list[i]) && rvSteps(list[i]); if (x) out.push(x); }
+    return out;
+  }
+  // { rows: the steps that were slower than your usual, most lost first }, { need } or { total, usual }, or null
+  function reviewOf(list, s) {
+    const at = list.indexOf(s); if (at < 0 || !rvOk(s)) return null;
+    const me = rvSteps(s);
+    if (!me) {
+      const prev = list.slice(0, at).filter(rvOk).slice(-RV_BASE).map(eff);
+      return prev.length < RV_MIN ? { need: RV_MIN - prev.length } : { total: eff(s), usual: rvMid(prev) };
+    }
+    const base = rvRuns(list, at, RV_BASE).filter(x => !me.look || x.look); if (base.length < RV_MIN) return { need: RV_MIN - base.length, steps: true };
+    const M = stepSet(), rows = me.t.map((v, i) => {
+      const d = v - avgOfList(base, x => x.t[i]), dl = me.look ? me.look[i] - avgOfList(base, x => x.look[i]) : 0, c = me.ids[i] && caseById(me.ids[i]);
+      return { name: M.steps[i] + (c ? ` (${rvCase(c)})` : ''), ms: v, d, why: !me.look ? '' : dl > d / 2 ? 'stopping to look' : 'turning' };
+    }).filter(r => r.d >= 300).sort((a, b) => b.d - a.d);
+    return { rows };
+  }
+  // up to 3 things to practice, from your recent solves and your trainer times: { title, why, act }
+  function reviewPlan(list) {
+    const M = stepSet(), cfop = statMethod() === 'cfop', runs = rvRuns(list, list.length, RV_BASE), out = [];
+    // the last-layer case that costs you the most: from smart-cube solves, or else from the trainers
+    const seen = !cfop ? [] : [...caseTable(null, 60).values()].map(x => ({ id: x.id, n: x.seen, v: x.r + x.e }));
+    const timed = !cfop ? [] : Object.keys(db.caseStats).map(id => ({ id, a: caseAvg(id) })).filter(x => x.a && x.a.n >= 3).map(x => ({ id: x.id, n: x.a.n, v: x.a.tot }));
+    const worstCase = (all, min) => {
+      let w = null;
+      for (const pre of ['pll:', 'ollf:']) {
+        const g = all.filter(x => x.id.startsWith(pre)); if (g.length < 3) continue;
+        const avg = avgOfList(g, x => x.v);
+        for (const x of g) if (x.n >= min && x.v - avg >= 400 && (!w || (x.v - avg) * Math.min(x.n, 5) > w.cost)) w = { ...x, avg, cost: (x.v - avg) * Math.min(x.n, 5), set: pre === 'pll:' ? 'PLL' : 'OLL' };
+      }
+      return w;
+    };
+    const w = worstCase(seen, 2) || worstCase(timed, 3), c = w && caseById(w.id);
+    if (c) out.push({ title: `Drill ${rvCase(c)} 5 times`, why: `It takes you ${rvSec(w.v)}. Your ${w.set} average is ${rvSec(w.avg)}.`, act: 'drill:' + c.id });
+    if (runs.length >= RV_MIN) {
+      const t = M.steps.map((_, i) => avgOfList(runs, r => r.t[i])), total = t.reduce((a, b) => a + b, 0) || 1;
+      const ratio = t.map((v, i) => v / (total * M.share[i])), i = ratio.indexOf(Math.max(...ratio)), page = M.pages[i];
+      out.push({ title: page === 'bgn' ? `Go over ${M.steps[i]} in Learn` : `10 rounds in the ${page === 'cross' ? 'Cross trainer' : PAGE_NAME[page]}`,
+        why: `${M.steps[i]} is ${Math.round(t[i] / total * 100)}% of your solve. About ${Math.round(M.share[i] * 100)}% is usual.`, act: 'page:' + page });
+      const eyes = runs.filter(r => r.look);
+      if (eyes.length >= RV_MIN) {
+        const look = M.steps.map((_, j) => j ? avgOfList(eyes, r => r.look[j]) : 0), j = look.indexOf(Math.max(...look));
+        if (look[j] >= 1000) out.push({ title: '5 slow solves without stopping', why: `You stop for ${rvSec(look[j])} in ${M.steps[j]}. Turn slower and look for the next pieces.`, act: 'timer' });
+      }
+    } else {
+      if (!db.stepTap) out.push({ title: 'Turn on step taps for 5 solves', why: 'Tap at the end of each step, and the review can show where your time goes.', act: 'tap' });
+      else out.push({ title: '5 solves with step taps', why: 'Tap at the end of each step, and the review can show where your time goes.', act: 'timer' });
+      const last = list.filter(rvOk).slice(-25).map(eff), mid = last.length ? rvMid(last) : 0, slow = last.filter(v => v >= mid * 1.2).length;
+      if (last.length >= RV_BASE && slow >= 3) out.push({ title: '12 steady solves', why: `${slow} of your last ${last.length} solves were at least 20% slower than your middle time, ${fmt(mid)}. Aim for even times, not a record.`, act: 'timer' });
+      const p = M.pages[0]; if (p !== 'bgn') out.push({ title: `10 rounds in the ${p === 'cross' ? 'Cross trainer' : PAGE_NAME[p]}`, why: `Planning ${M.about[0]} before you start helps at any speed.`, act: 'page:' + p });
+    }
+    return out.slice(0, 3);
+  }
+  // Today's plan is made once a day, from everything up to then, and stays put while you practice (on this device).
+  function rvToday(list) {
+    const d = new Date().toDateString(), k = db.event + '/' + statMethod(); let R = null;
+    try { R = JSON.parse(localStorage.getItem(RV_KEY)); } catch (e) {}
+    if (!R || R.d !== d || !R.p || typeof R.p !== 'object') R = { d, p: {} };
+    if (!R.p[k]) { R.p[k] = reviewPlan(list); rvSave(R); }
+    return { R, tasks: R.p[k] };
+  }
+  const rvSave = R => { try { localStorage.setItem(RV_KEY, JSON.stringify(R)); } catch (e) {} };
+  function renderReview() {
+    const panel = $('reviewPanel'); if (!panel) return;
+    const list = db.solves[db.event] || [], good = ['333', 'oh'].includes(EV()) ? list.filter(rvOk) : [];
+    panel.hidden = !good.length; if (!good.length) return;
+    const locked = proLocked(); proCover(panel, locked, 'The solve review is part of Pro');
+    const s = good[good.length - 1], r = reviewOf(list, s), body = $('reviewBody');
+    let h = '<h3 class="dash-h3" style="margin-top:0">Your last solve <small>' + fmtSolve(s) + '</small></h3>';
+    if (r.need) h += `<p class="rv-say">${escNb(`${r.need} more solve${r.need === 1 ? '' : 's'}${r.steps ? ' with steps' : ''} and the review can compare you with your usual.`)}</p>`;
+    else if (r.rows) h += r.rows.length ? `<p class="rv-say">You lost <b>${rvSec(r.rows.reduce((a, x) => a + x.d, 0))}</b> against your usual.</p><ul class="rv-list">${r.rows.map(x =>
+      `<li><span><b>${escNb(x.name)}</b><small>${escNb(`Took ${rvSec(x.ms)}${x.why ? ', mostly ' + x.why : ''}`)}</small></span><span class="rv-lost">+${rvSec(x.d)}</span></li>`).join('')}</ul>`
+      : '<p class="rv-say">No step was slower than your usual. Nice one.</p>';
+    else {
+      const d = r.total - r.usual;
+      h += `<p class="rv-say">${Math.abs(d) < 300 ? 'Right at your usual time' : `<b>${rvSec(Math.abs(d))}</b> ${d > 0 ? 'slower' : 'faster'} than your usual`}, ${fmt(r.usual)}.</p><p class="drill-note">${escNb(s.mv ? `This solve didn't follow the ${stepSet().name} steps, so there are no step times to compare. You can change the method in Settings → Track steps for.` : 'This solve has only a time, so its steps are unknown. A smart cube or step taps show where the time went.')}</p>`;
+    }
+    if (good.length >= RV_MIN) {
+      const { R, tasks } = locked ? { R: {}, tasks: reviewPlan(list) } : rvToday(list), k = db.event + '/' + statMethod(), done = (R.done || {})[k] || [];
+      h += `<h3 class="dash-h3">Today's practice <small>${done.length} of ${tasks.length} done</small></h3><ul class="rv-list">${tasks.map((t, i) =>
+        `<li${done.includes(i) ? ' class="done"' : ''}><input type="checkbox" data-rvtick="${i}" aria-label="Done: ${esc(t.title)}"${done.includes(i) ? ' checked' : ''}><span><b>${escNb(t.title)}</b><small>${escNb(t.why)}</small></span><button type="button" class="pill-btn" data-rvgo="${i}" aria-label="Start: ${esc(t.title)}">Start</button></li>`).join('')}</ul>`;
+      if (new Date(s.t).toDateString() === new Date().toDateString()) h += `<h3 class="dash-h3">Tomorrow <small>so far, from today's solves too</small></h3><p class="drill-note">${dotted(reviewPlan(list).map(t => escNb(t.title)).join(' · '))}</p>`;
+    }
+    keepFocus(() => { body.innerHTML = h; });
+  }
+  $('reviewPanel').addEventListener('click', e => {
+    const b = e.target.closest('[data-rvgo]'); if (!b || proLocked()) return;
+    const t = rvToday(db.solves[db.event] || []).tasks[+b.dataset.rvgo]; if (!t) return;
+    unfocus(b);
+    const [a, id] = [t.act.split(':')[0], t.act.slice(t.act.indexOf(':') + 1)], c = a === 'drill' && caseById(id);
+    if (c) { startDrill(c); return; }
+    if (!$('statSheet').hidden) statShut();
+    if (a === 'page') { goLearn(id, statMethod()); return; }
+    if (a === 'tap' && !$('stepTap').checked) $('stepTap').click();
+    location.hash = 'timer'; scrollTo(0, 0);
+  });
+  $('reviewPanel').addEventListener('change', e => {
+    const b = e.target.closest('[data-rvtick]'); if (!b || proLocked()) return;
+    const { R } = rvToday(db.solves[db.event] || []), k = db.event + '/' + statMethod(), i = +b.dataset.rvtick;
+    R.done = R.done || {}; const was = R.done[k] || []; R.done[k] = b.checked ? [...new Set([...was, i])] : was.filter(x => x !== i);
+    rvSave(R); renderReview();
+  });
   // every OLL and PLL your smart-cube solves have had, slowest first
   let dashLL = 'pll';
   // Working out a smart solve's cases is slow the first time (about 0.4 s for 500 solves, then it's kept in memory).
@@ -14607,13 +14794,13 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     renderSplits();
     const todo = smartSolves().slice(-500).filter(s => !caseMemo.has(s));
     clearTimeout(casesWarming); casesWarming = 0;
-    if (todo.length < 30) { renderCases(); return; }
+    if (todo.length < 30) { renderCases(); renderReview(); return; }
     let i = 0;
     const step = () => {
       const t = performance.now();
       while (i < todo.length && performance.now() - t < 12) caseRuns(todo[i++]);
       if (i < todo.length) { casesWarming = setTimeout(step, 0); return; }
-      casesWarming = 0; try { renderCases(); } catch (e) { console.error(e); }
+      casesWarming = 0; try { renderCases(); renderReview(); } catch (e) { console.error(e); }
     };
     casesWarming = setTimeout(step, 0);
   }
