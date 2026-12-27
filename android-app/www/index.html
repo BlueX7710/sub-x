@@ -12816,6 +12816,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // DS_BOTS adds made-up times, spread over the day and over a range of speeds, so the board isn't empty while few
   // people play; they are the same for everyone (seeded by the date) and count in the ranking. Set it false to drop them.
   const DS_SMART_END = '2026-12-27', DS_BOTS = true, DS_PROF = false /* true: anyone's name on the Everyone board opens their profile */, DS_DNF = 999999999;
+  const DS_MIN = 5000;   // a faster time is a clock stopped by accident (or a joke): it isn't counted, posted or shown, and the try isn't used (the rules refuse it too)
   var dsArm = null;   // the day whose Daily solve the timer is set up for (a var: newScramble reads it before this runs)
   const DS = { real: [], live: false, unsub: null, poll: 0, tick: 0, err: '', sending: false, day: '', seen: new Set() };
   const DS_TZ = 7 * 36e5;   // the day runs on Jakarta time (UTC+7): 00.00 WIB is 17.00 UTC the day before
@@ -12825,7 +12826,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   function dsScramble(day) { return genScramble('333', seeded(`sub-x daily solve ${day}`)); }
   const dsNice = day => new Date(day + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   const dsFmt = ms => ms >= DS_DNF ? 'DNF' : fmt(ms);
-  const dsMine = () => (db.ds || {})[dsDay()] || null;
+  const dsMine = () => { const r = (db.ds || {})[dsDay()]; return r && r.ms >= DS_MIN ? r : null; };
   const DS_NAMES = ['Mateo R.', 'cubeking_07', 'Aiko', 'Lukas W.', 'speedy_sam', 'Priya K.', 'noah.cubes', 'Yuki T.', 'Felix', 'Zara M.', 'TwistyTom', 'Inès',
     'kai_solves', 'Omar H.', 'Lena B.', 'pll_skip', 'Jonas', 'Mia C.', 'Arjun', 'turbo_tiago', 'Sofia', 'RubikRyan', 'Hana', 'Ezra P.', 'cuber.lu', 'Nadia',
     'Leo V.', 'f2l_fiend', 'Chloé', 'Daniel S.', 'Amara', 'sub20soon', 'Hugo', 'Maya L.', 'Ravi', 'Elif', 'tps_tim', 'Ana G.', 'Kenji', 'Olivia',
@@ -12865,7 +12866,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // the board: the people who posted (with your own time even before it's posted), and the made-up times, fastest first
   function dsBoard() {
     const day = dsDay(), me = SY.user && SY.user.uid, mine = dsMine(), seen = new Set(), L = [];
-    for (const x of DS.real) if (!seen.has(x.uid) && typeof x.ms === 'number') { seen.add(x.uid); L.push({ ...x, me: x.uid === me }); }
+    for (const x of DS.real) if (!seen.has(x.uid) && typeof x.ms === 'number' && x.ms >= DS_MIN) { seen.add(x.uid); L.push({ ...x, me: x.uid === me }); }
     if (mine && !L.some(x => x.me)) L.push({ uid: 'me', name: SY.user ? foName() : 'You', ms: mine.ms, smart: mine.smart, at: mine.t, me: true, local: true });
     L.push(...dsBots(day));
     return L.sort((a, b) => a.ms - b.ms || a.at - b.at);
@@ -12904,7 +12905,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const want = F.filter(f => !DS.real.some(x => x.uid === f.uid) && !FR.times[f.uid]); if (!want.length) return;
     try {
       const { fs, D } = await fbLoad();
-      await Promise.all(want.map(async f => { const d = await fs.getDoc(fs.doc(D, 'daily', day, 'results', f.uid)); if (d.exists()) FR.times[f.uid] = nbClean(d.data()); }));
+      await Promise.all(want.map(async f => { const d = await fs.getDoc(fs.doc(D, 'daily', day, 'results', f.uid)); if (d.exists() && d.data().ms >= DS_MIN) FR.times[f.uid] = nbClean(d.data()); }));
     } catch (e) {}
     dsDraw();
   }
@@ -14114,8 +14115,10 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const day = dsArm; dsArm = null; dsDotDraw();
     if (day !== dsDay()) { toast("A new day's Daily solve came out during that solve, so it wasn't counted. Try today's."); dsDraw(); return; }
     if (dsSmartOnly(day) && !solve.smart) { toast("Not counted: this week the Daily solve needs a smart cube. Your try wasn't used."); dsDraw(); return; }
-    db.ds = db.ds || {}; if (db.ds[day]) return;
+    if (dsMine()) return;
     const ms = eff(solve);
+    if (ms < DS_MIN) { toast("Not counted: that was under 5 seconds, so the clock was probably stopped by accident. Your try wasn't used."); dsDraw(); return; }
+    db.ds = db.ds || {};
     db.ds[day] = { ms: ms === Infinity ? DS_DNF : Math.round(ms), smart: !!solve.smart, t: solve.t };
     solve.dsd = day; save(); dsDotDraw(); dsSend();
     if ($('dsSheet').hidden) setTimeout(dsOpen, 1200); else { DS.later = false; dsDraw(); }
@@ -14126,8 +14129,12 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     DS.sending = true; DS.err = ''; dsDraw();
     try {
       const { fs, D } = await fbLoad(), ref = fs.doc(D, 'daily', day, 'results', SY.user.uid);
-      try { await fs.setDoc(ref, { name: foName().slice(0, 20) || 'Cuber', ms: Math.max(1000, r.ms), smart: !!r.smart, at: Date.now() }); }
-      catch (e) { if (!(await fs.getDoc(ref)).exists()) throw e; }   // already posted from another device: that one stands
+      const put = () => fs.setDoc(ref, { name: foName().slice(0, 20) || 'Cuber', ms: r.ms, smart: !!r.smart, at: Date.now() });
+      try { await put(); }
+      catch (e) {
+        const was = await fs.getDoc(ref); if (!was.exists()) throw e;
+        if (was.data().ms < DS_MIN) { await fs.deleteDoc(ref); await put(); }   // an accidental stop from before DS_MIN: the real try takes its place
+      }   // else already posted from another device: that one stands
       r.sent = true; r.uid = SY.user.uid; save();
     } catch (e) { DS.err = /permission/i.test(String(e && (e.code || e.message))) ? "The board didn't take your time." : "Your time isn't on the board yet. It goes up when you're back online."; }
     DS.sending = false; dsDraw();
@@ -14146,14 +14153,14 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   }
   // after a day is over, its board is final: work out where you finished, and give the badge for a top 10
   async function dsJudge() {
-    const today = dsDay(), days = Object.keys(db.ds || {}).filter(d => d < today && db.ds[d].sent && db.ds[d].rank == null);
+    const today = dsDay(), days = Object.keys(db.ds || {}).filter(d => d < today && db.ds[d].sent && db.ds[d].rank == null && db.ds[d].ms >= DS_MIN);
     if (!days.length || !syncHere || DS.judging) return;
     DS.judging = true;
     try {
       const { fs, D } = await fbLoad();
       for (const day of days) {
         const r = db.ds[day];
-        const q = fs.query(fs.collection(D, 'daily', day, 'results'), fs.orderBy('ms'), fs.limit(30));
+        const q = fs.query(fs.collection(D, 'daily', day, 'results'), fs.where('ms', '>=', DS_MIN), fs.orderBy('ms'), fs.limit(30));
         const real = (await fs.getDocs(q)).docs.filter(d => d.id !== r.uid).map(d => d.data().ms);
         const rank = r.ms >= DS_DNF ? 0 : 1 + real.filter(ms => ms < r.ms).length + dsBots(day, true).filter(b => b.ms < r.ms).length;
         r.rank = rank;

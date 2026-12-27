@@ -91,7 +91,7 @@ service cloud.firestore {
         && request.time < timestamp.date(int(day.split('-')[0]), int(day.split('-')[1]), int(day.split('-')[2])) + duration.value(17, 'h')
         && request.resource.data.keys().hasOnly(['name', 'ms', 'smart', 'at'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
-        && request.resource.data.ms is int && request.resource.data.ms >= 1000 && request.resource.data.ms <= 999999999
+        && request.resource.data.ms is int && request.resource.data.ms >= 5000 && request.resource.data.ms <= 999999999
         && request.resource.data.smart is bool
         && (day >= '2026-12-27' || request.resource.data.smart == true)
         && request.resource.data.at is int;
