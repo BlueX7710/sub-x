@@ -3087,6 +3087,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
         </div>
         <label class="ctl toggle" for="insp"><input id="insp" type="checkbox" checked> 15s inspection</label>
         <label class="ctl toggle" for="voice" title="Calls out 8 and 12 seconds in inspection, like a judge"><input id="voice" type="checkbox" checked> Voice calls</label>
+        <label class="ctl toggle" for="hideTime" title="The clock says Solve until you stop, then shows your time"><input id="hideTime" type="checkbox"> Hide time while solving</label>
         <label class="ctl" for="statMethod" title="Your step times, Goal splits, step taps and the coach follow this method">Track steps for
           <select id="statMethod"><option value="beginner">Beginner</option><option value="cfop">CFOP</option><option value="roux">Roux</option></select>
         </label>
@@ -6079,7 +6080,9 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     }
     raf = requestAnimationFrame(tickInspection);
   }
-  function tickRun() { if (state !== 'running') return; showTime(fmt(performance.now() - runStart)); raf = requestAnimationFrame(tickRun); }
+  // Settings → Hide time while solving: every running clock says this instead of the time, which shows once you stop
+  const runText = ms => db.hideTime ? 'Solve' : fmt(ms);
+  function tickRun() { if (state !== 'running') return; showTime(runText(performance.now() - runStart)); raf = requestAnimationFrame(tickRun); }
 
   // ---------- tap at each step: each step of your method ends with a tap, and the last tap stops (3×3 without a smart cube or Stackmat) ----------
   let phaseMarks = [];
@@ -6088,7 +6091,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const el = $('phaseNow'); if (!el) return;
     const on = state === 'running' && stepTapOn();
     el.hidden = !on; if (!on) return;
-    const names = stepSet().steps, done = phaseMarks.map((t, i) => `${names[i]}<span>${fmt(t - (i ? phaseMarks[i - 1] : 0))}</span>`).join(' · ');
+    const names = stepSet().steps, done = phaseMarks.map((t, i) => db.hideTime ? names[i] : `${names[i]}<span>${fmt(t - (i ? phaseMarks[i - 1] : 0))}</span>`).join(' · ');
     el.innerHTML = (done ? done + ' · ' : '') + `<b>${names[phaseMarks.length]}</b>`;
   }
   function runTap() {
@@ -6431,7 +6434,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   }
   function raceTick() {
     if (!RACE.open) return;
-    RACE.pads.forEach((p, i) => { if (p.s === 'running') racePad(i).querySelector('.rp-clock').textContent = fmt(performance.now() - p.t0); });
+    RACE.pads.forEach((p, i) => { if (p.s === 'running') racePad(i).querySelector('.rp-clock').textContent = runText(performance.now() - p.t0); });
     RACE.raf = requestAnimationFrame(raceTick);
   }
   function raceDown(i) {
@@ -6605,11 +6608,11 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     Object.assign(db, JSON.parse(before)); linkTrHist(); settingsUI(); save(); fillSessions(); renderStats(); if (view === 'learn') renderLearn();
   }
   // settings a Restore takes from its file (not the ones that belong to this device, like Pro testing or the last backup)
-  const SETTINGS = ['boxOrder', 'under', 'pinned', 'goal', 'inspection', 'voice', 'skin', 'stepTap', 'statMethod', 'trendN', 'coach', 'l3', 'lessonPref', 'lessonShut', 'defMethod', 'fold', 'learnMode', 'trPic', 'casesSet', 'casesSort', 'casesFilter', 'compCut', 'compLim', 'bfPairs', 'bfSide', 'tpsDrill', 'zbSet', 'zbPage', 'pllrSec', 'pllrPool', 'pllrPic', 'pllrNames', 'sessSide', 'offSide', 'boxSide'];
+  const SETTINGS = ['boxOrder', 'under', 'pinned', 'goal', 'inspection', 'voice', 'hideTime', 'skin', 'stepTap', 'statMethod', 'trendN', 'coach', 'l3', 'lessonPref', 'lessonShut', 'defMethod', 'fold', 'learnMode', 'trPic', 'casesSet', 'casesSort', 'casesFilter', 'compCut', 'compLim', 'bfPairs', 'bfSide', 'tpsDrill', 'zbSet', 'zbPage', 'pllrSec', 'pllrPool', 'pllrPic', 'pllrNames', 'sessSide', 'offSide', 'boxSide'];
   // the controls show the settings again after a Restore or its Undo, so the next change doesn't write the old ones back
   function settingsUI() {
     const set = (id, p, v) => { const el = $(id); if (el) el[p] = v; };
-    set('insp', 'checked', !!db.inspection); set('voice', 'checked', !!db.voice); set('stepTap', 'checked', !!db.stepTap); set('goal', 'value', db.goal); statMethodUI();
+    set('insp', 'checked', !!db.inspection); set('voice', 'checked', !!db.voice); set('hideTime', 'checked', !!db.hideTime); set('stepTap', 'checked', !!db.stepTap); set('goal', 'value', db.goal); statMethodUI();
     const sk = $('skin'); if (sk) { if (![...sk.options].some(o => o.value === db.skin)) db.skin = ''; sk.value = db.skin || ''; applySkin(); }
     const cm = $('coachMode'); if (cm) { if (![...cm.options].some(o => o.value === db.coach)) db.coach = 'suggest'; cm.value = db.coach; }
     if (typeof l3Settings === 'function' && db.l3) l3Settings();
@@ -6940,6 +6943,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cmbSheet').hidden && DLG[DLG.length - 1]?.el === $('cmbSheet')) { e.preventDefault(); cmbShut(); } });
   $('stepTap').addEventListener('change', e => { db.stepTap = e.target.checked; save(); unfocus(e.target); if (db.stepTap) toast(`Tap (or press space) at the end of ${stepSet().about.slice(0, -1).join(', ').replace(/, ([^,]*)$/, ' and $1')}, then once more to stop.`); });
   $('voice').addEventListener('change', e => { db.voice = e.target.checked; save(); if (db.voice) { audioWarm(); inspCall(8); } unfocus(e.target); });
+  $('hideTime').addEventListener('change', e => { db.hideTime = e.target.checked; save(); unfocus(e.target); });
   $('insp').addEventListener('change', e => { db.inspection = e.target.checked; save(); cancel(); setState('idle'); unfocus(e.target); });
   $('goal').addEventListener('change', e => { const v = Math.max(1, Math.min(600, Math.round(+e.target.value || 20))); db.goal = v; e.target.value = v; save(); renderStats(); });
 
@@ -8458,7 +8462,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   }
   const trTimeText = () => {
     const now = performance.now();
-    return TR.phase === 'plan' ? ((now - TR.t0) / 1000).toFixed(1) + 's' : TR.phase === 'solve' ? fmt(now - TR.t1) : TR.phase === 'done' ? fmt(TR.t2 - TR.t1) : '';
+    return TR.phase === 'plan' ? ((now - TR.t0) / 1000).toFixed(1) + 's' : TR.phase === 'solve' ? runText(now - TR.t1) : TR.phase === 'done' ? fmt(TR.t2 - TR.t1) : '';
   };
   const trBusy = () => TR.phase === 'plan' || TR.phase === 'solve';
   // Leaving a trainer page or the Learn tab drops a try in progress (Blind F2L's inspection and TPS runs too): its
@@ -13833,7 +13837,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const T = who === 'me' ? BT.me : BT.them;
     if (who === 'me' && (state === 'running' || state === 'inspecting') && duelArm && duelArm.live) return clock.textContent;
     if (T.st === 'done') return T.ms >= DS_DNF ? 'DNF' : fmt(T.ms);
-    if (who === 'them' && T.st === 'go' && BT.themGo) return fmt(performance.now() - BT.themGo);
+    if (who === 'them' && T.st === 'go' && BT.themGo) return state === 'running' ? runText(performance.now() - BT.themGo) : fmt(performance.now() - BT.themGo);   // theirs would give yours away
     if (BT.phase === 'count') return String(Math.max(1, 3 - Math.floor((performance.now() - BT.cnt0) / 1000)));
     return '–';
   }
@@ -14989,7 +14993,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   $('ownScr').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
   $('scrMode').addEventListener('change', e => { db.scrMode = e.target.value; save(); cancel(); newScramble(); unfocus(e.target); drawerDone(); if (typeof foDraw === 'function') foDraw(); });
   $('scrMode').value = ['own', 'daily'].includes(db.scrMode) || F2L_HANDS[db.scrMode] ? db.scrMode : 'gen';
-  $('event').value = EV(); fillSessions(); $('insp').checked = db.inspection; $('voice').checked = db.voice; $('stepTap').checked = !!db.stepTap; $('goal').value = db.goal; statMethodUI();
+  $('event').value = EV(); fillSessions(); $('insp').checked = db.inspection; $('voice').checked = db.voice; $('hideTime').checked = !!db.hideTime; $('stepTap').checked = !!db.stepTap; $('goal').value = db.goal; statMethodUI();
   // the first draw, each part on its own: a bad record in what was saved can't stop the app from opening
   for (const f of [() => setState('idle'), newScramble, renderStats]) try { f(); } catch (e) { console.error(e); }
   const movingAway = appMoveStart() || siteMoving() || oldAppBlock();   // this page is about to go to the other address, or an old app must update
