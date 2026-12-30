@@ -1,0 +1,11 @@
+{
+  // www.subxcubing.com only sends people on to subxcubing.com. It's a Worker of its own, so the main site's files stay
+  // free of it. Deploy it at the switch (../README.md).
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "sub-x-www",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.subxcubing.com/*", "zone_name": "subxcubing.com" }]
+}

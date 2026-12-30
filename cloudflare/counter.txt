@@ -1,0 +1,23 @@
+// Sub-X's own visit counter: no cookies, nothing stored on the device (see /privacy). It takes the same calls as
+// Vercel's script did (window.va 'beforeSend' and 'pageview'), so the page works with either.
+(function () {
+  var queue = window.vaq || [], change = null, came = '';
+  try { var h = new URL(document.referrer).hostname; if (h !== location.hostname) came = h; } catch (e) {}
+  function send(path) {
+    try {
+      var ev = { type: 'pageview', url: location.origin + (path || location.pathname) };
+      if (change) ev = change(ev);
+      if (!ev) return;
+      fetch('/_vercel/insights/view', { method: 'POST', keepalive: true, credentials: 'omit', body: JSON.stringify({ page: new URL(ev.url).pathname, came: came }) }).catch(function () {});
+    } catch (e) {}
+  }
+  window.va = function (what, arg) {
+    if (what === 'beforeSend') change = arg;
+    else if (what === 'pageview') send(arg && arg.path);
+  };
+  queue = [].slice.call(queue);
+  queue.forEach(function (a) { if (a[0] === 'beforeSend') change = a[1]; });
+  // wait for the page to be read: this script can run before the page has said which group to send
+  function start() { send(); queue.forEach(function (a) { if (a[0] !== 'beforeSend') window.va(a[0], a[1]); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

@@ -6,7 +6,10 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
 ## How the code is laid out
 
 - `docs/index.html` is the website and the main copy: make changes here first. GitHub Pages serves
-  `docs/` from `main`, and the Android app loads that site, so a push to `main` updates both.
+  `docs/` from `main` at the old github.io address. subxcubing.com, which the Android app loads, is on Cloudflare since 30 Dec 2026
+  (Vercel's free plan is non-commercial): it updates only with `wrangler deploy` from `cloudflare/` (`cloudflare/README.md`; headers in
+  `docs/_headers`, visitors with `cloudflare/visits.sh`). Never take card details on the site itself: Cloudflare's free terms forbid it, so
+  settle Paddle's checkout before selling there.
 - `android-app/www/index.html` is an exact copy of the website (for the app's offline start).
 - `claude-ai/sub-x-cube-timer.html` is the claude.ai page, https://claude.ai/artifact/SBNFEGir43uePASXE5h3N9.
   It has no camera, smart cube or Recordings, and no `<html>` skeleton.

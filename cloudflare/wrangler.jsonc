@@ -1,0 +1,14 @@
+{
+  // Sub-X on Cloudflare: the files in docs/ plus worker.js for what plain files can't do. How to use it: README.md here.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "sub-x",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Files are answered without running the Worker (free, no limit). Only an address with no file reaches it.
+  "assets": { "directory": "../docs", "binding": "ASSETS", "html_handling": "drop-trailing-slash", "not_found_handling": "none" },
+  // The visit counter. visits.sh reads it.
+  "d1_databases": [{ "binding": "VISITS", "database_name": "subx-visits" }],
+  "routes": [{ "pattern": "subxcubing.com/*", "zone_name": "subxcubing.com" }]
+}

@@ -9,7 +9,7 @@ Sub-X has three copies of one app:
 
 | Copy | File | Goes live by |
 | --- | --- | --- |
-| Website | `docs/index.html` | a push to `main`, then `vercel deploy --prod` (subxcubing.com) |
+| Website | `docs/index.html` | a push to `main`, then `wrangler deploy` in `cloudflare/` (subxcubing.com) |
 | Android app | `android-app/www/index.html` | the same deploy: the app loads subxcubing.com |
 | claude.ai page | `claude-ai/sub-x-cube-timer.html` | republishing https://claude.ai/artifact/SBNFEGir43uePASXE5h3N9 |
 
@@ -43,9 +43,9 @@ Files use LF line endings.
    you were told to work on. If that isn't `main`, tell the user the website and app update only
    once it reaches `main`, and offer to merge or open a pull request. Don't merge without asking.
 
-5. **Deploy the website to Vercel.** subxcubing.com (which the Android app loads) is not connected to
-   GitHub, so a push alone doesn't update it. From the repo root run `vercel deploy --prod --yes`
-   (`.vercelignore` uploads only `docs/` and `vercel.json`), then check the new code is live:
+5. **Deploy the website to Cloudflare.** subxcubing.com (which the Android app loads) is not connected to
+   GitHub, so a push alone doesn't update it. From `cloudflare/` run `npx -y wrangler@4.177.0 deploy`
+   (it uploads only `docs/` and the Worker; see `cloudflare/README.md`), then check the new code is live:
    `curl -s "https://subxcubing.com/?v=$RANDOM" | grep -c <something new>`.
 
 6. **Republish claude.ai.** Use the Artifact tool: read
