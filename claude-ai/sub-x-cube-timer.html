@@ -1022,6 +1022,7 @@ table.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 .learn-head p { margin: 4px 0 0; color: var(--muted); text-wrap: pretty; }
 .nb { white-space: nowrap; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.cross-col { margin-top: 12px; }
 .chip-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .learn-nav { margin-bottom: 10px; }
 .learn-nav:has(+ .lsub[hidden]) { margin-bottom: 18px; }
@@ -1615,6 +1616,9 @@ body.racing { overflow: hidden; }
 [data-skin="minimal"] .stats td, [data-skin="minimal"] .solve-row .t { font-weight: 400; }
 [data-skin="minimal"] .solve-row.goal .t::before { color: var(--muted); }
 [data-skin="minimal"] .progress { height: 1px; background: var(--line); }
+/* Hide time while solving, with a smart cube: only the cube, big, where the clock was */
+.stage.cube-only > .clock { display: none; }
+.stage.cube-only > .live3d, .stage.cube-side.cube-only > .live3d { grid-column: 1 / -1; width: min(420px, 82vw, 58vh); margin: 0 auto; }
 [data-skin="minimal"] .progress i { background: var(--ink); }
 [data-skin="minimal"] .trend path[stroke="var(--accent)"] { stroke: var(--ink); }
 /* new PBs as open rings, so they don't look like the latest solve's solid dot */
@@ -2408,7 +2412,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
         </div>
         <label class="ctl toggle" for="insp"><input id="insp" type="checkbox" checked> 15s inspection</label>
         <label class="ctl toggle" for="voice" title="Calls out 8 and 12 seconds in inspection, like a judge"><input id="voice" type="checkbox" checked> Voice calls</label>
-        <label class="ctl toggle" for="hideTime" title="The clock says Solve until you stop, then shows your time"><input id="hideTime" type="checkbox"> Hide time while solving</label>
+        <label class="ctl toggle" for="hideTime" title="No time until you stop. With a smart cube you see your cube being solved instead"><input id="hideTime" type="checkbox"> Hide time while solving</label>
         <label class="ctl" for="statMethod" title="Your step times, Goal splits, step taps and the coach follow this method">Track steps for
           <select id="statMethod"><option value="beginner">Beginner</option><option value="cfop">CFOP</option><option value="roux">Roux</option></select>
         </label>
@@ -3302,8 +3306,8 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const end = P3.idx >= P3.moves.length;
     $('p3dPlay').textContent = P3.playing ? 'Pause' : end ? 'Replay' : 'Play';
     const cur = P3.anim ? P3.anim.i : P3.idx - 1, pausedHere = P3.real && cur > 0 && gapBefore(cur) >= PAUSE_MS ? ` · ${P3.c.friend ? 'they' : 'you'} paused ${(gapBefore(cur) / 1000).toFixed(1)} s before this move` : '';
-    $('p3dStatus').textContent = P3.idx === 0 && !P3.anim ? (P3.times ? `This is the scramble with white on the bottom. Press Play to watch it at the speed ${P3.c.friend ? 'they' : 'you'} solved it; the red marks are ${P3.c.friend ? 'their' : 'your'} pauses.` : P3.c.id === 'tps' ? 'A solved cube. Press Play, or ▶ for one move at a time.' : P3.c.mode === 'cross' ? `This is your scramble, with white on top so you can see the ${P3.c.id === 'xcross' ? 'cross and pair' : 'cross'} go in. Press Play, or ▶ for one move at a time.` : P3.c.setup && (P3.c.mode === 'solve' || P3.c.mode === 'roux') ? 'This is the scramble with white on the bottom. Press Play, or ▶ for one move at a time.' : P3.c.id === 'bf' || P3.c.mode === 'sb' || P3.c.mode === 'lse' ? 'This is the setup. Press Play, or ▶ for one move at a time.' : 'This is the case. Press Play, or ▶ for one move at a time.')
-      : end && !P3.anim ? (P3.c.id === 'tps' ? 'Done: the sequence brings the cube back to solved.' : P3.c.mode === 'f2l' ? (P3.c.pairs === 2 ? 'Done: both pairs are in their slots.' : 'Done: the pair is in its slot.') : P3.c.id === 'xcross' ? 'Done: the cross and the pair are solved (white on top here).' : P3.c.mode === 'cross' ? 'Done: the white cross is solved (white on top here).' : P3.c.mode === 'solve' ? 'Done: the cube is solved.' : P3.c.mode === 'roux' ? 'Done: the first block is built.' : P3.c.mode === 'sb' ? 'Done: both blocks are built.' : P3.c.mode === 'lse' ? 'Done: the cube is solved.' : 'Done: the case is solved.')
+    $('p3dStatus').textContent = P3.idx === 0 && !P3.anim ? (P3.times ? `This is the scramble with ${P3.c.col || 'white'} on the bottom. Press Play to watch it at the speed ${P3.c.friend ? 'they' : 'you'} solved it; the red marks are ${P3.c.friend ? 'their' : 'your'} pauses.` : P3.c.id === 'tps' ? 'A solved cube. Press Play, or ▶ for one move at a time.' : P3.c.mode === 'cross' ? `This is your scramble, with ${P3.c.col || 'white'} on top so you can see the ${P3.c.id === 'xcross' ? 'cross and pair' : 'cross'} go in. Press Play, or ▶ for one move at a time.` : P3.c.setup && (P3.c.mode === 'solve' || P3.c.mode === 'roux') ? `This is the scramble with ${P3.c.col || 'white'} on the bottom. Press Play, or ▶ for one move at a time.` : P3.c.id === 'bf' || P3.c.mode === 'sb' || P3.c.mode === 'lse' ? 'This is the setup. Press Play, or ▶ for one move at a time.' : 'This is the case. Press Play, or ▶ for one move at a time.')
+      : end && !P3.anim ? (P3.c.id === 'tps' ? 'Done: the sequence brings the cube back to solved.' : P3.c.mode === 'f2l' ? (P3.c.pairs === 2 ? 'Done: both pairs are in their slots.' : 'Done: the pair is in its slot.') : P3.c.id === 'xcross' ? `Done: the cross and the pair are solved (${P3.c.col || 'white'} on top here).` : P3.c.mode === 'cross' ? `Done: the ${P3.c.col || 'white'} cross is solved (${P3.c.col || 'white'} on top here).` : P3.c.mode === 'solve' ? 'Done: the cube is solved.' : P3.c.mode === 'roux' ? 'Done: the first block is built.' : P3.c.mode === 'sb' ? 'Done: both blocks are built.' : P3.c.mode === 'lse' ? 'Done: the cube is solved.' : 'Done: the case is solved.')
       : `Move ${cur + 1} of ${P3.moves.length}` + (P3.real && cur >= 0 ? ` · ${fmt(P3.times[cur])}` : '') + pausedHere;
   }
   $('p3dPlay').addEventListener('click', () => {
@@ -3875,7 +3879,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // On Android (app or browser) each goes out through the phone's share menu: WhatsApp, Instagram and the rest.
   let shareFor = null;
   function solveLink(s, withMoves) {
-    const ev = EV(), rp = withMoves && EVENTS[ev] && EVENTS[ev].n === 3 && yourMoves(s) ? replayOf(s) : null, mv = !!(rp && rp.alg);
+    const ev = EV(), rp = withMoves && EVENTS[ev] && EVENTS[ev].n === 3 && yourMoves(s) ? replayOf(s, true) : null, mv = !!(rp && rp.alg);
     const code = packLink({ e: ev, s: s.scr, f: fmtSolve(s), m: mv ? rp.alg : '', times: mv ? rp.times : null });
     return { url: `${SHARE_BASE}#c=${code}`, code, moves: mv };
   }
@@ -3950,7 +3954,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     c.fillStyle = phase === 'end' ? accent : ink; c.font = '600 150px "Chivo Mono", ui-monospace, monospace';
     c.fillText(phase === 'end' ? fmtSolve(s) : fmt(ms), W / 2, 300);
     c.fillStyle = muted; c.font = '500 30px Barlow, system-ui, sans-serif';
-    c.fillText(phase === 'intro' ? 'Scrambled · white on the bottom' : phase === 'end' ? `${EVENTS[EV()].name} · ${nMoves} moves · ${tpsOf(Solver.count(yourMoves(s) || []), s.ms)} TPS` : `Move ${Math.max(1, moveNo)} of ${nMoves}`, W / 2, 352);
+    c.fillText(phase === 'intro' ? `Scrambled · ${Solver.HOLD[crossOfSolve(s)].name} on the bottom` : phase === 'end' ? `${EVENTS[EV()].name} · ${nMoves} moves · ${tpsOf(Solver.count(yourMoves(s) || []), s.ms)} TPS` : `Move ${Math.max(1, moveNo)} of ${nMoves}`, W / 2, 352);
     c.drawImage(cube, 40, 400, W - 80, W - 80);
     c.font = '500 28px "Chivo Mono", ui-monospace, monospace'; c.fillStyle = muted;
     const words = s.scr.split(' '), lines = []; let line = '';
@@ -4018,7 +4022,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const cube = document.createElement('canvas'), CW = REC_W - 80; cube.width = cube.height = CW;
     const cc = card.getContext('2d'), qc = cube.getContext('2d');
     const css = getComputedStyle(document.documentElement), body = css.getPropertyValue('--plastic').trim() || '#16181C';
-    const st = Cube.apply(Cube.solved(3), 3, s.scr + ' z2'); let k = 0;
+    const st = Cube.apply(Cube.solved(3), 3, holdSetup(s.scr, rp.c)); let k = 0;
     const samples = []; let desc = null, err = null;
     const enc = new VideoEncoder({
       output: (ch, meta) => {
@@ -4069,7 +4073,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const rp = replayOf(s); if (!rp.alg) return;
     const type = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } });
     if (!type) { toast("This device can't make videos. Share the link instead."); return; }
-    openPlayer({ id: 'sol', name: `Your ${fmtSolve(s)} solve`, alg: rp.alg, mode: 'solve', setup: s.scr + ' z2', times: rp.times });
+    openPlayer({ id: 'sol', name: `Your ${fmtSolve(s)} solve`, alg: rp.alg, mode: 'solve', setup: holdSetup(s.scr, rp.c), ...playHeld(rp.c), times: rp.times });
     const cv = document.createElement('canvas'); cv.width = REC_W; cv.height = REC_H;
     const stream = cv.captureStream(30), rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4e6 }), parts = [];
     rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
@@ -4111,7 +4115,8 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   }
   function watchShared() {
     const f = friendScr; if (!f || !f.solve || !f.solve.alg) return;
-    openPlayer({ id: 'sol', name: `Your friend's ${f.solve.time} solve`, friend: true, alg: f.solve.alg, mode: 'solve', setup: f.scr + ' z2', times: f.solve.times || null });
+    let c = 'U'; const mv = Cube.tokens(f.solve.alg); try { c = Solver.crossOf(f.scr, mv); } catch (e) {}   // the link has white on the bottom
+    openPlayer({ id: 'sol', name: `Your friend's ${f.solve.time} solve`, friend: true, alg: Solver.movesFor(mv, c).join(' '), mode: 'solve', setup: holdSetup(f.scr, c), ...playHeld(c), times: f.solve.times || null });
   }
   function newScramble() {
     dailyOn = null;
@@ -4657,17 +4662,28 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   let solIdx = -1;
   const bestCache = new Map();
   const solvable = s => !s.f2l && !!EVENTS[EV()] && EVENTS[EV()].n === 3 && !!s.scr && Cube.tokens(s.scr).length > 0 && Cube.tokens(s.scr).every(t => /^[URFDLB](2|')?$/.test(t));
-  const bestFor = scr => { if (!bestCache.has(scr)) bestCache.set(scr, Solver.best(scr)); return bestCache.get(scr); };
+  const bestFor = (scr, c = 'U') => { const k = c + scr; if (!bestCache.has(k)) bestCache.set(k, Solver.best(scr, c)); return bestCache.get(k); };
+  // the color your cross was (a face: U is white), how to hold the cube for it, and the scramble held that way
+  const crossOfSolve = s => { const mv = yourMoves(s); try { return mv && mv.length ? Solver.crossOf(s.scr, mv) : 'U'; } catch (e) { return 'U'; } };
+  const holdText = c => `${Solver.HOLD[c].name} on the bottom and ${Solver.HOLD[c].front} in front`;
+  const holdSetup = (scr, c) => `${scr} ${Solver.HOLD[c].rot}`.trim();
+  const playHeld = c => ({ col: Solver.HOLD[c].name, held: `${cap1(Solver.HOLD[c].name)} on the bottom, ${Solver.HOLD[c].front} in front.` });
+  const cap1 = t => t[0].toUpperCase() + t.slice(1);
+  // a solve's moves for the 3D replay, with your cross color on the bottom; `link` keeps white there, which is how share links are read
+  function replayOf(s, link) {
+    const mv = yourMoves(s) || [], c = link ? 'U' : crossOfSolve(s);
+    return { alg: Solver.movesFor(mv, c).join(' '), times: s.mt && s.mt.length === mv.length ? s.mt : null, c };
+  }
   // your moves with white on the bottom: from a smart cube (which reports them white on top) or typed in
   const yourMoves = s => s.mv ? CrossSolver.flip(Cube.tokens(s.mv)) : s.my ? Cube.tokens(s.my) : null;
   const turnsText = s => { const m = yourMoves(s); if (!m || !m.length) return ''; const n = Solver.count(m); return `${n} turns · ${tpsOf(n, s.ms)} TPS`; };
   function solutionHtml(s, i, ex) {
-    const b = bestFor(s.scr), mv = yourMoves(s), timed = !!(s.mv && s.mt);
-    const mine = mv && mv.length ? Solver.analyse(s.scr, mv, timed ? s.mt : null) : null;
+    const mv = yourMoves(s), timed = !!(s.mv && s.mt);
+    const mine = mv && mv.length ? Solver.analyse(s.scr, mv, timed ? s.mt : null) : null, c = mine ? mine.hold : 'U', b = bestFor(s.scr, c), rot = Solver.HOLD[c].rot;
     let h = '<div class="sol">';
     if (b) {
       h += `<h4>Best way<small>CFOP · ${b.total} turns</small></h4>
-        <p class="meta">Hold white on the bottom and green in front (z2 after scrambling). The shortest possible cross, then F2L pairs, OLL and PLL with the algorithms from Learn.</p>
+        <p class="meta">Hold ${holdText(c)} (${rot ? rot + ' after scrambling' : 'the way you scrambled it'}). The shortest possible cross, then F2L pairs, OLL and PLL with the algorithms from Learn.</p>
         <table class="phase-table sol-table"><thead><tr><th>Step</th><th>Moves</th><th class="num">Turns</th></tr></thead><tbody>${b.steps.map(st => `<tr><td>${esc(st.stage)}<small>${esc(st.note || '')}</small></td><td class="alg">${esc(st.alg || '–')}</td><td class="num">${st.n}</td></tr>`).join('')}</tbody></table>
         <div class="row" style="padding:0"><button type="button" class="pill-btn" data-sol3d="best:${i}">Watch in 3D</button></div>`;
     } else h += '<p class="meta">Sub-X could not work out a solution for this scramble.</p>';
@@ -4679,6 +4695,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       const pause = timed && steps.length ? steps.reduce((a, c) => (c.pause || 0) > (a.pause || 0) ? c : a) : null;
       const bestN = st => { const m = b && b.steps.find(x => x.stage === st.stage); return m ? m.n : '–'; };
       h += `<p class="meta">${dotted(`${mine.total} turns${s.ms ? ` · ${timed ? '' : 'about '}${tpsOf(mine.total, s.ms)} TPS over ${fmt(s.ms)}` : ''}${b ? ` · the best way above takes ${b.total}` : ''}`)}</p>`;
+      if (c !== 'U') h += `<p class="meta">Your cross was ${Solver.HOLD[c].name}, so your moves are shown with ${holdText(c)}.</p>`;
       if (!mine.solved) h += `<p class="meta warn">These moves don't solve this scramble. Sub-X followed them as far as: ${esc(mine.reached)}.</p>`;
       h += `<table class="phase-table sol-table"><thead><tr><th>Step</th><th>Your moves</th><th class="num">Turns</th>${timed ? '<th class="num">Time</th><th class="num">TPS</th>' : ''}<th class="num">Best</th></tr></thead><tbody>` +
         steps.map(st => `<tr${st === slow ? ' class="slow"' : ''}><td>${esc(st.stage)}<small>${esc(st.note || '')}</small></td><td class="alg">${esc(st.moves.join(' '))}</td><td class="num">${st.n}</td>` +
@@ -4746,6 +4763,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     document.body.classList.toggle('running', s === 'running');
     // phones: the timer fills the screen during inspection, a deliberate hold and the solve
     document.body.classList.toggle('timing', s === 'inspecting' || s === 'running' || s === 'ready' || (s === 'holding' && holdFrom === 'inspecting'));
+    if (typeof live3dShow === 'function') live3dShow();   // Hide time while solving: the 3D cube takes the clock's place
     stage.classList.toggle('insp', s === 'inspecting' || ((s === 'holding' || s === 'ready') && holdFrom === 'inspecting'));
     const touch = matchMedia('(pointer: coarse)').matches;
     const key = touch ? 'Touch and hold the timer' : 'Hold <kbd>space</kbd>';
@@ -4794,8 +4812,9 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     }
     raf = requestAnimationFrame(tickInspection);
   }
-  // Settings → Hide time while solving: every running clock says this instead of the time, which shows once you stop
-  const runText = ms => db.hideTime ? 'Solve' : fmt(ms);
+  // Settings → Hide time while solving: no running clock shows the time until you stop. With a smart
+  // cube the 3D cube stands in the timer's place and turns with yours (.cube-only); without one there are just three dots
+  const runText = ms => db.hideTime ? '• • •' : fmt(ms);
   function tickRun() { if (state !== 'running') return; showTime(runText(performance.now() - runStart)); raf = requestAnimationFrame(tickRun); }
 
   // ---------- tap at each step: each step of your method ends with a tap, and the last tap stops (3×3 without a smart cube or Stackmat) ----------
@@ -5084,8 +5103,8 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     else if (b.dataset.sv) savedAction(b.dataset.sv);
     else if (b.dataset.sol3d) {
       const [w, i] = b.dataset.sol3d.split(':'), s = solvesFor(db.event)[+i]; if (!s) return;
-      const alg = w === 'best' ? (bestFor(s.scr) || { steps: [] }).steps.map(x => x.alg).filter(Boolean).join(' ') : (yourMoves(s) || []).join(' ');
-      if (alg) openPlayer({ id: 'sol', name: w === 'best' ? 'Best way' : 'Your solve', alg, mode: 'solve', setup: s.scr + ' z2', times: w === 'best' ? null : s.mt });
+      const alg = w === 'best' ? (bestFor(s.scr, crossOfSolve(s)) || { steps: [] }).steps.map(x => x.alg).filter(Boolean).join(' ') : replayOf(s).alg, c = crossOfSolve(s);
+      if (alg) openPlayer({ id: 'sol', name: w === 'best' ? 'Best way' : 'Your solve', alg, mode: 'solve', setup: holdSetup(s.scr, c), ...playHeld(c), times: w === 'best' ? null : replayOf(s).times });
     }
     else if (b.dataset.cross) crossAction(b.dataset.cross);
     else if (b.dataset.xc) xcAction(b.dataset.xc);
@@ -5303,7 +5322,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     Object.assign(db, JSON.parse(before)); linkTrHist(); settingsUI(); save(); fillSessions(); renderStats(); if (view === 'learn') renderLearn();
   }
   // settings a Restore takes from its file (not the ones that belong to this device, like Pro testing or the last backup)
-  const SETTINGS = ['boxOrder', 'under', 'pinned', 'goal', 'inspection', 'voice', 'hideTime', 'skin', 'stepTap', 'statMethod', 'trendN', 'coach', 'l3', 'lessonPref', 'lessonShut', 'defMethod', 'fold', 'learnMode', 'trPic', 'casesSet', 'casesSort', 'casesFilter', 'compCut', 'compLim', 'bfPairs', 'bfSide', 'tpsDrill', 'zbSet', 'zbPage', 'pllrSec', 'pllrPool', 'pllrPic', 'pllrNames', 'sessSide', 'offSide', 'boxSide'];
+  const SETTINGS = ['boxOrder', 'under', 'pinned', 'goal', 'inspection', 'voice', 'hideTime', 'crossCol', 'skin', 'stepTap', 'statMethod', 'trendN', 'coach', 'l3', 'lessonPref', 'lessonShut', 'defMethod', 'fold', 'learnMode', 'trPic', 'casesSet', 'casesSort', 'casesFilter', 'compCut', 'compLim', 'bfPairs', 'bfSide', 'tpsDrill', 'zbSet', 'zbPage', 'pllrSec', 'pllrPool', 'pllrPic', 'pllrNames', 'sessSide', 'offSide', 'boxSide'];
   // the controls show the settings again after a Restore or its Undo, so the next change doesn't write the old ones back
   function settingsUI() {
     const set = (id, p, v) => { const el = $(id); if (el) el[p] = v; };
@@ -6705,10 +6724,20 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   });
 
   // ---------- cross trainer ----------
+  // The cross color, for this trainer and the X-cross one: a smart cube only counts the cross you're practicing. The
+  // scramble is the same; the cube is turned so your color sits where white would (Solver.scrFor and CrossSolver.asWhite).
+  const crossC = () => Solver.HOLD[db.crossCol] ? db.crossCol : 'U', crossN = () => Solver.HOLD[crossC()].name;
+  const crossTurn = () => { const H = Solver.HOLD[crossC()]; return H.rot ? `turn the cube so ${H.name} is on the bottom (${H.rot}: ${H.front} ${H.front === 'green' ? 'stays' : 'comes'} in front)` : `keep ${H.name} on the bottom and ${H.front} in front`; };
+  const crossPick = () => `<label class="ctl cross-col">Cross color <select data-crosscol>${Object.entries(Solver.HOLD).map(([k, v]) => `<option value="${k}"${k === crossC() ? ' selected' : ''}>${cap1(v.name)}</option>`).join('')}</select></label>`;
+  $('learnBody').addEventListener('change', e => {
+    if (!e.target.matches('[data-crosscol]')) return;
+    db.crossCol = e.target.value; save(); cross.scr = xc.scr = ''; xc.sols = null;   // both start again in the new color
+    renderTrainer(); const el = $('learnBody').querySelector('[data-crosscol]'); if (el) el.focus();
+  });
   const cross = { scr: '', sol: [], shown: false, level: 'any', check: '', checkClass: '', try: '', hist: [] };
   function newCross() {
     for (let i = 0; i < 400; i++) {
-      const scr = genScramble('333'), sol = CrossSolver.solveTop(scr), n = sol.length;
+      const scr = genScramble('333'), sol = CrossSolver.solveTop(Solver.scrFor(scr, crossC())), n = sol.length;
       if (cross.level === 'any' || (cross.level === 'easy' && n <= 5) || (cross.level === 'hard' && n >= 7) || i === 399) { cross.scr = scr; cross.sol = sol; break; }
     }
     cross.shown = false; cross.check = ''; cross.try = '';
@@ -6722,19 +6751,20 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
         <div class="label"><span>Scramble <small>White on top, green in front</small></span><button type="button" class="mini-btn" data-cross="new">New scramble</button></div>
         <p class="scramble">${trScr(cross.scr)}</p>
         <svg class="net" id="crossNet" role="img" aria-label="The cube after the scramble"></svg>
+        ${crossPick()}
         <div class="chips" style="margin-top:12px">${levels.map(([k, l]) => `<button type="button" class="chip" data-cross="lvl:${k}" aria-pressed="${cross.level === k}">${l}</button>`).join('')}</div>
       </section>
       <section class="panel">
         ${trClockHtml('cross')}
-        <p class="lead">After scrambling, turn the cube over so white is on the bottom (z2: green stays in front). Plan all four white edges before your first turn, like in inspection. Aim for 8 turns or fewer.</p>
-        <label class="lead" for="crossTry" style="display:block;margin-bottom:6px">Your cross with white on the bottom (optional, to check it):</label>
+        <p class="lead">After scrambling, ${crossTurn()}. Plan all four ${crossN()} edges before your first turn, like in inspection. Aim for 8 turns or fewer.</p>
+        <label class="lead" for="crossTry" style="display:block;margin-bottom:6px">Your cross with ${crossN()} on the bottom (optional, to check it):</label>
         <div class="cross-try"><input id="crossTry" class="own-scr" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. R' D F2 L"><button type="button" class="btn ghost" data-cross="check">Check</button></div>
         <p class="drill-note ${cross.checkClass}" id="crossCheck">${esc(cross.check)}</p>
         <div class="row-btns" style="margin-top:12px"><button type="button" class="btn ghost" data-cross="reveal">${cross.shown ? 'Hide shortest cross' : 'Show shortest cross'}</button></div>
         ${cross.shown ? `<div class="cross-sol">
-          <p><b>Best cross: ${n} move${n === 1 ? '' : 's'}</b> · white on the bottom, after z2</p>
+          <p><b>Best cross: ${n} move${n === 1 ? '' : 's'}</b> · ${holdText(crossC())}</p>
           <p class="alg">${esc(CrossSolver.flip(cross.sol).join(' ') || 'Already solved')}</p>
-          <p class="lead">The same cross with white on top: ${esc(cross.sol.join(' ') || 'none')}</p>
+          <p class="lead">The same cross with ${crossN()} on top: ${esc(cross.sol.join(' ') || 'none')}</p>
           ${n ? '<button type="button" class="pill-btn" data-cross="3d">Watch in 3D</button>' : ''}
         </div>` : ''}
         <p class="drill-stats">${H.length ? `Your times so far: ${H.length} cross${H.length === 1 ? '' : 'es'} · average planning ${(avgOfList(H, r => r.plan) / 1000).toFixed(1)} s · average cross ${fmt(avgOfList(H, r => r.solve))}${tpsLine(H)}` : 'Shortest crosses are found by <span class="nb">Sub-X</span> itself, offline.'}</p>
@@ -6744,14 +6774,16 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); crossAction('check'); } });
     trTick();
   }
+  // how the 3D player holds it: your color on top
+  const crossTop = () => ({ col: crossN(), held: `${cap1(crossN())} on top, ${Solver.HOLD[crossC()].front} in front.` });
   function crossCheck() {
     const txt = cross.try.trim().replace(/[’‘]/g, "'");
     cross.checkClass = 'err';
     if (!txt) { cross.check = 'Type your moves first.'; return; }
     const toks = Cube.tokens(txt), bad = toks.filter(t => !MOVE_RE.test(t));
     if (bad.length) { cross.check = 'Not recognized: ' + bad.join(' ') + ". Use moves like R U' F2."; return; }
-    // the moves are done with white on the bottom: replay them after z2, then turn back to check
-    const ok = CrossSolver.crossSolvedTop(Cube.apply(Cube.solved(3), 3, cross.scr + ' z2 ' + txt + ' z2'));
+    // the moves are done with your cross color on the bottom: replay them held that way, then turn it to the top to check
+    const ok = CrossSolver.crossSolvedTop(CrossSolver.asWhite(Cube.apply(Cube.solved(3), 3, `${cross.scr} ${Solver.HOLD[crossC()].rot} ${txt} z2`)));
     const n = toks.filter(t => !/^[xyz]/.test(t)).length, best = cross.sol.length;
     if (!ok) { cross.check = "That doesn't solve the cross. Check the moves, or show the shortest cross."; return; }
     cross.checkClass = 'ok';
@@ -6763,14 +6795,17 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     else if (a.startsWith('lvl:')) { cross.level = a.slice(4); newCross(); }
     else if (a === 'reveal') cross.shown = !cross.shown;
     else if (a === 'check') crossCheck();
-    else if (a === '3d') { if (cross.sol.length) openPlayer({ id: 'cross', name: 'Shortest cross', alg: cross.sol.join(' '), mode: 'cross', setup: cross.scr }); return; }
+    else if (a === '3d') { if (cross.sol.length) openPlayer({ id: 'cross', name: 'Shortest cross', alg: cross.sol.join(' '), mode: 'cross', setup: `${cross.scr} ${Solver.upFor(crossC())}`, ...crossTop() }); return; }
     renderCross();
   }
 
   // ---------- X-cross trainer ----------
   // Like the cross trainer, with one F2L pair as well. The slots are named as you hold the cube, white on the bottom:
   // after z2 the front-right pair (white on top) sits front-left.
-  const XC_PAIRS = [['green', 'red', 'front-left'], ['green', 'orange', 'front-right'], ['blue', 'orange', 'back-right'], ['blue', 'red', 'back-left']];
+  const XC_SLOTS = ['front-left', 'front-right', 'back-right', 'back-left'];
+  // each pair's two colors with your cross color on top (white: green-red, green-orange, blue-orange, blue-red)
+  const xcPairs = () => { const st = Cube.apply(Cube.solved(3), 3, Solver.upFor(crossC())), at = n => Solver.HOLD[st.find(k => k.n.join() === n && k.p.filter(v => v === 0).length === 2).col].name, F = at('0,0,1'), B = at('0,0,-1'), R = at('1,0,0'), L = at('-1,0,0');
+    return [[F, R], [F, L], [B, L], [B, R]].map((x, i) => [...x, XC_SLOTS[i]]); };
   const xc = { scr: '', sols: null, shown: false, level: 'any', check: '', checkClass: '', try: '', hist: [] };
   const xcBest = () => xc.sols ? Math.min(...xc.sols.map(s => s.moves ? s.moves.length : 99)) : null;
   function newXCross() {
@@ -6782,7 +6817,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     xc.shown = false; xc.check = ''; xc.try = '';
     trStart(xc.scr);   // scrambled white-on-top, the smart cube's own frame
   }
-  function xcSolve() { return xc.cube ? XCross.solveState(xc.cube) : XCross.solve(xc.scr); }
+  function xcSolve() { return xc.cube ? XCross.solveState(CrossSolver.topFor(xc.cube, crossC())) : XCross.solve(Solver.scrFor(xc.scr, crossC())); }
   function withXC(then) {
     if (XCross.ready()) { then(); return; }
     const el = $('xcWork'); if (el) el.hidden = false;
@@ -6798,19 +6833,20 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
         <div class="label"><span>Scramble <small>White on top, green in front</small></span><button type="button" class="mini-btn" data-xc="new">New scramble</button></div>
         <p class="scramble">${trScr(xc.scr)}</p>
         <svg class="net" id="xcNet" role="img" aria-label="The cube after the scramble"></svg>
+        ${crossPick()}
         <div class="chips" style="margin-top:12px">${levels.map(([k, l]) => `<button type="button" class="chip" data-xc="lvl:${k}" aria-pressed="${xc.level === k}">${l}</button>`).join('')}</div>
       </section>
       <section class="panel">
         ${trClockHtml('X-cross')}
-        <p class="lead">After scrambling, turn the cube over so white is on the bottom (z2: green stays in front). Plan the cross and one F2L pair together, as you would in inspection, then solve both. Pick the pair that is easiest to bring along with the cross.</p>
-        <label class="lead" for="xcTry" style="display:block;margin-bottom:6px">Your <span class="nb">X-cross</span> with white on the bottom (optional, to check it):</label>
+        <p class="lead">After scrambling, ${crossTurn()}. Plan the cross and one F2L pair together, as you would in inspection, then solve both. Pick the pair that is easiest to bring along with the cross.</p>
+        <label class="lead" for="xcTry" style="display:block;margin-bottom:6px">Your <span class="nb">X-cross</span> with ${crossN()} on the bottom (optional, to check it):</label>
         <div class="cross-try"><input id="xcTry" class="own-scr" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. R' D F2 L U' L'"><button type="button" class="btn ghost" data-xc="check">Check</button></div>
         <p class="drill-note ${xc.checkClass}" id="xcCheck">${esc(xc.check)}</p>
         <div class="row-btns" style="margin-top:12px"><button type="button" class="btn ghost" data-xc="reveal">${xc.shown ? 'Hide shortest X-cross' : 'Show shortest X-cross'}</button></div>
         <p class="drill-note" id="xcWork" hidden>Working out the shortest X-cross. This takes a few seconds the first time.</p>
         ${xc.shown && xc.sols ? `<div class="cross-sol">
-          <p><b>Best X-cross: ${best} move${best === 1 ? '' : 's'}</b> · white on the bottom, after z2</p>
-          <table class="phase-table sol-table"><thead><tr><th>Pair</th><th>Moves</th><th class="num">Turns</th></tr></thead><tbody>${list.map(s => `<tr><td>${XC_PAIRS[s.slot][0]}-${XC_PAIRS[s.slot][1]}<small>${XC_PAIRS[s.slot][2]} slot</small></td><td class="alg">${esc(s.moves ? CrossSolver.flip(s.moves).join(' ') || 'Already solved' : '–')}</td><td class="num">${s.moves ? s.n : '–'}</td></tr>`).join('')}</tbody></table>
+          <p><b>Best X-cross: ${best} move${best === 1 ? '' : 's'}</b> · ${holdText(crossC())}</p>
+          <table class="phase-table sol-table"><thead><tr><th>Pair</th><th>Moves</th><th class="num">Turns</th></tr></thead><tbody>${list.map(s => `<tr><td>${xcPairs()[s.slot][0]}-${xcPairs()[s.slot][1]}<small>${XC_SLOTS[s.slot]} slot</small></td><td class="alg">${esc(s.moves ? CrossSolver.flip(s.moves).join(' ') || 'Already solved' : '–')}</td><td class="num">${s.moves ? s.n : '–'}</td></tr>`).join('')}</tbody></table>
           ${best ? `<button type="button" class="pill-btn" data-xc="3d">Watch the best in 3D</button>` : ''}
         </div>` : ''}
         <p class="drill-stats">${H.length ? `Your times so far: ${H.length} X-cross${H.length === 1 ? '' : 'es'} · average planning ${(avgOfList(H, r => r.plan) / 1000).toFixed(1)} s · average X-cross ${fmt(avgOfList(H, r => r.solve))}${tpsLine(H)}` : 'The best <span class="nb">X-cross</span> is usually 6 to 8 moves, about one more than the cross alone.'}</p>
@@ -6826,8 +6862,8 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (!txt) { xc.check = 'Type your moves first.'; return; }
     const toks = Cube.tokens(txt), bad = toks.filter(t => !MOVE_RE.test(t));
     if (bad.length) { xc.check = 'Not recognized: ' + bad.join(' ') + ". Use moves like R U' F2."; return; }
-    // the moves are done with white on the bottom: replay them after z2, then turn back to check
-    const st = xc.cube ? Cube.apply(SmartCore.clone(xc.cube), 3, 'z2 ' + txt + ' z2') : Cube.apply(Cube.solved(3), 3, xc.scr + ' z2 ' + txt + ' z2');
+    // the moves are done with your cross color on the bottom: replay them held that way, then turn it to the top to check
+    const held = `${Solver.HOLD[crossC()].rot} ${txt} z2`, st = CrossSolver.asWhite(xc.cube ? Cube.apply(SmartCore.clone(xc.cube), 3, held) : Cube.apply(Cube.solved(3), 3, `${xc.scr} ${held}`));
     const n = toks.filter(t => !/^[xyz]/.test(t)).length, best = xcBest();
     if (!CrossSolver.crossSolvedTop(st)) { xc.check = "That doesn't solve the cross. Check the moves, or show the shortest X-cross."; return; }
     const pairs = XCross.pairsDone(st);
@@ -6841,7 +6877,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     else if (a.startsWith('lvl:')) { xc.level = a.slice(4); if (xc.level === 'any') newXCross(); else { withXC(() => { newXCross(); renderXCross(); }); return; } }
     else if (a === 'reveal') { if (!xc.shown) { withXC(() => { xc.sols = xc.sols || xcSolve(); xc.shown = true; renderXCross(); }); return; } xc.shown = false; }
     else if (a === 'check') { withXC(() => { xc.sols = xc.sols || xcSolve(); xcCheck(); renderXCross(); }); return; }
-    else if (a === '3d') { const b = xc.sols && xc.sols.filter(s => s.moves).sort((x, y) => x.moves.length - y.moves.length)[0]; if (b && xc.cube) { toast('The 3D player shows the scramble on a solved cube, which is not your cube this time.'); return; } if (b) openPlayer({ id: 'xcross', name: 'Shortest X-cross', alg: b.moves.join(' '), mode: 'cross', setup: xc.scr }); return; }
+    else if (a === '3d') { const b = xc.sols && xc.sols.filter(s => s.moves).sort((x, y) => x.moves.length - y.moves.length)[0]; if (b && xc.cube) { toast('The 3D player shows the scramble on a solved cube, which is not your cube this time.'); return; } if (b) openPlayer({ id: 'xcross', name: 'Shortest X-cross', alg: b.moves.join(' '), mode: 'cross', setup: `${xc.scr} ${Solver.upFor(crossC())}`, ...crossTop() }); return; }
     renderXCross();
   }
 
@@ -7510,7 +7546,11 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const Z2 = { U: 'D', D: 'U', R: 'L', L: 'R', F: 'F', B: 'B' };
     const flip = moves => moves.map(m => Z2[m[0]] + m.slice(1));
     function crossSolvedTop(st) { const B = built || (built = build()); const s = stateOf(st); return B.dist[B.enc(s)] === 0; }
-    return { solveTop, flip, crossSolvedTop, distance: scramble => solveTop(scramble).length };
+    // The cube's colors renamed by its centers, as if it had been held white on top and green in front all along; topFor
+    // turns color c to the top first, so everything here and in XCross that looks for a white cross finds that one.
+    const asWhite = st => { const f = {}; for (const k of st) if (k.p.filter(v => v === 0).length === 2) f[k.col] = faceOfN(k.n); return st.map(k => ({ p: k.p, n: k.n, col: f[k.col] })); };
+    const topFor = (st, c) => c === 'U' ? st : asWhite(Cube.apply(st.map(k => ({ p: k.p.slice(), n: k.n.slice(), col: k.col })), 3, Solver.upFor(c)));
+    return { solveTop, flip, crossSolvedTop, asWhite, topFor, distance: scramble => solveTop(scramble).length };
   })();
 
 
@@ -7614,7 +7654,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // ---------- solutions: a suggested CFOP solve, and a breakdown of your own ----------
   // A state lists, for each of the 54 sticker positions, which solved sticker sits there, so a
   // whole algorithm applies as one lookup per sticker. Everything is checked against the centers,
-  // with white on the bottom and green in front (the scramble followed by z2).
+  // with white on the bottom and green in front (the scramble followed by z2); see HOLD for the other colors.
   const Solver = (() => {
     const BASE = Cube.solved(3), N = BASE.length;
     const key = (p, n) => p.join() + '/' + n.join();
@@ -7638,6 +7678,45 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const ALL = BASE.map((k, i) => i);
     const slotsDone = S => SLOTS.map((s, i) => ok(S, s.pos) ? i : -1).filter(i => i >= 0);
     const f2lDone = S => ok(S, CROSS) && slotsDone(S).length === 4;
+    // A cross of any color. A solve on another color is a white-cross solve with the colors renamed, so everything here
+    // works on white and the scramble and moves are rewritten first. Each color's cross (named by its face, U is white):
+    // the turn after scrambling that puts it on the bottom, and the color then in front.
+    const HOLD = { U: { name: 'white', front: 'green', rot: 'z2' }, D: { name: 'yellow', front: 'green', rot: '' }, R: { name: 'red', front: 'green', rot: 'z' },
+      L: { name: 'orange', front: 'green', rot: "z'" }, F: { name: 'green', front: 'white', rot: "x'" }, B: { name: 'blue', front: 'yellow', rot: 'x' } };
+    const upFor = c => `${HOLD[c].rot} z2`.trim();   // the same color on top instead
+    const scrFor = (scramble, c) => c === 'U' ? scramble : heldAs(faceTurns(scramble), upFor(c)).join(' ');
+    // moves written with white on the bottom, as you'd write them with color c there (rotations, slices and wide turns too)
+    const BASE_F = { x: 'R', y: 'U', z: 'F', M: 'L', E: 'D', S: 'F' }, ROT_F = { R: 'x', U: 'y', F: 'z', L: "x'", D: "y'", B: "z'" }, SLICE_F = { L: 'M', D: 'E', F: 'S', R: "M'", U: "E'", B: "S'" };
+    function movesFor(toks, c) {
+      if (c === 'U') return toks;
+      const m = walk('z2 ' + HOLD[c].rot).m, name = {}; for (const f in m) name[m[f]] = f;
+      return toks.map(t => {
+        const L = t[0], rest = t.slice(1), f = name[BASE_F[L] || L.toUpperCase()];
+        if (!BASE_F[L]) return (L === L.toLowerCase() ? f.toLowerCase() : f) + rest;
+        const to = (/[xyz]/.test(L) ? ROT_F : SLICE_F)[f];
+        return to.length === 1 ? to + rest : withTurns(to[0], 4 - turnsOf(rest));
+      });
+    }
+    // Which color a solve was built on: the one whose first two layers were done first (another cross can come up by
+    // chance on the way), then the one that got furthest, then the earliest cross. White when there is nothing to tell by.
+    const SIDES = [['U', 1, -1], ['D', 1, 1], ['R', 0, -1], ['L', 0, 1], ['F', 2, 1], ['B', 2, -1]].map(([c, a, v]) => ({ c,
+      cross: ofCubies(p => p[a] === 2 * v && p.filter(x => x === 0).length === 1),
+      slots: [[2, 2], [2, -2], [-2, 2], [-2, -2]].map(([i, j]) => ofCubies(p => { const o = p.filter((_, k) => k !== a); return o[0] === i && o[1] === j && p[a] !== -2 * v; })) }));
+    function crossOf(scramble, moves) {
+      let S = perm(scramble + ' z2');
+      const got = SIDES.map(s => ({ c: s.c, cross: Infinity, pairs: 0, f2l: Infinity }));
+      for (let i = 0; i <= moves.length; i++) {
+        if (i) S = mul(S, perm(moves[i - 1]));
+        SIDES.forEach((s, k) => {
+          const g = got[k]; if (!ok(S, s.cross)) return;
+          if (g.cross === Infinity) g.cross = i;
+          g.pairs = Math.max(g.pairs, s.slots.filter(x => ok(S, x)).length);
+          if (g.pairs === 4) g.f2l = i;
+        });
+        if (got.some(g => g.f2l < Infinity)) break;
+      }
+      return got.reduce((a, g) => (g.f2l !== a.f2l ? g.f2l < a.f2l : g.pairs !== a.pairs ? g.pairs > a.pairs : g.cross < a.cross) ? g : a).c;
+    }
 
     // Rewrite any algorithm as plain face turns: wide turns, slices and rotations become a face
     // turn plus a rotation, and each rotation relabels the faces of the turns that follow it.
@@ -7728,8 +7807,9 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const count = moves => faceTurns(moves.join ? moves.join(' ') : moves).length;
     const step = (stage, alg, extra) => ({ stage, alg, n: count(alg), ...extra });
 
-    // a CFOP solution for a 3×3 scramble (WCA orientation), as steps with white on the bottom
-    function best(scramble) {
+    // a CFOP solution for a 3×3 scramble (WCA orientation), as steps with the cross color (white, or c) on the bottom
+    function best(scramble, c) {
+      scramble = scrFor(scramble, c || 'U');
       let S = perm(scramble + ' z2');
       const steps = [], cross = CrossSolver.flip(CrossSolver.solveTop(scramble));
       steps.push(step('Cross', cross.join(' '), { note: 'shortest possible' }));
@@ -7760,8 +7840,11 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     }
 
     // Your solve, split into steps. `moves` are with white on the bottom; `times` (ms from the first
-    // turn, optional) give each step's time and the pause before it.
+    // turn, optional) give each step's time and the pause before it. A cross of any color counts: `hold` says which it was,
+    // and the steps' moves are written with that color on the bottom.
     function analyse(scramble, moves, times) {
+      const hold = crossOf(scramble, moves);
+      scramble = scrFor(scramble, hold); moves = movesFor(moves, hold);
       let S = perm(scramble + ' z2');
       const steps = [], mark = (stage, from, to, extra) => steps.push({ stage, from, to, moves: moves.slice(from, to), n: count(moves.slice(from, to)), ...extra });
       let from = 0, pairs = 0, crossed = ok(S, CROSS), olled = false, ollStart = null, pllStart = null;
@@ -7796,7 +7879,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
           s.tps = s.n / Math.max(0.001, (times[s.to - 1] - (s.from ? times[s.from] : 0)) / 1000);
         }
       }
-      return { steps, solved, total: count(moves), reached: solved ? 'solved' : olled ? 'OLL' : pairs ? `${pairs} pair${pairs === 1 ? '' : 's'}` : crossed ? 'cross' : 'nothing' };
+      return { steps, solved, hold, total: count(moves), reached: solved ? 'solved' : olled ? 'OLL' : pairs ? `${pairs} pair${pairs === 1 ? '' : 's'}` : crossed ? 'cross' : 'nothing' };
     }
     // COLL: the top is yellow and the corners are solved, up to a U turn
     const CORNERS = ofCubies(p => p[1] === 2 && !p.includes(0));
@@ -7816,7 +7899,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       }
       return null;
     }
-    return { best, analyse, answer, faceTurns, heldAs, count, simplify };
+    return { best, analyse, crossOf, movesFor, scrFor, upFor, HOLD, answer, faceTurns, heldAs, count, simplify };
   })();
 
   // ---------- Roux solvers ----------
@@ -7958,12 +8041,12 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const order = Object.keys(EVENTS);
     const list = db.saved.slice().sort((a, b) => order.indexOf(a.ev) - order.indexOf(b.ev) || eff(a) - eff(b));   // by puzzle, fastest first
     body.innerHTML = '<div class="cards">' + list.map(s => {
-      const mv = yourMoves(s) || [], three = is3x3(s), tt = splitsText(s) || turnsText(s);
+      const mv = yourMoves(s) || [], three = is3x3(s), tt = splitsText(s) || turnsText(s), c = three ? crossOfSolve(s) : 'U';
       return `<article class="panel saved-card">
         <h3>${fmtSolve(s)}<small>${esc(s.sess || (EVENTS[s.ev] || {}).name || s.ev)} · ${new Date(s.t).toLocaleDateString()}</small></h3>
         ${three ? `<svg class="net" id="svNet${s.t}" role="img" aria-label="The cube after the scramble"></svg>` : ''}
         <p>Scramble<span>${esc(s.scr)}</span></p>
-        ${mv.length ? `<p>Your moves, white on the bottom<span>${esc(mv.join(' '))}</span></p>` : ''}
+        ${mv.length ? `<p>Your moves, ${Solver.HOLD[c].name} on the bottom<span>${esc(Solver.movesFor(mv, c).join(' '))}</span></p>` : ''}
         ${tt ? `<p>${dotted(esc(tt))}</p>` : ''}
         <div class="row-btns">
           <button type="button" class="btn" data-sv="redo:${s.t}">Do this scramble</button>
@@ -7981,8 +8064,8 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       if (EV() !== s.ev) { const last = db.lastSess[s.ev]; switchSession(last && (last === s.ev || db.sessions[last]) ? last : s.ev); } else newScramble();
       location.hash = 'timer';
     } else if (w === 'mine' || w === 'best') {
-      const alg = w === 'best' ? (bestFor(s.scr) || { steps: [] }).steps.map(x => x.alg).filter(Boolean).join(' ') : (yourMoves(s) || []).join(' ');
-      if (alg) openPlayer({ id: 'sol', name: w === 'best' ? 'Best way' : `Your ${fmtSolve(s)} solve`, alg, mode: 'solve', setup: s.scr + ' z2', times: w === 'best' ? null : s.mt });
+      const alg = w === 'best' ? (bestFor(s.scr, crossOfSolve(s)) || { steps: [] }).steps.map(x => x.alg).filter(Boolean).join(' ') : replayOf(s).alg, c = crossOfSolve(s);
+      if (alg) openPlayer({ id: 'sol', name: w === 'best' ? 'Best way' : `Your ${fmtSolve(s)} solve`, alg, mode: 'solve', setup: holdSetup(s.scr, c), ...playHeld(c), times: w === 'best' ? null : replayOf(s).times });
     } else if (w === 'del') {
       const at = db.saved.indexOf(s); db.saved.splice(at, 1); save(); renderSaved();
       toast('Removed from My solves', () => { db.saved.splice(at, 0, s); save(); if (view === 'learn' && learnSet === 'saved') renderSaved(); });

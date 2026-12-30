@@ -86,6 +86,10 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   should keep, and cases must be distinct). Don't add one that hasn't been checked.
 - A smart cube reports moves with white on top and counts M as two face turns (R and L'): scramble
   tracking and turn counts allow for that.
+- A cross can be any color: `Solver.crossOf` picks the color whose first two layers were done first, and `scrFor`/`movesFor` rewrite the
+  scramble and moves so the white-cross code works on it (`HOLD` has how each is held). Saved moves stay white on top (smart cube) and share
+  links white on the bottom. The cross and X-cross trainers use `db.crossCol`; the F2L, OLL and PLL trainers and drills are still white only.
+- Hide time while solving (`db.hideTime`): with a smart cube the 3D cube replaces the clock (`.cube-only`), otherwise three dots.
 - Text that can wrap stays tidy: facts split by " · " go through `dotted(html)` (no line starts or ends with a
   dot), words with a hyphen through `escNb` or a `.nb` span (sub-20 stays whole), and a label and its number are
   joined with `\u00a0`.
