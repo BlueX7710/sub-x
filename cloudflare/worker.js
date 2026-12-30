@@ -61,6 +61,12 @@ async function countVisit(req, env, ctx, u) {
   if (from !== SITE && from !== u.origin) return answer(null, 403);
   if (Number(req.headers.get('Content-Length')) > 2000) return answer(null, 413);
   let b; try { b = JSON.parse((await req.text()).slice(0, 2000)); } catch (e) { return answer(null, 400); }
+  // Vercel's own script stays in browsers for up to 31 days after the move (30 Dec 2026), so people who came before still
+  // send its format: o is the page's whole address and r where they came from. Only the path and the site's name are kept.
+  if (b && b.page === undefined && typeof b.o === 'string') {
+    const url = x => { try { return new URL(x); } catch (e) { return null; } }, at = url(b.o), r = url(b.r);
+    b = { page: at && at.host === new URL(from).host ? at.pathname : '', came: r ? r.hostname : '' };
+  }
   if (!b || typeof b.page !== 'string' || !(b.page === '/' || PAGES.test(b.page))) return answer(null, 400);
   const ua = req.headers.get('User-Agent') || '';
   if (!/bot|crawl|spider|headless|lighthouse/i.test(ua)) ctx.waitUntil(save(req, env, b, ua).catch(e => console.error('visit not counted:', e.message)));
