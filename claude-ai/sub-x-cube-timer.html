@@ -3419,6 +3419,22 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (end < n) return null;
     return csMean(list.slice(end - n, end).map(effCs));
   }
+  // The best of every run of n in a row (trim: as avgOf, otherwise as meanOf), and the best before the last solve. The same numbers as
+  // calling those for each solve, but the run is kept sorted from one solve to the next: 20,000 solves would make every solve wait.
+  function bestAvgOf(list, n, trim) {
+    const c = list.map(effCs), k = !trim ? 0 : n <= 5 ? 1 : Math.ceil(n * 0.05), w = []; let best = null, before = null;
+    const at = v => { let a = 0, b = w.length; while (a < b) { const m = (a + b) >> 1; if (w[m] < v) a = m + 1; else b = m; } return a; };
+    for (let i = 0; i < c.length; i++) {
+      if (i >= n) w.splice(at(c[i - n]), 1);
+      w.splice(at(c[i]), 0, c[i]);
+      if (i === c.length - 1) before = best;
+      if (i < n - 1) continue;
+      let sum = 0; for (let j = k; j < n - k; j++) sum += w[j];
+      const v = sum === Infinity ? sum : Math.round(sum / (n - 2 * k)) * 10;
+      if (best === null || v < best) best = v;
+    }
+    return { best, before };
+  }
   function fmt(ms) {
     if (ms === null || ms === undefined) return '–';
     if (ms === Infinity) return 'DNF';
@@ -4300,7 +4316,8 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     for (const [name, fn, n] of rows) {
       if (n > 12 && L < n) continue;
       let best = null, before = null;   // before: the best up to the solve before, so a tie isn't a new best
-      for (let e = n; e <= L; e++) { const v = fn(list, e); if (e === L) before = best; if (v !== null && (best === null || v < best)) best = v; }
+      if (n > 1) ({ best, before } = bestAvgOf(list, n, n > 3));
+      else for (let e = n; e <= L; e++) { const v = fn(list, e); if (e === L) before = best; if (v !== null && (best === null || v < best)) best = v; }
       const cur = fn(list, L), now = L > n && !showingExamples() && cur !== null && cur !== Infinity && (before === null || cur < before);   // the current value beats every earlier one
       const head = n === 5 || n === 12 ? `<button type="button" class="stat-link" data-avg="${n}" aria-expanded="${avgOpen === n}">${name}</button>` : name;
       html += `<tr${now ? ' class="pb-now"' : ''}><th scope="row" title="${esc(STAT_HINT[name] || '')}">${head}</th><td>${fmt(cur)}</td><td>${fmt(best)}</td></tr>`;

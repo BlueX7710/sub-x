@@ -406,6 +406,10 @@ body.simple:not(.arranging) .stage-col > .fo-panel { max-width: 640px; width: 10
 .pc-bd i svg { transform: rotate(-45deg); }
 .pc-bd b { font-size: 11px; font-weight: 800; line-height: 1.2; }
 .pc-none { margin: 0; padding: 10px; border-radius: 12px; background: rgb(255 255 255 / .08); font-size: 13px; color: rgb(255 255 255 / .7); text-align: center; }
+/* a profile still on its way: the card's shape, instead of saying there's nothing there */
+.pc-sk { display: inline-block; width: 3.4em; max-width: 84%; height: .8em; border-radius: 6px; background: linear-gradient(90deg, rgb(255 255 255 / .14) 0%, rgb(255 255 255 / .34) 45%, rgb(255 255 255 / .14) 90%) 0 0 / 300% 100%; animation: bootShine 1.3s linear infinite; }
+.pc-who .pc-sk { width: 11em; }
+@media (prefers-reduced-motion: reduce) { .pc-sk { animation: none; } }
 .pc-edit { margin-top: 10px; }
 @media (max-width: 420px) { .pc-who b.long { font-size: 16px; } }
 @media (max-width: 380px) { .pc-top { gap: 10px; } .pc-who b { font-size: 18px; } .pc-who b.long { font-size: 14px; } .pc-rank { min-width: 58px; } .pc-rank b { font-size: 11px; letter-spacing: .02em; } }
@@ -3437,7 +3441,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     <div class="set-head"><h2 id="delTitle">Delete account</h2><button type="button" class="set-x" id="delClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
     <div class="set-body sub-body">
       <p class="sub-status">This deletes your <span class="nb">Sub-X</span> account for good:</p>
-      <ul class="del-list"><li>the synced copy of your times, sessions, learning and settings</li><li>your <span class="nb">Sub-X</span> <span class="nb">sign-in</span> (your Google account itself stays)</li><li id="delPro">your <span class="nb">Sub-X</span> Pro record</li></ul>
+      <ul class="del-list"><li>the synced copy of your times, sessions, learning and settings</li><li>your times on the Daily board, your profile, friends, duels and battles</li><li>your <span class="nb">Sub-X</span> <span class="nb">sign-in</span> (your Google account itself stays)</li><li id="delPro">your <span class="nb">Sub-X</span> Pro record</li></ul>
       <p class="sub-status" id="delNote"></p>
       <p class="sub-small">The times on this device stay here. Google Play keeps its own purchase records, as tax law requires.</p>
       <button type="button" class="btn ghost danger" id="delGo">Delete my account</button>
@@ -4643,6 +4647,22 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (end < n) return null;
     return csMean(list.slice(end - n, end).map(effCs));
   }
+  // The best of every run of n in a row (trim: as avgOf, otherwise as meanOf), and the best before the last solve. The same numbers as
+  // calling those for each solve, but the run is kept sorted from one solve to the next: 20,000 solves would make every solve wait.
+  function bestAvgOf(list, n, trim) {
+    const c = list.map(effCs), k = !trim ? 0 : n <= 5 ? 1 : Math.ceil(n * 0.05), w = []; let best = null, before = null;
+    const at = v => { let a = 0, b = w.length; while (a < b) { const m = (a + b) >> 1; if (w[m] < v) a = m + 1; else b = m; } return a; };
+    for (let i = 0; i < c.length; i++) {
+      if (i >= n) w.splice(at(c[i - n]), 1);
+      w.splice(at(c[i]), 0, c[i]);
+      if (i === c.length - 1) before = best;
+      if (i < n - 1) continue;
+      let sum = 0; for (let j = k; j < n - k; j++) sum += w[j];
+      const v = sum === Infinity ? sum : Math.round(sum / (n - 2 * k)) * 10;
+      if (best === null || v < best) best = v;
+    }
+    return { best, before };
+  }
   function fmt(ms) {
     if (ms === null || ms === undefined) return '–';
     if (ms === Infinity) return 'DNF';
@@ -5583,7 +5603,8 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     for (const [name, fn, n] of rows) {
       if (n > 12 && L < n) continue;
       let best = null, before = null;   // before: the best up to the solve before, so a tie isn't a new best
-      for (let e = n; e <= L; e++) { const v = fn(list, e); if (e === L) before = best; if (v !== null && (best === null || v < best)) best = v; }
+      if (n > 1) ({ best, before } = bestAvgOf(list, n, n > 3));
+      else for (let e = n; e <= L; e++) { const v = fn(list, e); if (e === L) before = best; if (v !== null && (best === null || v < best)) best = v; }
       const cur = fn(list, L), now = L > n && !showingExamples() && cur !== null && cur !== Infinity && (before === null || cur < before);   // the current value beats every earlier one
       const head = n === 5 || n === 12 ? `<button type="button" class="stat-link" data-avg="${n}" aria-expanded="${avgOpen === n}">${name}</button>` : name;
       html += `<tr${now ? ' class="pb-now"' : ''}><th scope="row" title="${esc(STAT_HINT[name] || '')}">${head}</th><td>${fmt(cur)}</td><td>${fmt(best)}</td></tr>`;
@@ -12352,7 +12373,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   }
   // ---------- Delete account (Google Play requires it in the app as well as on the web: privacy.html#delete-account) ----------
   // 1. The cancel server (if set up) stops a renewing Play subscription and deletes the RevenueCat record.
-  // 2. The synced copy in Firestore (users/<uid>, its parts and feedback) is deleted.
+  // 2. What other people can see goes (delShared), then the synced copy in Firestore (users/<uid>, its parts and feedback).
   // 3. The Firebase sign-in record is deleted (Firebase may ask to sign in again first), then Sub-X signs out.
   // Without the server, someone with a renewing subscription is asked to cancel it first (deleting the sign-in
   // would otherwise leave a subscription nobody can reach); the RevenueCat record is then deleted on request.
@@ -12372,22 +12393,35 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // A time limit for calls to outside servers, so a frozen server can't leave a button spinning forever
   const waitMax = ms => { try { return AbortSignal.timeout(ms); } catch (e) { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; } };
   const slowMsg = e => e && (e.name === 'TimeoutError' || e.name === 'AbortError') ? 'the server took too long, try again' : String((e && e.message) || e);
+  // (The face-off board isn't in here: add it before FACEOFF_LIVE goes on.) Your times on the Daily board, your duels, battles and friend requests both ways, your profile and friend
+  // code. Only you can delete these, so it must finish while you're still signed in: if one fails, the account stays and you
+  // can try again. (A refusal by the rules can't be fixed by trying again, so it doesn't stop the rest.)
+  async function delShared(fs, D, uid) {
+    const ref = (...p) => fs.doc(D, ...p), O = o => Object.keys(o || {}), pals = new Set((db.friends || []).map(f => f.uid).filter(Boolean)), L = [ref('profiles', uid)];
+    for (const d of (await fs.getDocs(fs.collection(D, 'friendReqs', uid, 'from'))).docs) { pals.add(d.id); L.push(ref('friendReqs', uid, 'from', d.id)); }
+    for (let t = Date.UTC(2026, 11, 15), end = Date.now() + 2 * 864e5; t < end; t += 864e5) L.push(ref('daily', new Date(t).toISOString().slice(0, 10), 'results', uid));   // every day there has been one: this device doesn't know which days your others posted
+    for (const id of O(db.duels)) if (id.includes(uid)) L.push(ref('duels', id, 'played', uid), ref('duels', id, 'results', uid));
+    for (const f of pals) L.push(ref('friendReqs', f, 'from', uid), ref('battles', btId(f), 'p', uid), ref('battles', btId(f)));   // the room too, or an invite from you would stay
+    if (db.frCode && db.frCodeUid === uid) L.push(ref('friendCodes', db.frCode));
+    await Promise.all(L.map(x => fs.deleteDoc(x).catch(e => { if (!/permission/i.test(String(e && (e.code || e.message)))) throw e; })));
+  }
   async function delAccount() {
     if (!SY.user || !SY.fb || SY.delBusy) return;
     if (!SY.delSure) { SY.delSure = true; delDraw(); return; }   // two taps, so it can't happen by accident
     SY.delBusy = true; delDraw();
     const { fs, D, auth, A } = SY.fb, uid = SY.user.uid, ref = (...p) => fs.doc(D, 'users', uid, ...p);
     try {
+      await syncOnce().catch(() => {});   // friends and Daily days from your other devices too
       if (PAY.cancelUrl) {
         const r = await fetch(PAY.cancelUrl.replace(/\/cancel$/, '/delete'), { method: 'POST', headers: { Authorization: 'Bearer ' + await SY.user.getIdToken() }, signal: waitMax(15000) }).catch(e => { throw new Error(slowMsg(e)); });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.ok) throw new Error(j.message || 'the server said ' + r.status);
       }
       clearTimeout(SY.timer); SY.busy = true;   // no sync puts it back while it goes
+      await delShared(fs, D, uid);
       const meta = await fs.getDoc(ref()), n = meta.exists() ? (meta.data().parts || 0) : 0;
       const fb = await fs.getDocs(fs.collection(D, 'users', uid, 'feedback')).catch(() => null);
-      await Promise.all([...Array.from({ length: Math.max(n, 8) }, (_, i) => fs.deleteDoc(ref('parts', String(i))).catch(() => {})), ...(fb ? fb.docs.map(d => fs.deleteDoc(d.ref).catch(() => {})) : []),
-        fs.deleteDoc(fs.doc(D, 'profiles', uid)).catch(() => {}), ...(db.frCode && db.frCodeUid === uid ? [fs.deleteDoc(fs.doc(D, 'friendCodes', db.frCode)).catch(() => {})] : [])]);
+      await Promise.all([...Array.from({ length: Math.max(n, 8) }, (_, i) => fs.deleteDoc(ref('parts', String(i))).catch(() => {})), ...(fb ? fb.docs.map(d => fs.deleteDoc(d.ref).catch(() => {})) : [])]);
       await fs.deleteDoc(ref());
       try { await auth.deleteUser(SY.user); }
       catch (e) {
@@ -12488,7 +12522,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       }
       setSyncState({ at: Date.now() });
     } catch (e) {
-      SY.err = navigator.onLine ? 'Sync failed: ' + String((e && (e.code || e.message)) || e).replace(/^firestore\//, '') : 'Offline: syncs when you are back online';
+      SY.err = /resource-exhausted/.test(String(e && (e.code || e.message))) ? 'Sync is full for today. Your times are safe on this device and sync later' : navigator.onLine ? 'Sync failed: ' + String((e && (e.code || e.message)) || e).replace(/^firestore\//, '') : 'Offline: syncs when you are back online';
     }
     SY.busy = false; syncUI(); backupInfo();
     if (SY.again) { SY.again = false; syncNow(); }
@@ -12978,7 +13012,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // lower time wins. The rules show your friend's time only once you've posted yours (results/<uid>), and a "played"
   // mark (played/<uid>) tells them you've had your go. The Daily board's Friends view shows you and them, with today's
   // time or "Not yet". All of it is in server/firestore.rules.
-  const FR = { nm: {}, back: false, adding: false, times: {}, day: '', busy: false, err: '', typed: '', making: false, prof: {}, duel: {}, edit: false, pick: null, view: null, loadedAt: 0, mineP: null };
+  const FR = { getting: '', noNet: {}, nm: {}, back: false, adding: false, times: {}, day: '', busy: false, err: '', typed: '', making: false, prof: {}, duel: {}, edit: false, pick: null, view: null, loadedAt: 0, mineP: null };
   var duelArm = null;   // the duel the timer is set up for, { id, uid } (a var: newScramble reads it before this runs)
   const FR_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no O, 0, I or 1: codes are read aloud and typed
   { const c = new URLSearchParams(location.search).get('friend'); if (c && /^[A-Za-z0-9]{6}$/.test(c)) { FR.link = c.toUpperCase(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} } }
@@ -13032,7 +13066,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (!SY.user) { frMeDraw(); return; }
     if (!/^[A-Z0-9]{6}$/.test(c)) { FR.err = 'A friend code is 6 letters and numbers.'; frMeDraw(); return; }
     if (c === db.frCode) { FR.err = "That's your own code. Send it to a friend so they can add you."; frMeDraw(); return; }
-    FR.busy = true; frMeDraw();
+    FR.busy = true; frMeDraw(); inDraw();
     try {
       const { fs, D } = await fbLoad(), d = await fs.getDoc(fs.doc(D, 'friendCodes', c));
       const v = d.exists() ? nbClean(d.data()) : null;
@@ -13148,7 +13182,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     FR.mineP = profMine(); if (!force && db.profSig === SY.user.uid + JSON.stringify(FR.mineP)) return;
     FR.profSending = true;
     const fresh = await syncFresh();   // or an old profile from this device would replace a newer one from another
-    if (!fresh || !SY.user) { FR.profSending = FR.profAgain = false; return; }   // it goes the next time you open Me
+    if (!fresh || !SY.user || SY.delBusy) { FR.profSending = FR.profAgain = false; return; }   // it goes the next time you open Me
     const p = FR.mineP = profMine(), sig = SY.user.uid + JSON.stringify(p);
     try { const { fs, D } = await fbLoad(); await fs.setDoc(fs.doc(D, 'profiles', SY.user.uid), { ...p, at: Date.now(), on: Date.now() }); db.profSig = sig; save(); } catch (e) {}
     FR.profSending = false;
@@ -13183,18 +13217,19 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   const PC_ST_DEF = ['pb', 'ao5', 'n', 'streak', 'duels', 'wr'];
   const pcStats = p => { const L = Array.isArray(p.st) ? p.st.filter(k => PC_ST[k]).slice(0, 6) : []; return L.length ? L : PC_ST_DEF; };
   // the profile card: yours on the Me page (o.me), a friend's in their sheet
+  const PC_SK = '<i class="pc-sk"></i>';   // o.load: their numbers are on their way
   function pcHtml(p, uid, o) {
     o = o || {};
     const r = rankOf(p), name = String(p.name || 'Cuber'), best = p.best || p.pb, dw = p.dw | 0, dl = p.dl | 0, next = r.i > 0 ? RANKS[r.i - 1] : null;
     const bd = (Array.isArray(p.badges) ? p.badges : []).slice(0, 6).map(badgeTile).filter(Boolean);
     const stats = pcStats(p).map(k => [PC_ST[k][0], PC_ST[k][1](p)]);
     const bg = pcBg(p.bg);
-    return `<div class="pc" style="--av:${AV_C[avIdx(uid, p.color)]};--rk:${r.col}${bg ? `;--pcbg:${bg}` : ''}"><div class="pc-top"><span class="pc-ring">${avHtml(name, uid, p.color, true)}</span>`
-      + `<div class="pc-who"><b${name.split(/\s+/).some(w => w.length > 9) ? ' class="long"' : ''}>${esc(name)}</b>${o.code ? `<small>ID ${esc(o.code)}</small>` : ''}<span>${p.motto ? esc(p.motto) : o.me ? 'Add a motto with Edit profile' : o.empty ? 'Their profile fills in once they open Sub-X signed in.' : ''}</span></div>`
-      + `<div class="pc-rank">${rankIco(r.col, 44)}<b>${esc(r.name)}</b></div></div>`
+    return `<div class="pc"${o.load ? ' aria-busy="true"' : ''} style="--av:${AV_C[avIdx(uid, p.color)]};--rk:${r.col}${bg ? `;--pcbg:${bg}` : ''}"><div class="pc-top"><span class="pc-ring">${avHtml(name, uid, p.color, true)}</span>`
+      + `<div class="pc-who"><b${name.split(/\s+/).some(w => w.length > 9) ? ' class="long"' : ''}>${esc(name)}</b>${o.code ? `<small>ID ${esc(o.code)}</small>` : ''}<span>${p.motto ? esc(p.motto) : o.me ? 'Add a motto with Edit profile' : o.load ? PC_SK : o.err ? "Couldn't load their profile. Check your connection." : o.empty ? 'Their profile fills in once they open Sub-X signed in.' : ''}</span></div>`
+      + `<div class="pc-rank">${rankIco(r.col, 44)}<b>${o.load ? PC_SK : esc(r.name)}</b></div></div>`
       + (o.me ? `<p class="pc-hint">${r.i < 0 ? 'Do 5 solves on 3×3 to get your rank.' : next ? `${pfGap(r.v - next[0] + 10)} off your best ao5 to reach ${next[1]}` : 'Top rank. Nobody is above you.'}</p>` : '')
-      + `<div class="pc-stats">${stats.map(([k, v]) => `<div><b>${esc(v)}</b><small>${k}</small></div>`).join('')}</div>`
-      + `<div class="pc-sh"><div class="pc-sh-h"><b>Showcase</b><small>${p.nb | 0} of ${ACH.length} badges</small></div>${bd.length ? `<div class="pc-bds">${bd.join('')}</div>` : `<p class="pc-none">${o.me ? 'Pick up to 6 of your badges to show here with Edit profile.' : 'No badges picked yet.'}</p>`}</div></div>`;
+      + `<div class="pc-stats">${stats.map(([k, v]) => `<div><b>${o.load ? PC_SK : esc(v)}</b><small>${k}</small></div>`).join('')}</div>`
+      + `<div class="pc-sh"><div class="pc-sh-h"><b>Showcase</b>${o.load || o.err ? '' : `<small>${p.nb | 0} of ${ACH.length} badges</small>`}</div>${bd.length ? `<div class="pc-bds">${bd.join('')}</div>` : `<p class="pc-none">${o.load ? PC_SK : o.err ? '–' : o.me ? 'Pick up to 6 of your badges to show here with Edit profile.' : 'No badges picked yet.'}</p>`}</div></div>`;
   }
   const pfStats = p => `<div class="pf-stats">${[['Single', pfFmt(p.pb)], ['ao5', pfFmt(p.ao5)], ['ao12', pfFmt(p.ao12)], ['Solves', (p.n || 0).toLocaleString()], ['Streak', String(p.streak || 0)]].map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>`;
   // ---- duels
@@ -13218,17 +13253,18 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   }
   // a friend's profile and duel marks, and their time in any duel of the last week you're still waiting on
   async function frLoadOne(fs, D, me, day, uid) {
-    try { const p = await fs.getDoc(fs.doc(D, 'profiles', uid)); if (p.exists()) FR.prof[uid] = nbClean(p.data()); } catch (e) {}
+    const prof = fs.getDoc(fs.doc(D, 'profiles', uid)).then(p => { if (p.exists()) FR.prof[uid] = nbClean(p.data()); delete FR.noNet[uid]; }, () => { FR.noNet[uid] = 1; })
+      .then(() => { if (FR.getting === uid) { FR.getting = ''; pfDraw(); } });   // their card fills in now, not after the duels
     const week = new Date(Date.now() + DS_TZ - 7 * 864e5).toISOString().slice(0, 10), all = db.duels || {};
     const ids = new Set([duelId(day, me, uid), ...Object.keys(all).filter(k => all[k].uid === uid && all[k].sent && typeof all[k].them !== 'number' && k.slice(0, 10) >= week)]);
-    await Promise.all([...ids].map(async id => {
+    await Promise.all([prof, ...[...ids].map(async id => {
       const st = FR.duel[id] = FR.duel[id] || {}, mine = all[id];
       try { st.played = (await fs.getDoc(fs.doc(D, 'duels', id, 'played', uid))).exists(); } catch (e) {}
       if (mine && mine.sent && st.played && typeof mine.them !== 'number') try {
         const r = await fs.getDoc(fs.doc(D, 'duels', id, 'results', uid));
         if (r.exists() && typeof r.data().ms === 'number') { st.them = mine.them = r.data().ms; save(); }
       } catch (e) {}
-    }));
+    })]);
   }
   async function frMeLoad(force) {
     if (!SY.user || !syncHere || FR.loading || (!force && Date.now() - FR.loadedAt < 30000)) return;
@@ -13261,7 +13297,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const me = FR.mineP || (FR.mineP = profMine());
     if (FQ.inbox.length && !FR.edit) h += `<div class="fr-sec"><h3>Friend requests</h3><ul class="fr-list" aria-label="Friend requests">${FQ.inbox.map(r => {
       const n = String(r.name || 'Cuber').slice(0, 20);
-      return `<li class="fr-req">${avHtml(n, r.uid)}<span class="pf-who"><b>${esc(n)}</b><span>wants to be friends</span></span><button type="button" class="btn" data-act="accept" data-uid="${esc(r.uid)}">Add back</button><button type="button" class="fr-x" data-act="decline" data-uid="${esc(r.uid)}" aria-label="Say no to ${esc(n)}">✕</button></li>`;
+      return `<li class="fr-req">${avHtml(n, r.uid)}<span class="pf-who"><b>${esc(n)}</b><span>wants to be friends</span></span>${frReqBtns(r.uid, n)}</li>`;
     }).join('')}</ul></div>`;
     if (FR.edit) {
       const c = FR.pick == null ? me.color : FR.pick;
@@ -13277,7 +13313,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     } else {
       h += pcHtml(me, SY.user.uid, { me: true, code: db.frCode && db.frCodeUid === SY.user.uid ? db.frCode : '' }) + '<div class="row-btns pc-edit"><button type="button" class="pill-btn" data-act="edit">Edit profile</button></div>';
     }
-    h += `<div class="fr-add"><div class="fr-row"><label class="sr-only" for="frCode">Friend code</label><input class="field" id="frCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Friend code" value="${esc(FR.typed || '')}"><button type="button" class="btn" data-act="addfriend"${FR.busy ? ' disabled' : ''}>Add</button></div>`
+    h += `<div class="fr-add"><div class="fr-row"><label class="sr-only" for="frCode">Friend code</label><input class="field" id="frCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Friend code" value="${esc(FR.typed || '')}"><button type="button" class="btn" data-act="addfriend"${FR.busy ? ' disabled' : ''}>${FR.busy ? 'Adding…' : 'Add'}</button></div>`
       + `${FR.err ? `<p class="fr-err">${esc(FR.err)}</p>` : ''}<p class="fr-mine">Your friend code <b>${db.frCode && db.frCodeUid === SY.user.uid ? esc(db.frCode) : FR.making ? '…' : '——'}</b><button type="button" class="text-btn" data-act="sharecode">Share my code</button></p></div>`;
     if (!F.length && !W.length) h += '<p class="fr-none">No friends yet. Share your code, or type a friend\'s code above. They add you back, and then you can battle.</p>';
     if (F.length) h += `<div class="fr-sec"><h3>Your friends</h3><ul class="fr-list" aria-label="Your friends">${F.map(f => {
@@ -13311,8 +13347,10 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (!$('dsSheet').hidden) dsShut();
     const S = $('pfSheet'); FR.view = uid; FR.mineP = SY.user ? profMine() : null;
     if (S.hidden) { S.hidden = false; dlgOpen(S, $('pfClose')); }
+    FR.getting = SY.user && syncHere && !(FR.prof[uid] || {}).at ? uid : '';   // nothing of theirs is here yet
     pfDraw();
-    if (SY.user && syncHere) fbLoad().then(({ fs, D }) => frLoadOne(fs, D, SY.user.uid, dsDay(), uid)).then(() => { pfDraw(); frMeDraw(); }, () => {});
+    if (SY.user && syncHere) fbLoad().then(({ fs, D }) => frLoadOne(fs, D, SY.user.uid, dsDay(), uid)).catch(() => { FR.noNet[uid] = 1; })
+      .then(() => { if (FR.getting === uid) FR.getting = ''; pfDraw(); frMeDraw(); });
   }
   function pfShut() {
     const S = $('pfSheet'); if (S.hidden) return;
@@ -13326,10 +13364,10 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const p = FR.prof[uid] || {}, name = frName(uid), me = FR.mineP || {}, d = duelNow(uid), [w, l] = duelRecord(uid);
     $('pfTitle').textContent = name;
     const F = frAll().find(f => f.uid === uid), pal = !!F && frIsOk(F);
-    let h = pcHtml({ ...p, name }, uid, { empty: !p.at });
+    let h = pcHtml({ ...p, name }, uid, { empty: !p.at, load: !p.at && FR.getting === uid, err: !p.at && !!FR.noNet[uid] });
     if (!pal) h += `<div class="ds-hero">${F ? `<p>Friend request sent. Once ${esc(name)} adds you back you can duel and battle.</p>`
-      : FQ.inbox.some(x => x.uid === uid) ? `<p>${esc(name)} wants to be friends.</p><button type="button" class="ds-go" data-act="pfadd">Add back</button>`
-      : `<p>Add ${esc(name)} as a friend to duel and battle them.</p><button type="button" class="ds-go" data-act="pfadd"${FR.adding ? ' disabled' : ''}>Add friend</button>`}</div>`;
+      : FQ.inbox.some(x => x.uid === uid) ? `<p>${esc(name)} wants to be friends.</p><button type="button" class="ds-go" data-act="pfadd"${FQ.add[uid] ? ' disabled' : ''}>${FQ.add[uid] ? 'Adding…' : 'Add back'}</button>`
+      : `<p>Add ${esc(name)} as a friend to duel and battle them.</p><button type="button" class="ds-go" data-act="pfadd"${FR.adding ? ' disabled' : ''}>${FR.adding ? 'Sending…' : 'Add friend'}</button>`}</div>`;
     else {
     h += '<div class="ds-hero">';
     if (!d.mine && duelArm && duelArm.id === d.id) {   // the duel itself: the scramble, a big clock and Start / Stop
@@ -13454,7 +13492,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   });
   $('frPanel').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
-    if (e.target.id === 'frCode') { e.preventDefault(); frAdd(e.target.value); }
+    if (e.target.id === 'frCode') { e.preventDefault(); const v = e.target.value; e.target.blur(); frAdd(v); }   // the box lets go first, or the panel couldn't show the answer
     else if (['pfName', 'pfMotto', 'pfBest'].includes(e.target.id)) { e.preventDefault(); frEditSave(); }
   });
   $('frPanel').addEventListener('focusout', e => { if (e.target.id === 'frCode') FR.typed = e.target.value; if (FR.later) setTimeout(() => { if (!FR.edit) frMeDraw(); }, 0); });
@@ -13488,7 +13526,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // battles/<id>/p/<uid> is each player's round: in, ready, go, done or out, their time, and their smart cube (54
   // facelets, a turn count and the last turns) so the other sees it turn. Each device times its own solve; only
   // statuses and results travel. All of it is in server/firestore.rules.
-  const FQ = { inbox: [], at: 0, busy: false, sent: {} };
+  const FQ = { add: {}, inbox: [], at: 0, busy: false, sent: {} };
   for (const f of db.friends || []) nbClean(f);
   const frAll = () => db.friends || [];
   function frAt(uid) { const at = meStamp((db.friendGone || {})[uid]); if (db.friendGone) delete db.friendGone[uid]; return at; }   // added (again) now: later than when you removed them
@@ -13507,7 +13545,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   }
   // read your inbox: requests to answer, and friends who added you back (or took you off)
   async function frSync() {
-    if (!SY.user || !syncHere || FQ.busy) return;
+    if (!SY.user || !syncHere || FQ.busy || SY.delBusy) return;
     FQ.busy = true;
     try {
       if (!(await syncOnce())) throw 0;   // your friends as your other devices left them, or a canceled request would go out again
@@ -13529,9 +13567,11 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     } catch (e) { FQ.err = 'offline'; }
     FQ.busy = false; FQ.at = Date.now(); frBadge(); frRedraw(); btWatchAll();
   }
+  const frReqBtns = (uid, n) => { const w = FQ.add[uid] ? ' disabled' : ''; return `<button type="button" class="btn" data-act="accept" data-uid="${esc(uid)}"${w}>${w ? 'Adding…' : 'Add back'}</button><button type="button" class="fr-x" data-act="decline" data-uid="${esc(uid)}"${w} aria-label="Say no to ${esc(n)}">✕</button>`; };
   async function frAccept(uid) {
-    const r = FQ.inbox.find(x => x.uid === uid); if (!r || !SY.user) return;
+    const r = FQ.inbox.find(x => x.uid === uid); if (!r || !SY.user || FQ.add[uid]) return;
     const name = String(r.name || 'Cuber').slice(0, 20);
+    FQ.add[uid] = 1; frRedraw();   // the button answers the tap; they only join your friends once the server has it
     try {
       const { fs, D } = await fbLoad();
       if (!(await frSendReq(fs, D, uid))) throw 0;
@@ -13539,7 +13579,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       FQ.inbox = FQ.inbox.filter(x => x.uid !== uid); save(); toast(`You and ${name} are friends now`); frPing();
       frLoadOne(fs, D, SY.user.uid, dsDay(), uid).then(frRedraw);
     } catch (e) { toast("Couldn't add them back. Check your connection."); }
-    frBadge(); frRedraw(); btWatchAll();
+    delete FQ.add[uid]; frBadge(); frRedraw(); btWatchAll();
   }
   async function frDecline(uid) {
     FQ.inbox = FQ.inbox.filter(x => x.uid !== uid); frBadge(); frRedraw();
@@ -13574,13 +13614,13 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     h += `<div class="in-sec"><h3>Friend requests${FQ.inbox.length ? ` <b class="plan-badge">${FQ.inbox.length}</b>` : ''}</h3>`;
     h += FQ.inbox.length ? `<ul class="fr-list" aria-label="Friend requests">${FQ.inbox.map(r => {
       const n = String(r.name || 'Cuber').slice(0, 20);
-      return `<li class="fr-req">${avHtml(n, r.uid)}<span class="pf-who"><b>${esc(n)}</b><span>wants to be friends</span></span><button type="button" class="btn" data-act="accept" data-uid="${esc(r.uid)}">Add back</button><button type="button" class="fr-x" data-act="decline" data-uid="${esc(r.uid)}" aria-label="Say no to ${esc(n)}">✕</button></li>`;
-    }).join('')}</ul>` : `<p class="in-none">${FQ.err ? "Can't check right now. Check your connection." : 'No friend requests right now.'}</p>`;
+      return `<li class="fr-req">${avHtml(n, r.uid)}<span class="pf-who"><b>${esc(n)}</b><span>wants to be friends</span></span>${frReqBtns(r.uid, n)}</li>`;
+    }).join('')}</ul>` : `<p class="in-none">${FQ.err ? "Can't check right now. Check your connection." : FQ.at ? 'No friend requests right now.' : 'Checking for requests…'}</p>`;
     h += '</div>';
     const W = frAll().filter(f => !frIsOk(f));
     if (W.length) h += `<div class="in-sec"><h3>Sent, waiting for them to add you back</h3><ul class="fr-list">${W.map(f => { const n = String(f.name || 'Cuber').slice(0, 20); return `<li class="fr-req fr-wait">${avHtml(n, f.uid)}<span class="pf-who"><b>${esc(n)}</b><span>Asked ${esc(proDate(f.at || Date.now()))}</span></span><button type="button" class="fr-x" data-act="unfriend" data-uid="${esc(f.uid)}" aria-label="Cancel your request to ${esc(n)}">✕</button></li>`; }).join('')}</ul></div>`;
     const code = db.frCode && db.frCodeUid === SY.user.uid ? db.frCode : '';
-    h += `<div class="in-sec"><h3>Add a friend</h3><div class="fr-add"><div class="fr-row"><label class="sr-only" for="inCode">Friend code</label><input class="field" id="inCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Friend code" value="${esc(IN.typed)}"><button type="button" class="btn" data-act="inadd"${FR.busy ? ' disabled' : ''}>Add</button></div>`
+    h += `<div class="in-sec"><h3>Add a friend</h3><div class="fr-add"><div class="fr-row"><label class="sr-only" for="inCode">Friend code</label><input class="field" id="inCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Friend code" value="${esc(IN.typed)}"><button type="button" class="btn" data-act="inadd"${FR.busy ? ' disabled' : ''}>${FR.busy ? 'Adding…' : 'Add'}</button></div>`
       + `${FR.err ? `<p class="fr-err">${esc(FR.err)}</p>` : ''}<p class="fr-mine">Your friend code <b>${code ? esc(code) : FR.making ? '…' : '——'}</b><button type="button" class="text-btn" data-act="sharecode">Share my code</button></p></div></div>`;
     h += '<div class="row-btns"><button type="button" class="text-btn" data-act="inall">See all your friends</button></div>';
     B.innerHTML = h;
@@ -13607,7 +13647,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   $('inSheet').addEventListener('focusout', e => { if (e.target.id === 'inCode') setTimeout(inDraw, 0); });
   // you're on screen: friends see "Online now" (a minute at a time)
   async function frPing() {
-    if (!SY.user || !syncHere || document.hidden || !frAll().some(frIsOk)) return;
+    if (!SY.user || SY.delBusy || !syncHere || document.hidden || !frAll().some(frIsOk)) return;
     FQ.pinged = Date.now();
     try { const { fs, D } = await fbLoad(); await fs.updateDoc(fs.doc(D, 'profiles', SY.user.uid), { on: Date.now() }); } catch (e) { profSend(true); }
   }
@@ -14112,7 +14152,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (fr && !SY.user) h += `<div class="ds-board"><div class="ds-empty">Sign in to add friends and see how you do against them every day.<br><button type="button" class="pill-btn fr-in" data-act="signin">Sign in</button></div></div>`;
     else if (!F.length) h += `<div class="ds-board"><div class="ds-empty">${fr ? 'No friends yet.<br><button type="button" class="pill-btn fr-in" data-act="mefriends">Add friends</button>' : tab === 'smart' ? 'No smart-cube solves yet today. Be the first.' : 'Nobody yet today. Be the first.'}</div></div>`;
     else {
-      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm">${(DS_PROF ? syncHere && !x.me && !x.bot : fr && x.friend) ? `<button type="button" class="ds-nmb" data-act="prof" data-uid="${esc(x.uid)}">${esc(fr && x.friend ? frName(x.uid) : String(x.name || 'Cuber'))}</button>` : `<span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>`}${fr && x.smart ? DS_SMART_ICO : ''}${own && !fr && !x.bot ? '<em class="ds-real">Real</em>' : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}</span></li>`;
+      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm">${(DS_PROF ? syncHere && !x.me && !x.bot : fr && x.friend) ? `<button type="button" class="ds-nmb" data-act="prof" data-uid="${esc(x.uid)}">${esc(fr && x.friend ? frName(x.uid) : String(x.name || 'Cuber'))}</button>` : `<span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>`}${fr && x.smart ? DS_SMART_ICO : ''}${own && !fr && !x.bot ? '<em class="ds-real">Real</em>' : ''}</span><span class="ds-tm">${x.notYet ? (DS.live || DS.failed ? 'Not yet' : '…') : esc(dsFmt(x.ms))}</span></li>`;
       F.slice(0, show).forEach((x, i) => { rows.push(row(x, i)); if (!fr && i === 9 && F.length > 10) rows.push('<li class="ds-cut">Top 10 earn a badge when the day ends</li>'); });
       if (fMyIdx >= show) rows.push('<li class="ds-gap">⋯</li>', row(F[fMyIdx], fMyIdx));
       h += `<ol class="ds-board${fr ? ' fr' : ''}" aria-label="${fr ? "Today's times of you and your friends" : tab === 'smart' ? "Today's Verified leaderboard" : "Today's Casual leaderboard"}">${rows.join('')}</ol>`;
@@ -14124,7 +14164,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     B.innerHTML = h; dsClock();
   }
   // live: Firestore's full SDK (loaded only while the sheet is open) sends every new time to everyone watching;
-  // if it can't load, the board is read again every 20 seconds instead
+  // if it can't load, the board is read again every minute instead, while you're looking (each read costs up to 200 of the day's free 50,000)
   async function dsListen() {
     if (!syncHere || DS.unsub || DS.poll) return;
     const day = dsDay(); DS.day = day;
@@ -14141,6 +14181,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   function dsPoll() {
     if (DS.poll || $('dsSheet').hidden) return;
     const read = async () => {
+      if (document.hidden) return;
       try {
         const { fs, D } = await fbLoad(), day = dsDay();
         const q = fs.query(fs.collection(D, 'daily', day, 'results'), fs.orderBy('ms'), fs.limit(200));
@@ -14150,7 +14191,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       } catch (e) { if (DS.failed) return; DS.live = false; DS.failed = true; }
       dsDraw();
     };
-    read(); DS.poll = setInterval(read, 20000);
+    read(); DS.poll = setInterval(read, 60000);
   }
   function dsUnlisten() { if (DS.unsub) try { DS.unsub(); } catch (e) {} DS.unsub = null; clearInterval(DS.poll); DS.poll = 0; DS.live = false; DS.real = []; DS.seen = new Set(); }
   function dsOpen() {
