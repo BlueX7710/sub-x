@@ -12903,9 +12903,10 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // server/firestore.rules: anyone reads, signed-in people post their own time once, during that day). The first week
   // (until DS_SMART_END) is smart cube only, checked here and by the rules. Finishing in the top 10 earns the
   // "Daily top 10" achievement, given once the day is over (dsJudge), when the board can't change any more.
-  // DS_BOTS adds made-up times, spread over the day and over a range of speeds, so the board isn't empty while few
-  // people play; they are the same for everyone (seeded by the date) and count in the ranking. Set it false to drop them.
-  const DS_SMART_END = '2026-12-27', DS_BOTS = true, DS_PROF = false /* true: anyone's name on the Everyone board opens their profile */, DS_DNF = 999999999;
+  // From DS_SPLIT on there are two boards, each with its own ranking and top 10: Verified (smart: true, a smart-cube solve that
+  // dsVerified checked) and Casual (timed by hand, which nobody can check), and only real people are on them. Days before it had one
+  // board with made-up times (dsBots), kept only so dsJudge ranks those days as people saw them.
+  const DS_SMART_END = '2026-12-27', DS_SPLIT = '2026-12-30', DS_PROF = false /* true: anyone's name on the Everyone board opens their profile */, DS_DNF = 999999999;
   const DS_MIN = 5000;   // a faster time is a clock stopped by accident (or a joke): it isn't counted, posted or shown, and the try isn't used (the rules refuse it too)
   var dsArm = null;   // the day whose Daily solve the timer is set up for (a var: newScramble reads it before this runs)
   const DS = { real: [], live: false, unsub: null, poll: 0, tick: 0, err: '', sending: false, day: '', seen: new Set() };
@@ -12924,7 +12925,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   const DS_SMART_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="smart cube"><path d="M7 7l10 10-5 5V2l5 5L7 17"></path></svg>';
   // the day's made-up times: all of them (all = true, for judging a day that's over) or those "posted" by now
   function dsBots(day, all) {
-    if (!DS_BOTS) return [];
+    if (day >= DS_SPLIT) return [];
     const r = seeded('sub-x daily solve bots ' + day), names = DS_NAMES.slice(), out = [], t0 = dsDayStart(day);
     for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
     // [from, to] seconds and how many: a few fast cubers, most between 15 and 35 seconds, a tail of beginners
@@ -12960,6 +12961,13 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (mine && !L.some(x => x.me)) L.push({ uid: 'me', name: SY.user ? foName() : 'You', ms: mine.ms, smart: mine.smart, at: mine.t, me: true, local: true });
     L.push(...dsBots(day));
     return L.sort((a, b) => a.ms - b.ms || a.at - b.at);
+  }
+  // the board being looked at: the one you tapped, else the one your time is on, else Verified with a smart cube connected and Casual without
+  const dsTabNow = () => DS.tab || ((dsMine() ? dsMine().smart : typeof SM !== 'undefined' && !!SM.conn) ? 'smart' : 'hand');
+  // Verified: a smart cube that started from exactly today's scramble and is solved now, so the time can't come from tapping Start and Stop
+  function dsVerified(solve, day) {
+    try { return !!solve.smart && !!SM.readySt && SmartCore.isSolved(SM.cur) && SmartCore.toFacelets(SM.readySt) === SmartCore.toFacelets(Cube.apply(Cube.solved(3), 3, dsScramble(day))); }
+    catch (e) { return false; }
   }
   // ---------- friends, profiles and duels (website and app only; they need sign-in). They live on the Me page (#frPanel).
   // Add someone by their friend code (friendCodes/<code>) or a link (?friend=<code>). Your list is kept with your data
@@ -14077,7 +14085,8 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     DS.later = false; DS.botN = dsBots(dsDay()).length;
     const day = dsDay(), mine = dsMine(), smartWk = dsSmartOnly(day), conn = typeof SM !== 'undefined' && !!SM.conn;
     $('dsTitle').textContent = dsNice(day);
-    const L = dsBoard(), myIdx = L.findIndex(x => x.me), rank = myIdx + 1;
+    const all = dsBoard(), tab = dsTabNow(), L = all.filter(x => !!x.smart === (tab === 'smart'));
+    const M = mine ? all.filter(x => !!x.smart === !!mine.smart) : [], rank = M.findIndex(x => x.me) + 1;   // your place, on your own board whichever one is open
     let h = `<div class="ds-hero"><div class="ds-row"><span class="ds-clock" id="dsClock"></span>${smartWk ? `<span class="ds-chip">${DS_SMART_ICO} Smart cube only · through ${esc(dsNice(new Date(Date.parse(DS_SMART_END) - 864e5).toISOString().slice(0, 10)))}</span>` : '<span class="ds-chip">3×3 · one try</span>'}</div>`;
     if (!mine && dsArm === day) {   // the solve itself, here in the sheet: the scramble, a big clock and Start / Stop
       const sm = typeof SM !== 'undefined' && !!SM.conn && !!SM.T, run = state === 'running', ready = !sm || SM.T.done;
@@ -14087,31 +14096,31 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       h += run ? `<button type="button" class="ds-go stop" data-act="go">${sm ? 'Done? Stop' : 'Stop'}</button>`
         : `<button type="button" class="ds-go" data-act="go"${ready ? '' : ' disabled'}>${ready ? 'Start' : 'Scramble your cube first'}</button><button type="button" class="ds-back" data-act="cancel">Not now</button>`;
     } else if (!mine) {
-      h += `<h3>One scramble. One try.</h3><p>Everyone in the world gets the same scramble today. ${smartWk ? 'This first week only smart-cube solves count.' : 'Do it once and see where you land.'} The scramble shows when you start.</p>`;
-      h += smartWk && !conn ? `<button type="button" class="ds-go" id="dsGo" data-act="connect">${DS_SMART_ICO} Connect my smart cube</button>` : '<button type="button" class="ds-go" id="dsGo" data-act="start">Start my solve</button>';
+      h += `<h3>One scramble. One try.</h3><p>Everyone in the world gets the same scramble today. ${smartWk ? 'This first week only smart-cube solves count.' : conn ? 'Your smart cube is connected, so your time goes on the Verified board.' : 'Timed by hand, your time goes on the Casual board. With a smart cube it goes on Verified.'} The scramble shows when you start.</p>`;
+      h += smartWk && !conn ? `<button type="button" class="ds-go" id="dsGo" data-act="connect">${DS_SMART_ICO} Connect my smart cube</button>` : '<button type="button" class="ds-go" id="dsGo" data-act="start">Start my solve</button>' + (conn ? '' : '<button type="button" class="ds-back" data-act="connect">Connect a smart cube</button>');
     } else {
       const top = mine.ms < DS_DNF && rank > 0 && rank <= 10;
-      h += `<div class="ds-time">${esc(dsFmt(mine.ms))}</div><div class="ds-sub">${rank > 0 ? `<span><b>#${rank}</b> of ${L.length} today</span>` : ''}${top ? '<span class="ds-chip gold">Top 10</span>' : ''}</div>`;
+      h += `<div class="ds-time">${esc(dsFmt(mine.ms))}</div><div class="ds-sub">${rank > 0 ? `<span><b>#${rank}</b> of ${M.length} on ${mine.smart ? 'Verified' : 'Casual'} today</span>` : ''}${top ? '<span class="ds-chip gold">Top 10</span>' : ''}</div>`;
       const left = top ? 'Stay in the top 10 until the day ends to earn the badge.' : 'A new scramble comes out when the countdown ends.';
       h += `<div class="ds-small">${!SY.user && syncHere ? `Only you can see this time. <button type="button" data-act="signin">Sign in</button> to put it on the board.` : DS.sending ? 'Posting your time…' : DS.err ? `${esc(DS.err)} <button type="button" data-act="retry">Try again</button>` : mine.sent ? `On the board. ${left}` : smartWk && !mine.smart ? 'Not on the board: this week only smart-cube times count.' : left}</div>`;
     }
     h += '</div>';
     if (SY.user && !(mine && mine.sent)) h += `<div class="ds-name"><label for="dsName">Your name on the board</label><input class="field" id="dsName" maxlength="20" value="${esc(foName())}"></div>`;
-    const own = ownOn && !db.ownOff;
-    const fr = DS.tab === 'friends', F = fr ? frBoard(L) : L, fMyIdx = F.findIndex(x => x.me);
-    h += `<div class="ds-board-h"><div class="ds-seg" role="group" aria-label="Show"><button type="button" data-act="tab" data-tab="all" aria-pressed="${!fr}">Everyone</button><button type="button" data-act="tab" data-tab="friends" aria-pressed="${fr}">Friends${(db.friends || []).length ? ` <i>${db.friends.length}</i>` : ''}</button></div><span class="ds-live${DS.live ? ' on' : ''}"><i></i><span>${DS.live ? 'Live' : syncHere && !DS.failed ? 'Connecting…' : 'Offline'} · ${fr ? plural(F.filter(x => !x.notYet).length, 'solve') : ownOn ? `<button type="button" class="ds-own" data-act="own" aria-pressed="${own}">${own ? `${L.filter(x => !x.bot).length} real of ${L.length}` : plural(L.length, 'cuber')}</button>` : plural(L.length, 'cuber')}</span></span></div>`;
+    const own = ownOn && !db.ownOff && day < DS_SPLIT;
+    const fr = tab === 'friends', F = fr ? frBoard(all) : L, fMyIdx = F.findIndex(x => x.me);
+    h += `<div class="ds-board-h"><div class="ds-seg" role="group" aria-label="Show"><button type="button" data-act="tab" data-tab="smart" aria-pressed="${tab === 'smart'}">Verified</button><button type="button" data-act="tab" data-tab="hand" aria-pressed="${tab === 'hand'}">Casual</button><button type="button" data-act="tab" data-tab="friends" aria-pressed="${fr}">Friends${(db.friends || []).length ? ` <i>${db.friends.length}</i>` : ''}</button></div><span class="ds-live${DS.live ? ' on' : ''}"><i></i><span>${DS.live ? 'Live' : syncHere && !DS.failed ? 'Connecting…' : 'Offline'} · ${fr ? plural(F.filter(x => !x.notYet).length, 'solve') : ownOn && day < DS_SPLIT ? `<button type="button" class="ds-own" data-act="own" aria-pressed="${own}">${own ? `${L.filter(x => !x.bot).length} real of ${L.length}` : plural(L.length, 'cuber')}</button>` : plural(L.length, 'cuber')}</span></span></div>`;
     if (fr && !SY.user) h += `<div class="ds-board"><div class="ds-empty">Sign in to add friends and see how you do against them every day.<br><button type="button" class="pill-btn fr-in" data-act="signin">Sign in</button></div></div>`;
-    else if (!F.length) h += `<div class="ds-board"><div class="ds-empty">${fr ? 'No friends yet.<br><button type="button" class="pill-btn fr-in" data-act="mefriends">Add friends</button>' : 'Nobody yet today. Be the first.'}</div></div>`;
+    else if (!F.length) h += `<div class="ds-board"><div class="ds-empty">${fr ? 'No friends yet.<br><button type="button" class="pill-btn fr-in" data-act="mefriends">Add friends</button>' : tab === 'smart' ? 'No smart-cube solves yet today. Be the first.' : 'Nobody yet today. Be the first.'}</div></div>`;
     else {
-      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm">${(DS_PROF ? syncHere && !x.me && !x.bot : fr && x.friend) ? `<button type="button" class="ds-nmb" data-act="prof" data-uid="${esc(x.uid)}">${esc(fr && x.friend ? frName(x.uid) : String(x.name || 'Cuber'))}</button>` : `<span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>`}${x.smart ? DS_SMART_ICO : ''}${own && !fr && !x.bot ? '<em class="ds-real">Real</em>' : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}</span></li>`;
+      const show = 100, rows = [], row = (x, i) => `<li class="${x.me ? 'me' : ''}${x.notYet ? ' not-yet' : ''}${DS.seen.size && !DS.seen.has(x.uid) ? ' new' : ''}"><span class="ds-rk">${x.notYet ? '·' : i + 1}</span><span class="ds-nm">${(DS_PROF ? syncHere && !x.me && !x.bot : fr && x.friend) ? `<button type="button" class="ds-nmb" data-act="prof" data-uid="${esc(x.uid)}">${esc(fr && x.friend ? frName(x.uid) : String(x.name || 'Cuber'))}</button>` : `<span>${x.me && x.local && !SY.user ? 'You' : esc(String(x.name || 'Cuber')) + (x.me ? ' (you)' : '')}</span>`}${fr && x.smart ? DS_SMART_ICO : ''}${own && !fr && !x.bot ? '<em class="ds-real">Real</em>' : ''}</span><span class="ds-tm">${x.notYet ? 'Not yet' : esc(dsFmt(x.ms))}</span></li>`;
       F.slice(0, show).forEach((x, i) => { rows.push(row(x, i)); if (!fr && i === 9 && F.length > 10) rows.push('<li class="ds-cut">Top 10 earn a badge when the day ends</li>'); });
       if (fMyIdx >= show) rows.push('<li class="ds-gap">⋯</li>', row(F[fMyIdx], fMyIdx));
-      h += `<ol class="ds-board${fr ? ' fr' : ''}" aria-label="${fr ? "Today's times of you and your friends" : "Today's leaderboard"}">${rows.join('')}</ol>`;
+      h += `<ol class="ds-board${fr ? ' fr' : ''}" aria-label="${fr ? "Today's times of you and your friends" : tab === 'smart' ? "Today's Verified leaderboard" : "Today's Casual leaderboard"}">${rows.join('')}</ol>`;
       DS.seen = new Set(F.map(x => x.uid));
     }
     if (fr && SY.user) h += `<p class="fr-mine fr-go">Add friends, see their profiles and duel them on the Me page.<button type="button" class="text-btn" data-act="mefriends">Go to Friends</button></p>`;
     const tops = Object.keys(db.dsTop || {}).length;
-    h += `<p class="ds-foot">A new Daily solve every day: the same scramble for everyone.${tops ? ` You've been in the top 10 on ${plural(tops, 'day')}.` : ''}</p>`;
+    h += `<p class="ds-foot">${fr ? '' : tab === 'smart' ? 'Verified: solved on a smart cube, which showed the app the scramble and the solved cube. ' : 'Casual: timed by hand, so these times can\'t be checked. '}A new Daily solve every day: the same scramble for everyone.${tops ? ` You've been in the top 10 on ${plural(tops, 'day')}.` : ''}</p>`;
     B.innerHTML = h; dsClock();
   }
   // live: Firestore's full SDK (loaded only while the sheet is open) sends every new time to everyone watching;
@@ -14209,7 +14218,9 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const ms = eff(solve);
     if (ms < DS_MIN) { toast("Not counted: that was under 5 seconds, so the clock was probably stopped by accident. Your try wasn't used."); dsDraw(); return; }
     db.ds = db.ds || {};
-    db.ds[day] = { ms: ms === Infinity ? DS_DNF : Math.round(ms), smart: !!solve.smart, t: solve.t };
+    const smart = dsVerified(solve, day);
+    if (solve.smart && !smart) toast("Your cube's scramble or finish couldn't be checked, so this time goes on the Casual board.");
+    db.ds[day] = { ms: ms === Infinity ? DS_DNF : Math.round(ms), smart, t: solve.t }; DS.tab = null;   // show the board it landed on
     solve.dsd = day; save(); dsDotDraw(); dsSend();
     if ($('dsSheet').hidden) setTimeout(dsOpen, 1200); else { DS.later = false; dsDraw(); }
   }
@@ -14250,11 +14261,12 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       const { fs, D } = await fbLoad();
       for (const day of days) {
         const r = db.ds[day];
-        const q = fs.query(fs.collection(D, 'daily', day, 'results'), fs.where('ms', '>=', DS_MIN), fs.orderBy('ms'), fs.limit(30));
-        const real = (await fs.getDocs(q)).docs.filter(d => d.id !== r.uid).map(d => d.data().ms);
+        // the faster times that day; the board is picked here, not in the query, which would need an index of its own
+        const q = fs.query(fs.collection(D, 'daily', day, 'results'), fs.where('ms', '>=', DS_MIN), fs.where('ms', '<', r.ms), fs.orderBy('ms'), fs.limit(500));
+        const real = r.ms >= DS_DNF ? [] : (await fs.getDocs(q)).docs.filter(d => d.id !== r.uid && (day < DS_SPLIT || !!d.data().smart === !!r.smart)).map(d => d.data().ms);
         const rank = r.ms >= DS_DNF ? 0 : 1 + real.filter(ms => ms < r.ms).length + dsBots(day, true).filter(b => b.ms < r.ms).length;
         r.rank = rank;
-        if (rank && rank <= 10) { db.dsTop = db.dsTop || {}; db.dsTop[day] = rank; toast(`You finished #${rank} in the ${dsNice(day)} Daily solve: top 10!`); }
+        if (rank && rank <= 10) { db.dsTop = db.dsTop || {}; db.dsTop[day] = rank; toast(`You finished #${rank} in the ${dsNice(day)} Daily solve${day < DS_SPLIT ? '' : r.smart ? ' (Verified)' : ' (Casual)'}: top 10!`); }
         save();
       }
       achCheck();
@@ -14270,7 +14282,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     else if (b.dataset.act === 'retry') dsSend();
     else if (b.dataset.act === 'go') dsGo();
     else if (b.dataset.act === 'own') { if (db.ownOff) delete db.ownOff; else db.ownOff = 1; save(); dsDraw(); }   // the owner: hide the marks, for a screenshot
-    else if (b.dataset.act === 'tab') { if (b.dataset.tab === 'friends') frTab(); else { DS.tab = 'all'; DS.seen = new Set(); dsDraw(); } }
+    else if (b.dataset.act === 'tab') { if (b.dataset.tab === 'friends') frTab(); else { DS.tab = b.dataset.tab; DS.seen = new Set(); dsDraw(); } }
     else if (b.dataset.act === 'mefriends') { dsShut(); frMeGo(); }
     else if (b.dataset.act === 'prof') {   // anyone on the board; closing their profile brings you back here
       const u = b.dataset.uid, x = DS.real.find(r => r.uid === u); if (x && x.name) FR.nm[u] = String(x.name);
@@ -15165,7 +15177,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     ['daily', 'Daily 5', 'Finish all five Daily scrambles in one day.', S => S.daily],
     ['daily7', 'Daily week', 'Finish the Daily 5 on 7 days in a row.', S => S.dailyRun >= 7],
     ['daily30', 'Daily month', 'Finish the Daily 5 on 30 days in a row.', S => S.dailyRun >= 30],
-    ['dsTop10', 'Daily top 10', 'Finish in the top 10 of a Daily solve leaderboard (given when that day ends).', S => S.dsTop],
+    ['dsTop10', 'Daily top 10', 'Finish in the top 10 of a Daily solve leaderboard, Verified or Casual (given when that day ends).', S => S.dsTop],
     // the daily plan is gone from Learn: only whoever earned this badge still sees it
     ...(db.ach && db.ach.plan ? [['plan', 'Plan done', "Finished everything in a day's practice plan.", () => true]] : []),
     ['comp', 'Competitor', 'Finish a comp sim round.', S => S.comp],
