@@ -14425,16 +14425,16 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     const st = PRO.st || {}, P = PRO.plans, sub = proStoreActive(), yearly = st.plan === 'yearly';
     const p = P && (st.plan ? P[yearly ? 'annual' : 'monthly'] : null), per = yearly ? 'year' : 'month';
     $('subPlan').textContent = !sub ? 'No subscription' : st.plan ? (yearly ? 'Yearly' : 'Monthly') : 'Pro';
-    $('subPrice').textContent = sub && p ? `${p.price} a ${per}` : '';
+    $('subPrice').textContent = sub && p ? `${p.price} a ${per}${pwTax(p.cur)}` : '';
     $('subStatus').textContent = !sub ? (proOpenNow() ? `Every Pro feature is ${proOpenText()}, so you don't need one yet.` : 'Pro is off on this account.')
-      : st.trial && st.renew ? `Your free week runs until ${proDate(st.until)}. After that it's ${p ? p.price + ' a ' + per : 'the plan price'} until you cancel. Cancel before then and you pay nothing.`
+      : st.trial && st.renew ? `Your free week runs until ${proDate(st.until)}. After that it's ${p ? p.price + ' a ' + per + pwTax(p.cur) : 'the plan price'} until you cancel. Cancel before then and you pay nothing.`
       : !st.renew ? `Cancelled. Pro stays on until ${proDate(st.until)}, then it ends. You can turn it back on before then.`
       : st.until ? `Renews on ${proDate(st.until)}.` : 'Pro is on.';
     // switching between monthly and yearly is a Play purchase, done right here
     const other = P && st.plan && P[yearly ? 'monthly' : 'annual'], canSwitch = sub && subPlay() && st.renew && !!other && !!st.product;
     $('subSwitch').hidden = $('subSwitchNote').hidden = !canSwitch;
     if (canSwitch) {
-      $('subSwitch').textContent = yearly ? `Switch to monthly (${other.price} a month)` : `Switch to yearly (${other.price} a year)`;
+      $('subSwitch').textContent = yearly ? `Switch to monthly (${other.price} a month${pwTax(other.cur)})` : `Switch to yearly (${other.price} a year${pwTax(other.cur)})`;
       $('subSwitchNote').textContent = yearly ? 'Monthly starts when your current year ends.' : 'Google counts the time left on this month toward the year.';
     }
     $('subSwitch').disabled = !!PRO.busy;
@@ -14456,7 +14456,9 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     PRO.busy = true; subDraw();
     try {
       // Play replaces the old base plan: up to yearly at once (with credit for the time left), down to monthly when the year ends
-      const r = await (await proApp()).purchasePackage({ aPackage: p.pkg, googleProductChangeInfo: { oldProductIdentifier: st.product.split(':')[0], prorationMode: toYear ? 1 : 6 } });
+      // the full-price plan by name, as in STORE.buy: RevenueCat's own pick could be a trial or discount offer they can't have
+      const P = await proApp(), base = ((p.pkg.product && p.pkg.product.subscriptionOptions) || []).find(o => o.isBasePlan), change = { oldProductIdentifier: st.product.split(':')[0], prorationMode: toYear ? 1 : 6 };
+      const r = base ? await P.purchaseSubscriptionOption({ subscriptionOption: base, googleProductChangeInfo: change }) : await P.purchasePackage({ aPackage: p.pkg, googleProductChangeInfo: change });
       PRO.st = proFrom(r.customerInfo); PRO.uid = u.uid; PRO.checked = Date.now(); proSave();
       toast(toYear ? 'You are on the yearly plan now.' : 'Done: monthly starts when your current year ends.');
     } catch (e) { if (!proCancelled(e)) toast("Couldn't switch (" + proErrText(e) + '). Nothing was charged.'); }
