@@ -14,8 +14,13 @@
   "Something went wrong".
 - **Nothing is on sale on the website yet:** `PRO_OPEN_UNTIL` stays `Infinity` there (Pro is free, Subscribe is hidden), by the owner's decision.
 
+- **Play app tested by the owner on 1 Jan 2027** with Google's test card: free week, change to paid monthly, and switching to yearly all worked. Google
+  shortens test times (trial 3 minutes, month 5, year 30); real buyers get 7 days, a month and a year.
+- **Test purchases unlock Pro only for the owner's main account** (RevenueCat → Project settings → Sandbox testing access, since 1 Jan 2027).
+  Before testing with another account, add its App User ID there, or Pro won't turn on.
+
 Still to do, in order:
-1. Put the live key and `?paid=1` handling on subxcubing.com (`wrangler deploy`). Before that, a test purchase proves nothing.
+1. Done 31 Dec 2026: the live key and `?paid=1` handling are on subxcubing.com.
 2. Paddle approves `pay.rev.cat`.
 3. The owner makes one real purchase, to confirm that Pro unlocks. Subscribe is hidden while `PRO_OPEN_UNTIL` is `Infinity`, so open
    the link by hand: `PAY.page` + the owner's Firebase user ID + `?package_id=$rc_monthly`.
