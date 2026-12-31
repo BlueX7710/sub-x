@@ -3892,6 +3892,8 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // Now: the Play app is free through 31 Dec 2026 and paid from 1 Jan 2027. Anything that pays through Paddle (the website, the
   // GitHub app, apps from before payments) stays free with no end date (Infinity) until Paddle takes real payments: then give it a date here.
   const PLAY_COPY = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases) && !/SubXGitHub\//.test(navigator.userAgent);
+  // Google Play adds tax on top of the price in Indonesia (its window says "+ tax"), so every price there says so too. Paddle's prices include it.
+  const pwTax = cur => PLAY_COPY && cur === 'IDR' ? ' plus tax' : '';
   const PRO_OPEN_UNTIL = PLAY_COPY ? new Date(2027, 0, 1).getTime() - 1 : Infinity;   // the last moment of 31 December where you are, so it reads "Dec 31" in every time zone
   const proOpenText = () => PRO_OPEN_UNTIL === Infinity ? 'free here for now' : `free for everyone until ${proDate(PRO_OPEN_UNTIL)}`;
   // The real time, for Pro: our own server says it with every answer (proClock), so setting the phone's date back changes
@@ -3969,10 +3971,10 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     $('pwYear').disabled = !!P && !Y; $('pwMonth').disabled = !!P && !M;
     $('pwYearTag').textContent = P && !Y ? '' : save > 0 ? `Best value · save ${save}%` : 'Best value';
     $('pwYearPrice').innerHTML = P && !Y ? '' : `<span class="pw-amt">${esc(yTxt)}</span><small>/year</small>`;
-    $('pwYearSub').textContent = P && !Y ? 'Not offered yet' : `About ${pwPerMonth(yVal, yCur)} a month, billed once a year`;
+    $('pwYearSub').textContent = P && !Y ? 'Not offered yet' : `${pwTax(yCur) && 'Plus tax. '}About ${pwPerMonth(yVal, yCur)} a month, billed once a year`;
     const mLow = promo && pwMoney(mVal * (1 - promo.off / 100), mCur);
     $('pwMonthPrice').innerHTML = P && !M ? '' : `<span class="pw-amt">${esc(mLow || mTxt)}</span><small>/month</small>`;
-    $('pwMonthSub').textContent = P && !M ? 'Not offered yet' : promo ? `${promo.off}% off for ${promo.months === 1 ? '1 month' : promo.months + ' months'}, then ${mTxt}` : 'Billed every month';
+    $('pwMonthSub').textContent = P && !M ? 'Not offered yet' : (pwTax(mCur) && 'Plus tax. ') + (promo ? `${promo.off}% off for ${promo.months === 1 ? '1 month' : promo.months + ' months'}, then ${mTxt}` : 'Billed every month');
     for (const b of document.querySelectorAll('#paywall [data-pw]')) { const on = (b.dataset.pw === 'y') === pwYearly; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
     $('pwProNote').textContent = [P ? '' : `Prices for ${pwCountry(REGION)}.`, sp && sp.about ? 'The checkout shows the price in your country.' : '', pwPromo && pwYearly ? `Your code ${pwPromo} is for the monthly plan.` : ''].filter(Boolean).join(' ');
     // the free week, as a timeline with real dates: on both plans, but a discount code replaces it (a Play offer has one phase)
@@ -3985,7 +3987,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       $('pwTime').innerHTML = [
         ['Today', freeNow ? `Your free ${days === 7 ? 'week' : 'days'} start. You pay nothing today. (Every Pro feature is ${proOpenText()} anyway.)` : 'Every Pro feature opens. You pay nothing today.', 'open', 'var(--accent)', 'var(--accent-ink)'],
         remind && [`Day ${remind}`, `Sub-X reminds you, when you open it, that your free ${days === 7 ? 'week ends' : 'days end'} in 2 days.`, 'bell', '#FF9600', '#fff'],
-        [`Day ${days} · ${proDate(end)}`, `You're charged ${price} for the ${per}, then again every ${per} until you cancel. Cancel before ${proDate(end)} and you pay nothing.${early ? ` That's before Pro stops being free for everyone on ${proDate(PRO_OPEN_UNTIL)}.` : ''}`, 'star', 'var(--pro)', 'var(--pro-ink)'],
+        [`Day ${days} · ${proDate(end)}`, `You're charged ${price}${pwTax(pwYearly ? yCur : mCur)} for the ${per}, then again every ${per} until you cancel. Cancel before ${proDate(end)} and you pay nothing.${early ? ` That's before Pro stops being free for everyone on ${proDate(PRO_OPEN_UNTIL)}.` : ''}`, 'star', 'var(--pro)', 'var(--pro-ink)'],
       ].filter(Boolean).map(([h, t, ic, bg, fg]) => `<li><span class="pw-dot" style="background:${bg};color:${fg}">${pwIcon(PW_ICON[ic], 20)}</span><span><b>${esc(h)}</b><span class="pw-tx">${esc(t)}</span></span></li>`).join('');
     }
     $('pwTrial').textContent = pro ? '' : promo ? 'Your code replaces the free week.' : '';
@@ -4052,8 +4054,8 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   function proSheet(title) {
     $('psTitle').textContent = title;
     const P = PRO_LIVE && PRO.plans, days = P ? proTrialDays() : 7;
-    $('psPrice').textContent = P && P.monthly && P.annual ? `${P.monthly.price} a month, or ${P.annual.price} a year${days ? `. The first ${days} days are free.` : ''}`
-      : `${pwMoney(LOCAL_PRICE.m, LOCAL_PRICE.cur)} a month, or ${pwMoney(LOCAL_PRICE.y, LOCAL_PRICE.cur)} a year (save ${PRO_SAVE}%), billed until you cancel. The first week is free.`;
+    $('psPrice').textContent = P && P.monthly && P.annual ? `${P.monthly.price} a month, or ${P.annual.price} a year${pwTax(P.annual.cur)}${days ? `. The first ${days} days are free.` : ''}`
+      : `${pwMoney(LOCAL_PRICE.m, LOCAL_PRICE.cur)} a month, or ${pwMoney(LOCAL_PRICE.y, LOCAL_PRICE.cur)} a year${pwTax(LOCAL_PRICE.cur)} (save ${PRO_SAVE}%), billed until you cancel. The first week is free.`;
     $('proSheet').hidden = false; dlgOpen($('proSheet'), $('psPlans'));
   }
   function closeSheet() { if ($('proSheet').hidden) return; $('proSheet').hidden = true; dlgClose($('proSheet')); }
@@ -14387,10 +14389,10 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (PRO.err) return [days ? tryLabel : 'Go Pro', PRO.err, false];
     if (promo) {   // the code's price for its months, then the normal price (Play offers replace the free week)
       const low = pwMoney(sp.micros / 1e6 * (1 - promo.off / 100), sp.cur), m = promo.months === 1 ? 'the first month' : `the first ${promo.months} months`;
-      return ['Go Pro', `${low} a month for ${m}, then ${sp.price} a month until you cancel. Cancel any time ${where}.`, false];
+      return ['Go Pro', `${low} a month for ${m}, then ${sp.price} a month${pwTax(sp.cur)} until you cancel. Cancel any time ${where}.`, false];
     }
-    return days ? [tryLabel, `Free for ${days} days, then ${sp.price} a ${per} until you cancel. Cancel before then and you pay nothing. Cancel any time ${where}.${page}`, false]
-      : ['Go Pro', `${sp.price} a ${per} until you cancel. Cancel any time ${where}.${page}`, false];
+    return days ? [tryLabel, `Free for ${days} days, then ${sp.price} a ${per}${pwTax(sp.cur)} until you cancel. Cancel before then and you pay nothing. Cancel any time ${where}.${page}`, false]
+      : ['Go Pro', `${sp.price} a ${per}${pwTax(sp.cur)} until you cancel. Cancel any time ${where}.${page}`, false];
   }
   const proPlanLine = () => { const st = PRO.st; return !st ? '' : st.trial ? ` Your free week is on until ${proDate(st.until)}.` : st.until ? ` ${st.renew ? 'Renews' : 'Ends'} on ${proDate(st.until)}.` : ''; };
   // open a store page the way the app's other links do (in the app, Android hands it to Google Play or the browser)
