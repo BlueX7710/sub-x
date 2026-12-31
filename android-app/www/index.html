@@ -1796,7 +1796,7 @@ body.running .streak-pop { display: none; }
 .coach .row-btns { margin-top: 2px; }
 @media (max-width: 520px) { .coach .row-btns > * { flex: 1 1 auto; } }   /* phones: each row of buttons fills the card, so none is left alone at one side */
 .coach .coach-tip { color: var(--muted); font-size: 14px; }
-/* the coach's own place, at the top of Learn */
+/* the coach's line at the top of Learn, only when it has something to say */
 .ch { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; margin-bottom: 18px; }
 .ch summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
 .ch summary::-webkit-details-marker { display: none; }
@@ -11656,32 +11656,26 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-coach]'); if (b) { coachAction(b.dataset.coach); if (view === 'learn') keepFocus(coachHome); unfocus(b); } });
   $('coachMode').value = db.coach;
-  // The coach's own place, at the top of Learn (not on a trainer's page, where it would push the clock down): what it
-  // says to practice now, a button for each step, and how much it steps in. All of it is free, like the rest of the coach.
+  // The coach's line at the top of Learn: only while it has a slow step for you to work on (not on a trainer's page, where it
+  // would push the clock down), and closed until you tap it. All of it is free, like the rest of the coach.
+  let chOpen = false;
   function coachHome() {
-    const el = $('coachHome'), M = STEP_SETS[learnMethod], on = !!M && !SETS[learnSet].event && !TRAINERS.includes(learnSet);
+    const el = $('coachHome'), P = coachOn() && db.coachCase, c = P && caseById(P.id), step = coachOn() && !c && coachMsg && !coachMsg.ask ? coachMsg.step : -1;
+    const on = (c || step >= 0) && !!STEP_SETS[learnMethod] && !SETS[learnSet].event && !TRAINERS.includes(learnSet);
+    if (!c && step < 0) chOpen = false;   // nothing to say any more: the next slow step starts closed again
     el.hidden = !on; if (!on) { el.innerHTML = ''; return; }
-    const P = coachOn() && db.coachCase, c = P && caseById(P.id), step = coachOn() && !c && coachMsg && !coachMsg.ask ? coachMsg.step : -1;
-    const name = c && c.name + (c.id.startsWith('pll:') ? ' perm' : ''), bgn = learnMethod === 'beginner';
-    const says = c ? `Slow ${P.step}: ${name}` : step >= 0 ? `Slow ${stepSet().steps[step]}` : !coachOn() ? 'Off' : bgn ? 'Go over the steps below, then time a solve' : 'Pick what to work on';
-    let h = '';
-    if (c) h = `<p>${escNb(`It took ${fmt(P.ms)}${P.avg ? `, and your ${P.step} usually takes ${fmt(P.avg)}` : ''}. Drill it a few times so it's quicker to spot.`)}</p>
-      <div class="row-btns"><button type="button" class="btn" data-coach="drill">${P.done ? `Keep drilling (${P.done} of ${P.need})` : 'Drill it now'}</button><button type="button" class="pill-btn" data-coach="watch">Watch in 3D</button><button type="button" class="pill-btn" data-coach="skip">${db.coach === 'force' ? 'Skip' : 'Later'}</button></div>`;
-    else if (step >= 0) h = `<p>It took ${fmt(coachMsg.ms)}${coachMsg.avg ? `, and it usually takes ${fmt(coachMsg.avg)}` : ''}.</p>
+    const says = c ? `Slow ${P.step}: ${c.name + (c.id.startsWith('pll:') ? ' perm' : '')}` : `Slow ${stepSet().steps[step]}`;
+    let h = c ? `<p>${escNb(`It took ${fmt(P.ms)}${P.avg ? `, and your ${P.step} usually takes ${fmt(P.avg)}` : ''}. Drill it a few times so it's quicker to spot.`)}</p>
+      <div class="row-btns"><button type="button" class="btn" data-coach="drill">${P.done ? `Keep drilling (${P.done} of ${P.need})` : 'Drill it now'}</button><button type="button" class="pill-btn" data-coach="watch">Watch in 3D</button><button type="button" class="pill-btn" data-coach="skip">${db.coach === 'force' ? 'Skip' : 'Later'}</button></div>`
+      : `<p>It took ${fmt(coachMsg.ms)}${coachMsg.avg ? `, and it usually takes ${fmt(coachMsg.avg)}` : ''}.</p>
       <div class="row-btns"><button type="button" class="btn" data-coach="go:${step}">Practice ${stepSet().steps[step]}</button><button type="button" class="pill-btn" data-coach="skip">Later</button></div>`;
-    if (!bgn) h += `${c || step >= 0 ? '<p>Or practice a step:</p>' : ''}<div class="row-btns">${M.steps.map((n, i) => `<button type="button" class="pill-btn" data-ch="go:${i}">${n}</button>`).join('')}</div>`;
-    h += `<div class="ch-row"><span>After a slow solve</span><div class="seg" role="group" aria-label="After a slow solve">${[['suggest', 'Suggest'], ['force', 'Must practice'], ['off', 'Off']].map(([k, l]) => `<button type="button" data-ch="mode:${k}" aria-pressed="${db.coach === k}">${l}</button>`).join('')}</div></div>`;
-    if (!$('reviewPanel').hidden) h += `<div class="ch-row"><span>Solve review and daily plan${proLocked() ? ' <small class="pro-tag">PRO</small>' : ''}</span><button type="button" class="pill-btn" data-ch="review">Open</button></div>`;
-    el.innerHTML = `<details class="ch"${db.coachFold ? '' : ' open'}><summary>${CUBEY_SVG(40)}<span><b>Coach</b><small>${escNb(says)}</small></span></summary>${h}</details>`;
-    const d = el.firstChild; d.addEventListener('toggle', () => { if (!!db.coachFold === d.open) { db.coachFold = !d.open; save(); } });   // stays as you left it
+    h += `<div class="ch-row"><span>After a slow solve</span><div class="seg" role="group" aria-label="After a slow solve">${[['suggest', 'Suggest'], ['force', 'Must practice'], ['off', 'Off']].map(([k, l]) => `<button type="button" data-ch="${k}" aria-pressed="${db.coach === k}">${l}</button>`).join('')}</div></div>`;
+    el.innerHTML = `<details class="ch"${chOpen ? ' open' : ''}><summary>${CUBEY_SVG(40)}<span><b>Coach</b><small>${escNb(says)}</small></span></summary>${h}</details>`;
+    const d = el.firstChild; d.addEventListener('toggle', () => { if (d.isConnected) chOpen = d.open; });
   }
   $('coachHome').addEventListener('click', e => {
     const b = e.target.closest('[data-ch]'); if (!b) return;
-    const a = b.dataset.ch; unfocus(b);
-    if (a.startsWith('go:')) { const p = STEP_SETS[learnMethod].pages[+a.slice(3)]; goLearn(pageLocked(p) ? COACH_FREE[p] || p : p, learnMethod); return; }   // what the coach asked for stays
-    if (a.startsWith('mode:')) { db.coach = $('coachMode').value = a.slice(5); save(); coachShow(); keepFocus(coachHome); return; }
-    location.hash = 'timer'; showView('timer'); unfold('review'); statOpen();
-    setTimeout(() => $('reviewPanel').scrollIntoView({ block: 'start' }), 60);
+    db.coach = $('coachMode').value = b.dataset.ch; save(); coachShow(); keepFocus(coachHome); unfocus(b);
   });
   function setDrawer(open) {
     $('barRest').classList.toggle('open', open); $('barMore').setAttribute('aria-expanded', open);
@@ -12085,7 +12079,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   $('setClose').addEventListener('click', setShut);
   $('setSheet').addEventListener('click', e => { if (e.target === e.currentTarget) setShut(); });   // a tap outside the sheet
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('setSheet').hidden && DLG[DLG.length - 1]?.el === $('setSheet')) { e.preventDefault(); setShut(); } });
-  $('coachMode').addEventListener('change', e => { db.coach = e.target.value; save(); coachShow(); unfocus(e.target); });
+  $('coachMode').addEventListener('change', e => { db.coach = e.target.value; save(); coachShow(); if (view === 'learn') coachHome(); unfocus(e.target); });
   coachShow();
 
   // ---------- my cases: every OLL and PLL your smart-cube solves have had ----------
