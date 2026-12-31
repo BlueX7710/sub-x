@@ -14,7 +14,8 @@
   "Something went wrong".
 - **Nothing is on sale on the website yet:** `PRO_OPEN_UNTIL` stays `Infinity` there (Pro is free, Subscribe is hidden), by the owner's decision.
 
-- **Play app tested by the owner on 1 Jan 2027** with Google's test card: free week, change to paid monthly, and switching to yearly all worked. Google
+- **Play app tested by the owner on 1 Jan 2027** with Google's test card: free week, change to paid monthly and a renewal all worked. Switching to
+  yearly is not confirmed: the owner saw it work, but neither Google's order list nor RevenueCat showed a yearly plan minutes later. Google
   shortens test times (trial 3 minutes, month 5, year 30); real buyers get 7 days, a month and a year.
 - **Test purchases unlock Pro only for the owner's main account** (RevenueCat → Project settings → Sandbox testing access, since 1 Jan 2027).
   Before testing with another account, add its App User ID there, or Pro won't turn on.
