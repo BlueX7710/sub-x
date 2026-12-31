@@ -14764,7 +14764,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     panel.hidden = !x; if (!x) return;
     if (s.t !== lastSplitT) { lastSplitT = s.t; const side = panel.closest('.side-l'); if (side) side.scrollTop = 0; }   // a new solve: bring its box into view
     const m = x.m, M = STEP_SETS[m];
-    proCover(panel, proLocked(), 'Smart-cube splits are part of Pro');
+    proCover(panel, proLocked() && !x.manual, 'Smart-cube splits are part of Pro');   // step times you tapped in yourself are free
     $('lastSplitTime').textContent = fmtSolve(s);
     $('lastSplitGraph').innerHTML = splitGraph(x, splitW(lastSplitW));
     const facts = (stepList(x) + '.').split(' · '), said = x.manual ? ['Timed with your taps.'] : [...(x.pairs ? [`Pairs ${x.pairs.map(fmt).join(', ')}.`] : []), `${x.moves}\u00a0turns, ${tpsText(x)}.`];
@@ -14773,7 +14773,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     $('lastSplitNote').innerHTML = `<span class="dots">${facts.map(f => `<span>${esc(f)}</span>`).concat(said.map(t => `<span class="nd">${esc(t)}</span>`)).join(' ')}</span>`;
     $('lastSplitLegend').innerHTML = M.steps.map((n, i) => `<span><i class="sq" style="background:${M.col[i]}"></i>${m === 'cfop' ? (i === 1 ? 'F2L<span class="lg-note"> (notches: pairs)</span>' : i ? n : 'cross') : M.abbr[i] === n || m === 'beginner' ? n : `${n} (${M.abbr[i]})`}</span>`).join('');
     $('lastSplitLegend').hidden = !!x.manual && m === 'cfop';
-    const rv = m === want && reviewOf(list, s), top = rv && rv.rows && rv.rows[0];
+    const rv = m === want && !proLocked() && reviewOf(list, s), top = rv && rv.rows && rv.rows[0];   // the review line is Pro
     $('lastSplitMore').innerHTML = (top ? `<p class="drill-note" style="margin-top:8px">${escNb(`You lost the most in ${top.name}: ${rvSec(top.d)} more than your usual${top.why ? ', mostly ' + top.why : ''}.`)}</p>` : '') + (x.manual ? '' : solveDetailHtml(s, m));
     const fold = $('lastSplitMore').querySelector('details');
     if (fold) fold.addEventListener('toggle', () => { db.detailFold = !fold.open; save(); });   // stays as you left it
