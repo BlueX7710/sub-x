@@ -2169,7 +2169,7 @@ body.running .hw-pop { display: none; }
 #paywall { align-items: center; overflow: hidden; padding: 16px; }
 .pw { --pro: #E8B923; --pro-ink: #2A1E00; --pw-fun: color-mix(in srgb, var(--accent) 62%, #9B5CFF); position: relative; width: min(520px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; background: var(--bg); color: var(--ink); border-radius: 28px; overflow: hidden; box-shadow: 0 24px 60px rgb(0 0 0 / .35); }
 @media (max-width: 620px) { #paywall { padding: 0; } .pw { width: 100%; max-height: none; height: 100vh; height: 100dvh; border-radius: 0; } }
-.pw-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.pw-scroll { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }   /* relative: the code box's hidden label stays inside it. Otherwise it made the card taller than the screen, and the phone's keyboard left it pushed up */
 .pw-x { position: absolute; top: max(12px, calc(var(--sat) + 8px)); right: 12px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 2px 10px rgb(0 0 0 / .22); cursor: pointer; }
 @media (hover: hover) { .pw-x:hover { background: var(--sunk); } }
 /* once the header has scrolled away, a bar behind the X, so it never covers the text */
@@ -14492,25 +14492,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       if (proStoreActive()) { closePaywall(); toast(PRO.st.trial ? 'Your free week of Pro has started. Everything is open.' : 'Pro is on. Everything is open.'); }
       else PRO.err = "The payment went through, but Pro hasn't switched on yet. Try Restore purchase in a minute.";
     } catch (e) { if (!proCancelled(e)) PRO.err = "Couldn't finish (" + proErrText(e) + '). You have not been charged.'; }
-    PRO.busy = false; proApply(); viewHomeSoon();
-  }
-  // Android can leave the app's page pushed up, with blank space under it, after another window such as Google Play's was
-  // open over it (it made room for a keyboard and never gave it back). Unless someone is typing or has zoomed in: go back
-  // to the top, and lay the page out again.
-  function viewHome() {
-    const v = window.visualViewport, a = document.activeElement;
-    if (!v || v.scale > 1.01 || (a && a.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable]'))) return;
-    if (v.offsetTop >= 1) {
-      const t = document.createElement('div'); t.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;pointer-events:none'; t.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(t); t.scrollIntoView({ block: 'start', behavior: 'instant' }); t.remove();   // moves the visible part, not the page's own scroll
-    }
-    for (const q of [$('paywall'), $('paywall').querySelector('.pw')]) q.scrollTop = $('paywall').hidden || innerHeight <= 560 ? q.scrollTop : 0;
-    const d = document.documentElement; d.style.paddingBottom = '1px'; void d.offsetHeight; d.style.paddingBottom = '';
-  }
-  const viewHomeSoon = () => { if (NATIVE) for (const t of [0, 150, 500, 1200, 2500]) setTimeout(viewHome, t); };   // Android's own change can come late
-  if (NATIVE) {
-    addEventListener('focus', viewHomeSoon);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') viewHomeSoon(); });
+    PRO.busy = false; proApply();
   }
   // Back from the payment page: ask the store until Pro is on (sign-in and the store can both take a few seconds).
   async function proPaid(n = 0) {
