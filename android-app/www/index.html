@@ -2172,11 +2172,16 @@ body.running .hw-pop { display: none; }
 .pw-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .pw-x { position: absolute; top: max(12px, calc(var(--sat) + 8px)); right: 12px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 2px 10px rgb(0 0 0 / .22); cursor: pointer; }
 @media (hover: hover) { .pw-x:hover { background: var(--sunk); } }
+/* once the header has scrolled away, a bar behind the X, so it never covers the text */
+.pw::before { content: 'Sub-X Pro'; content: 'Sub-X Pro' / ''; position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: calc(max(12px, var(--sat) + 8px) + 52px); padding: 0 20px 18px; display: flex; align-items: flex-end; background: var(--bg); border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: 18px; line-height: 1.2; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.pw.past::before { opacity: 1; }
+.pw-scroll { scroll-padding-top: 72px; }
 /* short screens (a phone on its side, or with the keyboard open): the whole card scrolls, the close button stays */
 @media (max-height: 560px) {
   #paywall { padding: 0; } .pw { max-height: none; height: 100vh; height: 100dvh; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; }
   .pw-scroll { flex: none; overflow: visible; }
   .pw-x { position: sticky; top: 8px; align-self: flex-end; flex: none; margin: 8px 12px -52px 0; }
+  .pw::before { position: sticky; flex: none; height: 60px; margin-bottom: -60px; } .pw { scroll-padding-top: 68px; }
 }
 .pw-hero { position: relative; overflow: hidden; text-align: center; color: var(--accent-ink); background: linear-gradient(160deg, var(--accent), var(--pw-fun)); padding: max(26px, calc(var(--sat) + 18px)) 22px 22px; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 0 0 28px 28px; }
 .pw-mascot { display: block; height: 64px; }
@@ -3889,7 +3894,12 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   const PLAY_COPY = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases) && !/SubXGitHub\//.test(navigator.userAgent);
   const PRO_OPEN_UNTIL = PLAY_COPY ? new Date(2027, 0, 1).getTime() - 1 : Infinity;   // the last moment of 31 December where you are, so it reads "Dec 31" in every time zone
   const proOpenText = () => PRO_OPEN_UNTIL === Infinity ? 'free here for now' : `free for everyone until ${proDate(PRO_OPEN_UNTIL)}`;
-  const proOpenNow = () => PRO_OPEN_UNTIL > Date.now();
+  // The real time, for Pro: our own server says it with every answer (proClock), so setting the phone's date back changes
+  // nothing. Offline, the phone's clock is corrected by how wrong it was last time, and never goes back past that moment.
+  const PRO_CLOCK = { key: 'subx-clock', off: 0, min: 0 };
+  try { const c = JSON.parse(localStorage.getItem(PRO_CLOCK.key)); if (c && c.min > 0 && Number.isFinite(c.off)) { PRO_CLOCK.off = c.off; PRO_CLOCK.min = c.min; } } catch (e) {}
+  const proNow = () => Math.max(Date.now() + PRO_CLOCK.off, PRO_CLOCK.min);
+  const proOpenNow = () => PRO_OPEN_UNTIL > proNow();
   // No end date = nothing on sale here: every way to subscribe is hidden. Giving the website a date above brings them back.
   const PRO_SELLING = PRO_OPEN_UNTIL !== Infinity;
   const isPro = () => PRO_LIVE ? proStoreActive() : !!db.pro;
@@ -3971,7 +3981,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     $('pwTimeH').hidden = $('pwTime').hidden = !showTime;
     $('pwTimeH').textContent = days === 7 ? 'How your free week works' : `How your ${days} free days work`;
     if (showTime) {
-      const end = Date.now() + days * 864e5, remind = days >= 4 ? days - 2 : 0, early = freeNow && PRO_OPEN_UNTIL !== Infinity && end < PRO_OPEN_UNTIL;
+      const end = proNow() + days * 864e5, remind = days >= 4 ? days - 2 : 0, early = freeNow && PRO_OPEN_UNTIL !== Infinity && end < PRO_OPEN_UNTIL;
       $('pwTime').innerHTML = [
         ['Today', freeNow ? `Your free ${days === 7 ? 'week' : 'days'} start. You pay nothing today. (Every Pro feature is ${proOpenText()} anyway.)` : 'Every Pro feature opens. You pay nothing today.', 'open', 'var(--accent)', 'var(--accent-ink)'],
         remind && [`Day ${remind}`, `Sub-X reminds you, when you open it, that your free ${days === 7 ? 'week ends' : 'days end'} in 2 days.`, 'bell', '#FF9600', '#fff'],
@@ -4050,12 +4060,12 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   function planUI() {
     const pro = isPro();
     $('planBadge').textContent = pro ? 'Pro' : 'Free'; $('planBadge').classList.toggle('pro', pro);
-    $('planText').innerHTML = escNb(pro ? (PRO_LIVE ? 'Thanks for supporting Sub-X. Every trainer is yours.' + proPlanLine() : 'Testing: pretend Pro is on. Every Pro feature is open.')
+    $('planText').innerHTML = escNb(!pro && PRO.paying ? 'Checking your payment… This can take up to a minute.' : pro ? (PRO_LIVE ? 'Thanks for supporting Sub-X. Every trainer is yours.' + proPlanLine() : 'Testing: pretend Pro is on. Every Pro feature is open.')
       : PRO_LIVE && proOpenNow() ? `Every Pro feature is ${proOpenText()}, as a thank-you for trying Sub-X early. ${PRO_OPEN_UNTIL === Infinity ? 'Later' : 'After that'}, Pro keeps the solve review and daily plan, the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and your smart-cube splits.`
       : PRO_LIVE || db.proTest ? 'Pro adds the solve review and daily plan, the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and your smart-cube splits.'
       : 'Pro is coming soon, with the solve review and daily plan, the full OLL, PLL, COLL and ZBLL trainers, memorizing, the X-cross trainer and smart-cube splits. Until then every feature is free.');
     $('goProBtn').textContent = pro ? (PRO_LIVE ? 'Manage subscription' : 'See plans') : 'See Pro plans';
-    $('goProBtn').hidden = PRO_LIVE && !PRO_SELLING && !pro;
+    $('goProBtn').hidden = !pro && (PRO.paying || (PRO_LIVE && !PRO_SELLING));
     $('restoreBtn').hidden = PRO_LIVE && (pro || !proUser());
     $('proFreeBtn').hidden = !(pro && !PRO_LIVE);
     $('proTestRow').hidden = !db.proTestOk; $('proTest').checked = !!db.proTest;
@@ -12565,8 +12575,9 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   // (tools/build-github-apk.sh) and sends people to the website to pay. Prices and the free week are set in Google Play
   // Console and RevenueCat (android-app/store/payments.md). With no key below, PRO_LIVE stays off and nothing locks.
   const PAY = {
-    web: 'pdl_PpxhuuoxMDtDFELdQtcZGLgjpbAX',    // RevenueCat public API key of the Paddle web setup (public by design)
+    web: 'pdl_YcMlNzmwCkMGGPVPnjpkTEjrlxJM',    // RevenueCat public API key of the Paddle web setup (public by design)
     android: 'goog_fYSKnpIDBinoOSmAHGDRkElpRPB',    // RevenueCat Google Play public API key (public by design; locks Pro only in the Play app)
+    page: 'https://pay.rev.cat/tujnrnxejkyxvzqr/',   // RevenueCat's own payment page (Funnels, Purchase Links): the website sends buyers there, as Cloudflare's free plan allows no card forms on our site. It sends them back to /?paid=1#account
     ent: 'pro',     // the entitlement both plans unlock
     sdk: 'https://cdn.jsdelivr.net/npm/@revenuecat/purchases-js@1.73.2/dist/Purchases.es.js',
     play: 'https://play.google.com/store/apps/details?id=app.subx.cubetimer',
@@ -12605,7 +12616,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   }
   function proSave() { try { if (PRO.st && PRO.uid) localStorage.setItem(PRO_KEY, JSON.stringify({ uid: PRO.uid, st: PRO.st, checked: PRO.checked })); else localStorage.removeItem(PRO_KEY); } catch (e) {} }
   // Pro is on: the store says so, with two spare days in case it renews while you're offline
-  function proStoreActive() { const s = PRO && PRO.st; return !!(s && s.active && s.until && s.until + 2 * 864e5 > Date.now()); }   // Pro plans always end (monthly or yearly), so no end date means not Pro
+  function proStoreActive() { const s = PRO && PRO.st; return !!(s && s.active && s.until && s.until + 2 * 864e5 > proNow()); }   // Pro plans always end (monthly or yearly), so no end date means not Pro
 
   // what a store says, in one shape for both: { active, until, trial, renew, manage }
   function proFrom(ci) {
@@ -12697,8 +12708,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
         return proFrom((o ? await P.purchaseSubscriptionOption({ subscriptionOption: o }) : await P.purchasePackage({ aPackage: p.pkg })).customerInfo);
       }
       if (offer) throw new Error('codes work in the Android app for now');
-      const u = SY.user;
-      return proFrom((await (await proWebFor()).purchase({ rcPackage: p.pkg, customerEmail: (u && u.email) || undefined })).customerInfo);
+      throw new Error('website payments open on the payment page');   // see proGo: never a card form on our own site
     },
     async restore() { return inApp() ? proFrom((await (await proApp()).restorePurchases()).customerInfo) : this.info(); },
   };
@@ -12731,12 +12741,23 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (!$('paywall').hidden) pwDraw();
     if (!$('subSheet').hidden) subDraw();
   }
+  async function proClock() {   // ask our own server what time it is (see PRO_CLOCK). HEAD: never answered from the offline copy
+    if (!PRO_SELLING) return;
+    try {
+      const t = Date.parse((await fetch('/geo.json?now=' + Date.now(), { method: 'HEAD', cache: 'no-store' })).headers.get('date'));
+      if (!(t > Date.UTC(2026, 11, 30))) return;
+      const was = proOpenNow(), off = t - Date.now(); PRO_CLOCK.off = Math.abs(off) < 6e4 ? 0 : off; PRO_CLOCK.min = t;
+      try { localStorage.setItem(PRO_CLOCK.key, JSON.stringify({ off: PRO_CLOCK.off, min: t })); } catch (e) {}
+      if (was !== proOpenNow()) proChanged();   // the locks came on (or off)
+      proApply();
+    } catch (e) {}   // offline: what it said last time
+  }
   // ask the store again: Pro every 6 hours, no Pro every 10 minutes (it may have been bought on another device)
   async function proRefresh(force) {
     if (!PRO.on) return;
     const u = proUser();
     if (!u) { if (PRO.st) { PRO.st = null; PRO.uid = null; proSave(); } proApply(); return; }
-    const old = PRO.st && PRO.st.until && PRO.st.until < Date.now();   // it has run out or renewed: find out which
+    const old = PRO.st && PRO.st.until && PRO.st.until < proNow();   // it has run out or renewed: find out which
     if (!force && !old && PRO.uid === u.uid && PRO.checked && PRO.checked <= Date.now() && Date.now() - PRO.checked < (proStoreActive() ? 6 * 36e5 : 6e5)) { proApply(); return; }
     if (PRO.uid !== u.uid) { PRO.st = null; PRO.uid = null; }   // someone else signed in
     try { PRO.st = await STORE.info(); PRO.uid = u.uid; PRO.checked = Date.now(); PRO.err = ''; proSave(); }
@@ -14361,14 +14382,15 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     if (!PRO.plans) return PRO.plansErr ? ['Try again', PRO.plansErr, false] : ['Loading prices…', PRO.err || '', true];
     if (!sp) return ['Not offered', 'This plan isn\'t offered yet: pick the other one.', true];
     const days = isoDays(sp.trial), per = pwYearly ? 'year' : 'month', promo = !pwYearly && pwPromo && PROMO[pwPromo];
+    const page = inApp() || proTest ? '' : ' You pay on a separate secure page, then come back here.';
     const tryLabel = days === 7 ? 'Start my free week' : `Try ${days} days free`;
     if (PRO.err) return [days ? tryLabel : 'Go Pro', PRO.err, false];
     if (promo) {   // the code's price for its months, then the normal price (Play offers replace the free week)
       const low = pwMoney(sp.micros / 1e6 * (1 - promo.off / 100), sp.cur), m = promo.months === 1 ? 'the first month' : `the first ${promo.months} months`;
       return ['Go Pro', `${low} a month for ${m}, then ${sp.price} a month until you cancel. Cancel any time ${where}.`, false];
     }
-    return days ? [tryLabel, `Free for ${days} days, then ${sp.price} a ${per} until you cancel. Cancel before then and you pay nothing. Cancel any time ${where}.`, false]
-      : ['Go Pro', `${sp.price} a ${per} until you cancel. Cancel any time ${where}.`, false];
+    return days ? [tryLabel, `Free for ${days} days, then ${sp.price} a ${per} until you cancel. Cancel before then and you pay nothing. Cancel any time ${where}.${page}`, false]
+      : ['Go Pro', `${sp.price} a ${per} until you cancel. Cancel any time ${where}.${page}`, false];
   }
   const proPlanLine = () => { const st = PRO.st; return !st ? '' : st.trial ? ` Your free week is on until ${proDate(st.until)}.` : st.until ? ` ${st.renew ? 'Renews' : 'Ends'} on ${proDate(st.until)}.` : ''; };
   // open a store page the way the app's other links do (in the app, Android hands it to Google Play or the browser)
@@ -14456,6 +14478,14 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
       if (!$('pwAge').checked) { PRO.err = "Tick the box above the button first: if you're under 18, ask a parent or guardian before buying."; pwDraw(); $('pwAgeRow').classList.add('need'); $('pwAge').focus(); return; }
       db.ageOk = Date.now(); save();
     }
+    if (!proTest && !inApp()) {   // the website: pay on RevenueCat's page, then come back here (proPaid)
+      PRO.busy = true; PRO.err = ''; pwDraw();
+      await proRefresh(true);   // already Pro (another tab, the app), or the check failed: don't send them to pay
+      if (isPro() || PRO.err) { PRO.busy = false; proApply(); return; }
+      setTimeout(() => { PRO.busy = false; pwDraw(); }, 8000);   // the page didn't open
+      location.assign(PAY.page + encodeURIComponent(u.uid) + '?package_id=' + encodeURIComponent(pwYearly ? '$rc_annual' : '$rc_monthly'));
+      return;
+    }
     PRO.busy = true; PRO.err = ''; pwDraw();
     try {
       PRO.st = await STORE.buy(p, !pwYearly && pwPromo && PROMO[pwPromo] ? PROMO[pwPromo].offer : ''); PRO.uid = u.uid; PRO.checked = Date.now(); proSave();
@@ -14464,6 +14494,16 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     } catch (e) { if (!proCancelled(e)) PRO.err = "Couldn't finish (" + proErrText(e) + '). You have not been charged.'; }
     PRO.busy = false; proApply();
   }
+  // Back from the payment page: ask the store until Pro is on (sign-in and the store can both take a few seconds).
+  async function proPaid(n = 0) {
+    PRO.paying = true;   // the Account page says it's being checked, instead of offering the plans
+    if (!n) planUI();
+    if (proUser()) { PRO.busy = true; await proRefresh(true); }   // busy: no second Subscribe while this one is checked
+    if (proUser() && proStoreActive()) { PRO.busy = PRO.paying = false; proApply(); closePaywall(); toast(PRO.st.trial ? 'Your free week of Pro has started. Everything is open.' : 'Pro is on. Everything is open.'); return; }
+    if (n < 20) { setTimeout(() => proPaid(n + 1), 2000); return; }
+    PRO.busy = PRO.paying = false; proApply();
+    toast(proUser() ? "Pro hasn't switched on yet. Wait a minute, then tap Restore purchase on the Account page." : 'Sign in with the Google account you subscribed with, and Pro turns on.');
+  }
   async function proRestoreNow() {
     const u = proUser(); if (!u) { toast('Sign in with Google first: Pro is kept with your Google account.'); return; }
     try { PRO.st = await STORE.restore(); PRO.uid = u.uid; PRO.checked = Date.now(); PRO.err = ''; proSave(); toast(proStoreActive() ? 'Pro is on.' : 'No Pro subscription found for this account.'); }
@@ -14471,8 +14511,14 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
     proApply();
   }
   if (PRO.on) {
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && proUser()) proRefresh(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; proClock(); if (proUser()) proRefresh(); });
+    proClock();
     if (proTest && proTest.user) proRefresh(true);
+    addEventListener('pageshow', e => { if (e.persisted) { PRO.busy = false; if (proUser()) proRefresh(true); else proApply(); } });   // Back from the payment page: they may have paid
+    if (/[?&]paid=1\b/.test(location.search)) {
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}   // the address also holds the account id: don't leave it there
+      setTimeout(() => { toast('Checking your payment…'); proPaid(); }, 500);
+    }
     if (/[?&#]pro=1\b/.test(location.hash)) setTimeout(openPaywall, 0);   // from the GitHub app: straight to the plans
   }
 
@@ -14483,6 +14529,7 @@ body { font-weight: 700; text-wrap: pretty; }   /* no single word left alone on 
   $('proFreeBtn').addEventListener('click', () => { db.pro = false; save(); proChanged(); toast('Testing: back to Free'); });
   $('proTest').addEventListener('change', e => { db.proTest = e.target.checked; if (!db.proTest) db.pro = false; save(); proChanged(); });
   $('pwClose').addEventListener('click', closePaywall);
+  $('paywall').addEventListener('scroll', () => { const w = $('paywall').querySelector('.pw'); w.classList.toggle('past', w.querySelector('.pw-hero').getBoundingClientRect().bottom < w.getBoundingClientRect().top + 64); }, { capture: true, passive: true });
   $('pwFreeBtn').addEventListener('click', () => { proCount('kept-free'); closePaywall(); });
   $('pwRestore').addEventListener('click', () => { if (PRO_LIVE) proRestoreNow(); });
   $('psPlans').addEventListener('click', openPaywall);

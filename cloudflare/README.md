@@ -28,5 +28,7 @@ this: change it together with `docs/_headers`. Vercel's old visitor numbers are 
 
 ## Card payments
 
-Cloudflare's terms (2.2.1 h) don't allow collecting card details on a site using its free services. Before Paddle goes
-live on the website, use a checkout page on Paddle's own address, or ask Cloudflare.
+Cloudflare's terms (2.2.1 h) don't allow collecting card details on a site using its free services. So the
+website has no checkout of its own: Subscribe opens RevenueCat's payment page (`PAY.page` in `docs/index.html`, on
+pay.rev.cat), which sends buyers back to https://subxcubing.com/?paid=1#account. Never embed a card form here. What is
+still to do before selling is at the top of `android-app/store/payments.md`.

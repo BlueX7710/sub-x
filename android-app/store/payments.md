@@ -1,8 +1,31 @@
 # Sub-X Pro: setting up payments
 
-**Prices now (12 Dec 2026): US $4.99 / $49.99, euro €4.99 / €49.99. A year costs about ten months ("save 16%") in every country; the yearly figures further down this file are the old ones, `REGION_PRICES` has the current table. Monthly: UK £3.99, Canada C$6.99, Australia A$7.49, New Zealand NZ$8.49, Singapore S$6.48; the countries in `REGION_PRICES` are all about $4.99 or less. Everything cheaper is unchanged from "Regional prices (5 Dec 2026)" below (Indonesia Rp50,000). **Play Console: done 12 Dec 2026** for those countries, monthly and yearly (edit each row: the bulk "Set price" box adds VAT on top). Still above $4.99 in Play, waiting for the owner to pick prices: Switzerland, Liechtenstein, Denmark, Norway, Sweden, Israel, Qatar, UAE, Saudi Arabia, Macao, Gibraltar, and the US-dollar ones at $5.99 (Bahrain, Bermuda, British Virgin Islands, Cayman Islands, Kuwait, Oman, Turks & Caicos). **Paddle live and sandbox: done 12 Dec 2026** (base $4.99 / $49.99 and 33 countries; where Paddle lacks the currency the yearly price is in US dollars: Malaysia $54.99 (still $5.49 a month), Philippines $39.99, Indonesia and Argentina $29.99, Pakistan $16.99, Egypt $13.99, Nigeria $12.99). RevenueCat still reads the sandbox. The $7.49 figures below are the old prices. The $2.99 figures in the older notes here are out of date.** 26 Nov 2026 notes: $2.99 a month or $31.99 a year, plus discount codes. Yearly is 10% off twelve months ($35.88 → $32.29,
-rounded down to $31.99), and the paywall has a "Have a code?" box for the monthly plan. Nothing about this turns payments on: the website still has no key, and every Pro feature stays
-free through `PRO_OPEN_UNTIL` (Play app: 31 Dec 2026, your own time, paid from 1 Jan 2027. Website and GitHub app: no end date until Paddle takes real payments).
+## Website payments status (31 Dec 2026)
+
+- **RevenueCat has two Paddle setups:** "Sub-X (Padde Live)" (app id `appe39d90f3c4`, spelled that way) is connected to the
+  live Paddle account. "Sub-X (Paddle)" is the sandbox one, kept for tests. `PAY.web` is the live setup's public key.
+- **Live prices:** `pri_01m97wenasa9wekvjy8c36d0wg` ($4.99 monthly) and `pri_01m97wtf1fxnsy1sjfs9db0c95` ($49.99 yearly), each
+  with a 7-day free trial. Both unlock `pro` and are in the `default` offering.
+- **Paying happens on RevenueCat's page, not on our site:** Cloudflare's free terms (2.2.1 h) forbid collecting card details there.
+  Subscribe opens `PAY.page` (`https://pay.rev.cat/...`; RevenueCat → Funnels → Purchase Links → "Sub-X Pro website"). It sends
+  buyers back to `https://subxcubing.com/?paid=1#account`, where `proPaid()` waits for Pro to turn on.
+- **Paddle live:** subxcubing.com is approved, the default payment link is `https://subxcubing.com/`, and checkout recovery is off.
+  `pay.rev.cat` was submitted in Website approval on 31 Dec and is "In review". Until it's approved, its card form shows
+  "Something went wrong".
+- **Nothing is on sale on the website yet:** `PRO_OPEN_UNTIL` stays `Infinity` there (Pro is free, Subscribe is hidden), by the owner's decision.
+
+Still to do, in order:
+1. Put the live key and `?paid=1` handling on subxcubing.com (`wrangler deploy`). Before that, a test purchase proves nothing.
+2. Paddle approves `pay.rev.cat`.
+3. The owner makes one real purchase, to confirm that Pro unlocks. Subscribe is hidden while `PRO_OPEN_UNTIL` is `Infinity`, so open
+   the link by hand: `PAY.page` + the owner's Firebase user ID + `?package_id=$rc_monthly`.
+4. Give `PRO_OPEN_UNTIL` an end date for the website. That puts Pro on sale there.
+
+## Prices and codes
+
+**Prices now (12 Dec 2026): US $4.99 / $49.99, euro €4.99 / €49.99. A year costs about ten months ("save 16%") in every country; the yearly figures further down this file are the old ones, `REGION_PRICES` has the current table. Monthly: UK £3.99, Canada C$6.99, Australia A$7.49, New Zealand NZ$8.49, Singapore S$6.48; the countries in `REGION_PRICES` are all about $4.99 or less. Everything cheaper is unchanged from "Regional prices (5 Dec 2026)" below (Indonesia Rp50,000). **Play Console: done 12 Dec 2026** for those countries, monthly and yearly (edit each row: the bulk "Set price" box adds VAT on top). Still above $4.99 in Play, waiting for the owner to pick prices: Switzerland, Liechtenstein, Denmark, Norway, Sweden, Israel, Qatar, UAE, Saudi Arabia, Macao, Gibraltar, and the US-dollar ones at $5.99 (Bahrain, Bermuda, British Virgin Islands, Cayman Islands, Kuwait, Oman, Turks & Caicos). **Paddle live and sandbox: done 12 Dec 2026** (base $4.99 / $49.99 and 33 countries; where Paddle lacks the currency the yearly price is in US dollars: Malaysia $54.99 (still $5.49 a month), Philippines $39.99, Indonesia and Argentina $29.99, Pakistan $16.99, Egypt $13.99, Nigeria $12.99). The website reads the live Paddle prices since 31 Dec 2026. The $7.49 figures below are the old prices. The $2.99 figures in the older notes here are out of date.** 26 Nov 2026 notes: $2.99 a month or $31.99 a year, plus discount codes. Yearly is 10% off twelve months ($35.88 → $32.29,
+rounded down to $31.99), and the paywall has a "Have a code?" box for the monthly plan. Nothing about this turns payments on: every Pro feature stays
+free through `PRO_OPEN_UNTIL` (Play app: 31 Dec 2026, your own time, paid from 1 Jan 2027. Website and GitHub app: no end date until a real website purchase has worked).
 
 - **The codes** are in `PROMO` in `docs/index.html`: `{ CODE: { off: percent, months: how many, offer: Play offer id } }`.
   Now: `CUBE20` = 20% off the first 3 months ($2.39, then $2.99). Typing a code shows the lower price on the paywall.
@@ -13,7 +36,7 @@ free through `PRO_OPEN_UNTIL` (Play app: 31 Dec 2026, your own time, paid from 1
   2. Yearly price: base plan `yearly` → change the price from $29.99 to **$31.99** (Play asks whether existing
      subscribers keep the old price: keep it).
 - Go Pro with a code buys that offer through Play. If the offer isn't set up, it says "this code isn't set up in
-  Google Play yet" and charges nothing. On the website (Paddle, not live yet) codes only show the price for now.
+  Google Play yet" and charges nothing. On the website the code box says codes only work in the Google Play app for now, so nobody sees a price they won't get.
 - **Not yet tried with a real Play offer.**
 
 ## Google Play status (checked 12 Dec 2026)
@@ -38,12 +61,12 @@ Owner steps, in order:
    accounts directly; no parent or guardian is needed.
 2. **Paddle:** both prices have a **7-day free trial** (Trials on, 7 days) and the regional price overrides from
    `REGION_PRICES`. Play Console: the same regional prices on `monthly` and `yearly`; `trial-7d` stays active on both.
-3. **RevenueCat:** done 7 Dec 2026: `PAY.web` has the Paddle setup's public key, so the website shows Paddle's prices and can start the free week. Paddle **sandbox** prices set 7 Dec 2026: monthly `pri_01m811yh7k7d11xnfnq5yb0w76` $7.49 and yearly `pri_01m8120e2fwt1wwgg90kvrfgb5` $79.99, each with a 7-day free trial and 33 country prices from `REGION_PRICES`. Paddle has no MYR, IDR, PHP, PKR, EGP or NGN, so those countries pay in US dollars: Malaysia $5.49 / $58.99, Indonesia $2.99 / $31.99, Philippines $3.99 / $41.99, Pakistan $1.69 / $17.99, Egypt $1.39 / $14.99, Nigeria $1.29 / $13.99 (Argentina $2.99 / $31.99 as before). Russia is left out (Paddle doesn't sell there). Paddle **live** set the same way 7 Dec 2026: product `pro_01m97w8the2pj26y4vnn854kge`, monthly `pri_01m97wenasa9wekvjy8c36d0wg` $7.49 and yearly `pri_01m97wtf1fxnsy1sjfs9db0c95` $79.99 (Includes tax, 7-day free trial, the same 33 country prices). subxcubing.com was submitted in Paddle live → Website approval (7 Dec 2026, "In review"); Paddle only reviews it after the owner finishes **Verify your account** (Get started), and the Default payment link (Checkout settings) can be set to `https://subxcubing.com/` once it's approved. **RevenueCat is still connected to Paddle's sandbox: the owner connects the live Paddle account (secret API key) and maps these two prices to the `monthly` and `annual` packages before launch.**
+3. **RevenueCat:** done. `PAY.web` has the live Paddle setup's public key since 31 Dec 2026 (the sandbox one from 7 Dec). Paddle **sandbox** prices set 7 Dec 2026: monthly `pri_01m811yh7k7d11xnfnq5yb0w76` $7.49 and yearly `pri_01m8120e2fwt1wwgg90kvrfgb5` $79.99, each with a 7-day free trial and 33 country prices from `REGION_PRICES`. Paddle has no MYR, IDR, PHP, PKR, EGP or NGN, so those countries pay in US dollars: Malaysia $5.49 / $58.99, Indonesia $2.99 / $31.99, Philippines $3.99 / $41.99, Pakistan $1.69 / $17.99, Egypt $1.39 / $14.99, Nigeria $1.29 / $13.99 (Argentina $2.99 / $31.99 as before). Russia is left out (Paddle doesn't sell there). Paddle **live** set the same way 7 Dec 2026: product `pro_01m97w8the2pj26y4vnn854kge`, monthly `pri_01m97wenasa9wekvjy8c36d0wg` and yearly `pri_01m97wtf1fxnsy1sjfs9db0c95`, now $4.99 and $49.99 (Includes tax, 7-day free trial, the same 33 country prices). subxcubing.com is approved in Paddle live and is the default payment link. **RevenueCat is connected to the live Paddle account, and these two prices are in the `default` offering. `pay.rev.cat` still waits for Paddle's approval (status at the top).**
 4. **Test** with sandbox keys and a license tester: start the free week on the website and in the app, check Pro
    unlocks, cancel, Restore purchases.
 5. **Play:** upload the version code 12 bundle to the closed test; once 12 testers have been opted in for 14 days,
    release to production. Change the Data safety account-deletion link to https://subxcubing.com/privacy#delete-account.
-6. **Pick the end of the free period:** `PRO_OPEN_UNTIL` is the end of 31 Dec 2026 in the Play app, in each device's own time. The website and the GitHub app stay free with no end date (`Infinity`) while RevenueCat is on Paddle's sandbox (seen 26 Dec 2026): set a date for them once Paddle is live.
+6. **Pick the end of the free period:** `PRO_OPEN_UNTIL` is the end of 31 Dec 2026 in the Play app, in each device's own time. The website and the GitHub app stay free with no end date (`Infinity`) until Paddle has approved `pay.rev.cat` and one real purchase has unlocked Pro: then set a date for them.
 
 ## What's free and what's Pro
 
@@ -85,8 +108,8 @@ The app shows whatever the store says, including local prices in other countries
   revenue threshold: check revenuecat.com/pricing for the current figures.
 - **Android app:** Google requires **Google Play Billing** for subscriptions sold inside an app. The app uses
   RevenueCat's Capacitor plugin (`@revenuecat/purchases-capacitor` 13.8.0), new in **app 1.8**.
-- **Website:** **Paddle**, opened by RevenueCat's web library (`@revenuecat/purchases-js` 1.73.2, loaded from jsDelivr
-  only when needed). Paddle takes cards, **PayPal** and Apple Pay, and as the seller of record it charges and pays
+- **Website:** **Paddle**, on RevenueCat's hosted payment page (`PAY.page`), never on our own site. RevenueCat's web library
+  (`@revenuecat/purchases-js` 1.73.2, loaded from jsDelivr only when needed) reads the prices and whether Pro is on. Paddle takes cards, **PayPal** and Apple Pay, and as the seller of record it charges and pays
   the sales tax/VAT in each buyer's country. It takes about 5% + $0.50 a sale (check paddle.com/pricing).
 - Prices on the website: Paddle adds the buyer's sales tax on top of $2.99/$29.99 (in Indonesia that showed as
   $3.32 a month). To make the price include tax instead, change each Paddle price's tax setting to "Tax inclusive".
@@ -96,7 +119,9 @@ The app shows whatever the store says, including local prices in other countries
   say "Update the app to subscribe" to everyone else.
 - Whether Pro is on is never saved in the backup or synced data, so a backup or restore can't turn it on.
 
-## Where it stands (23 November 2026)
+## Where it stood (23 November 2026)
+
+Older notes: the website's status now is at the top of this file.
 
 Done:
 - **Play Console** (developer account Blue_X, app Sub-X `app.subx.cubetimer`): store listing with text, icon,
@@ -129,8 +154,8 @@ Done:
   4A:D5:BF… that signed version code 9 (missing it gave "[16] Account reauth failed" / error 10). Added 23–24 Nov.
 
 Waiting on the owner:
-- Sign in to RevenueCat and Paddle (both logged out), add 11+ more testers to "Sub-X testers", finish the Paddle
-  live account.
+- Sign in to RevenueCat and Paddle (both logged out), add 11+ more testers to "Sub-X testers". (The Paddle
+  live account is done.)
 - The service account's key (step 3.5 below): create it and upload it to RevenueCat yourself; it's a credential.
 
 ## Your steps (in this order)
@@ -152,15 +177,14 @@ Waiting on the owner:
 ### 2. Paddle (for the website)
 
 Paddle keeps test ("sandbox", sandbox-vendors.paddle.com) and live (vendors.paddle.com) as separate accounts.
-The sandbox one is already set up; repeat these steps on the live account when going live (Paddle reviews the
-live account and website first):
+Both are set up (31 Dec 2026); only the approval of `pay.rev.cat` in step 3 is still open:
 
 1. **Catalog → Products → New product** "Sub-X Pro", with two prices: **$2.99 monthly** and **$29.99 yearly**,
    each with a **7-day free trial** (Trials on, "Free trial", 7 days). Tax mode **included in price** (decided
    23 Nov 2026: buyers pay $2.99 / $29.99 everywhere, like Google Play's prices, and Paddle takes the tax out of it).
 2. **Checkout → Checkout settings**: Payment methods: **PayPal** and Apple Pay on (Google Pay needs Paddle's extra
-   check first); Default payment link **https://pay.rev.cat**; Recovery (abandoned checkout emails) **off**.
-3. **Checkout → Website approval** (live only): add `pay.rev.cat` and `bluex7710.github.io`.
+   check first); Default payment link **https://subxcubing.com/** on live (**https://pay.rev.cat** in sandbox); Recovery (abandoned checkout emails) **off**.
+3. **Checkout → Website approval** (live only): `subxcubing.com` (approved) and `pay.rev.cat` (submitted 31 Dec 2026, in review).
 4. **Developer tools → Authentication → New API key** for RevenueCat, set to **never expire**. Copy the secret
    (`pdl_live_...`, or `pdl_sdbx_...` in sandbox) from the pop-up straight after saving: Paddle shows it once.
    RevenueCat lists the permissions it needs; read for everything plus write for client-side tokens, customer
@@ -170,8 +194,8 @@ live account and website first):
 ### 3. RevenueCat
 
 What the code needs is fixed: an entitlement called `pro`, and a current offering with a **Monthly** and an
-**Annual** package. Done in the sandbox: project "Sub-X", entitlement `pro`, offering `default`, and the Paddle
-setup "Sub-X (Paddle)". (An earlier Stripe setup, "Sub-X (RevenueCat Billing)", is still there but unused:
+**Annual** package. Done: project "Sub-X", entitlement `pro`, offering `default`, and two Paddle setups:
+"Sub-X (Padde Live)" for real payments and "Sub-X (Paddle)" for the sandbox. (An earlier Stripe setup, "Sub-X (RevenueCat Billing)", is still there but unused:
 RevenueCat won't delete it because it has an old test purchase. Its products were taken out of the `default`
 offering on 23 Nov, so it isn't offered anywhere.)
 
@@ -179,7 +203,7 @@ offering on 23 Nov, so it isn't offered anywhere.)
    secret**, keep Automatic tracking and autogenerated user IDs, **Connect to Paddle**.
 2. **Product catalog → Products → Sub-X (Paddle) → Import** both Paddle prices.
 3. Attach them to the `pro` entitlement, and add them to the `default` offering's Monthly and Annual packages.
-4. The Paddle setup's **Public API Key** (starts with `pdl_`) is what goes in `PAY.web`.
+4. The live Paddle setup's **Public API Key** (starts with `pdl_`) is what goes in `PAY.web`.
 5. **Add app → Google Play**: package `app.subx.cubetimer`. Copy the **public API key** (starts with `goog_`) for
    `PAY.android`, and attach the Play products (`pro:monthly`, `pro:yearly`) to `pro` and the offering's packages.
    Then give RevenueCat a Google Cloud service account (RevenueCat's checklist, read 23 Nov 2026):
@@ -197,6 +221,8 @@ offering on 23 Nov, so it isn't offered anywhere.)
      voided purchases, and all one-time products"), then **Send test notification**.
 
 ### 4. Turn it on
+
+Both keys are in the code since 31 Dec 2026. For the website, follow "Still to do" at the top of this file.
 
 1. Send Claude the two **public** keys (they're meant to be public; never send the secret Paddle or RevenueCat keys). They go in `PAY.web` and `PAY.android` in `docs/index.html`.
 2. Test with the sandbox keys and a license-tester account (Paddle test card 4242 4242 4242 4242, any future
@@ -228,7 +254,8 @@ Both stay. Google Play Billing only works in the copy installed from Google Play
 
 ## Existing users
 
-Decided 23 Nov 2026: when the website key goes in, every Pro feature stays free for **everyone for two weeks**. Set
+The website key is in, and Pro stays free there with no end date until a real purchase has worked (see the top of this file).
+Decided 23 Nov 2026: every Pro feature then stays free for **everyone for two weeks**. Set
 `PRO_OPEN_UNTIL` near the top of the Pro section in `docs/index.html` to the end of the free period, e.g.
 `Date.parse('2027-01-14T00:00:00Z')`. Until then nothing locks; the plan card and the paywall say "Every Pro feature
 is free for everyone until <date>", and each device shows that once as a message. It's a date in the code, not saved

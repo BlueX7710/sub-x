@@ -9,7 +9,7 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   `docs/` from `main` at the old github.io address. subxcubing.com, which the Android app loads, is on Cloudflare since 30 Dec 2026
   (Vercel's free plan is non-commercial): it updates only with `wrangler deploy` from `cloudflare/` (`cloudflare/README.md`; headers in
   `docs/_headers`, visitors with `cloudflare/visits.sh`). Never take card details on the site itself: Cloudflare's free terms forbid it, so
-  settle Paddle's checkout before selling there.
+  Subscribe opens RevenueCat's hosted payment page (`PAY.page`, pay.rev.cat), which returns buyers to `/?paid=1#account` (`proPaid`).
 - `android-app/www/index.html` is an exact copy of the website (for the app's offline start).
 - `claude-ai/sub-x-cube-timer.html` is the claude.ai page, https://claude.ai/artifact/SBNFEGir43uePASXE5h3N9.
   It has no camera, smart cube or Recordings, and no `<html>` skeleton.
@@ -32,9 +32,9 @@ claude.ai page. It's the owner's own project; `README.md` lists everything it do
   on the web (card, PayPal, Apple Pay); setup in `android-app/store/payments.md`): `PRO_LIVE` turns on once `PAY` has a key, and then Pro
   comes only from the store (`proStoreActive`), never from `db`. Each copy checks its own key: the Play app 1.8+
   uses `PAY.android`; the website, the GitHub APK and older apps use `PAY.web`. So the Android key alone locks Pro
-  only in the Play app. `PAY.android` and `PAY.web` (the Paddle setup, `pdl_`, added 7 Dec 2026) are both filled in on `main`; the
+  only in the Play app. `PAY.android` and `PAY.web` (`pdl_`, the live Paddle setup since 31 Dec 2026; the sandbox setup stays for tests) are both filled in; the
   status list is at the top of `payments.md`. `PRO_OPEN_UNTIL` (a date) keeps every Pro feature free for everyone
-  until then: set it when the website key goes in. The claude.ai copy has no paywall or payments:
+  until then. On the website it stays `Infinity` (free, nothing on sale) until Paddle approves pay.rev.cat and one real purchase by the owner unlocks Pro: then give it a date. The free period and Pro's end follow the real time, not the phone's (`proNow`, `PRO_CLOCK`: `proClock` reads our server's `Date` header; offline it never goes back past the last time seen). The claude.ai copy has no paywall or payments:
   drop the "Pro payments" block when syncing (it needs sign-in).
 - **Always free:** the timer, every event, times and history, averages and the trend chart, sync, streaks,
   and the whole coach, "Must practice" included. The paywall and `docs/terms.html` promise that everything
